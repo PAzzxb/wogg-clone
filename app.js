@@ -9922,6 +9922,16 @@ async function playPan(p){
   }
   if(p&&(p._hsex||p._rouvid||p.siteId==='hsex'||p.siteName==='肉视频')&&!p._huangguoai&&!p._huangdou&&!/^huangguoai-play:\/\//i.test(String(u||''))){
     try{
+      // 官网兜底 pan（详情页解析真实 m3u8 失败时产生）：url 是网页不是视频流，
+      // 绝不能当在线视频推给原生播放器（会「点播放没反应」）。对齐 18AV/里番：直接开网页。
+      if(p._official || p.type==='官网'){
+        const openU=String(p.pageUrl||pageUrl||u||'').trim();
+        if(openU && /^https?:\/\//i.test(openU)){
+          try{ if(fm&&fm.open){ await fm.open(openU); return; } }catch(eO){}
+          try{ if(fm&&fm.play){ await fm.play(openU, playTitle||p.title||''); return; } }catch(eP){}
+          try{ location.href=openU; return; }catch(eL){}
+        }
+      }
       // 禁止站内 PNG 预览流
       if(u && /rou\.video\/api\/hls/i.test(String(u))){ u=''; p.url=''; }
       // 已是外站真实 m3u8（详情预解析或列表已带）→ 直接用
