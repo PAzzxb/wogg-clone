@@ -11735,55 +11735,50 @@ function chiguaXVParseCards(html, s, base){
 async function chiguaXVList(s,cat,pg){
   const page=Math.max(1, pg|0);
   const tid=String(cat||'').trim();
-  let path='/';
-  if(tid && tid!=='home' && tid!=='hot'){
-    if(tid.indexOf('cat:')===0) path='/'+tid.slice(4)+'/';
-    else if(tid==='Amateur-65') path='/c/Amateur-65/';
-    else path='/c/'+tid+'/';
-  }
-  if(page>1){
-    if(tid && tid!=='home' && tid!=='hot'){
-      if(tid.indexOf('cat:')===0) path='/'+tid.slice(4)+'/'+page+'/';
-      else path='/c/'+tid+'/'+page+'/';
-    }else{
-      path='/?k=&page='+page;
+  // 所有入口默认叠加 xvideos 官方「20 分钟以上」筛选（参数 d:20min_more）。
+  // 题材分类：/c/d:20min_more/{slug}/；热门/首页等混合入口：/c/d:20min_more/（全题材长视频）。
+  // 参考 33b14f8 的 10 分钟+实现，此处按需求收紧为 20min+。
+  const isCat=!!(tid && tid!=='home' && tid!=='hot' && tid.indexOf('cat:')!==0);
+  const slug=tid.indexOf('cat:')===0 ? tid.slice(4) : tid;
+  const tail=page>1?page+'/':'';
+  const durPath='/c/d:20min_more/'+(isCat?slug+'/':'')+tail;
+  // 兜底：时长筛选无结果/被拦截时回退原始入口，避免白屏
+  let rawPath='/';
+  if(isCat) rawPath='/c/'+slug+'/'+tail;
+  else if(page>1) rawPath='/?k=&page='+page;
+  const paths=[durPath];
+  if(rawPath!==durPath) paths.push(rawPath);
+  const merged=[]; const seen=new Set();
+  const push=(list)=>{ for(const c of (list||[])){ const k=c._chiguaXVId||c.href; if(!k||seen.has(k)) continue; seen.add(k); merged.push(c); } };
+  let blocked=false;
+  for(let pi=0; pi<paths.length; pi++){
+    if(pi>0 && merged.length) break; // 时长筛选已有结果，不再掺入兜底短视频
+    const path=paths[pi];
+    try{
+      const r=await get(s, path);
+      const base=r.base||(s.domains&&s.domains[0])||'https://www.xvideos.com';
+      const html=r.html||'';
+      // XVIDEOS 对代理出口 IP 的软封锁：返回 "Please visit" 页（HTTP 200，无报错），
+      // 不识别就会静默出空列表。识别后统一抛出可操作的错误提示。
+      if(/please visit/i.test(html) && html.length<600){ blocked=true; continue; }
+      push(chiguaXVParseCards(html, s, base));
+    }catch(e){
+      const m=String(e&&e.message||e||'');
+      if(/拦截了当前代理出口 IP/.test(m)) blocked=true;
+      // 单条路径失败（404/瞬时网络）不拖垮整体，仍走完兜底
     }
   }
-  try{
-    const r=await get(s, path);
-    const base=r.base||(s.domains&&s.domains[0])||'https://www.xvideos.com';
-    const html=r.html||'';
-    // XVIDEOS 对代理出口 IP 的软封锁：返回 83 字节 "Please visit" 页（HTTP 200，无报错），
-    // 不识别就会静默出空列表。识别后抛出可操作的错误，由上层 toast 提示更换采集代理。
-    if(/please visit/i.test(html) && html.length<600){
-      throw new Error('XV 源站拦截了当前代理出口 IP（请把采集代理换成海外 VPS 代理，见设置 → 站源域名）');
-    }
-    let list=chiguaXVParseCards(html, s, base);
-    if(!list.length && page<=1){
-      try{
-        const r2=await get(s, '/');
-        list=chiguaXVParseCards(r2.html||'', s, r2.base||'https://www.xvideos.com');
-      }catch(e2){}
-    }
-    return list||[];
-  }catch(e){
-    const msg=String(e&&e.message||e||'');
-    if(/拦截了当前代理出口 IP/.test(msg)) throw e;
-    if((/404|空|无有效|拦截|过期/i.test(msg)) && page<=1){
-      // 分类页被判「无有效内容」时探一次首页：若是源站软封锁代理出口（"Please visit" 页），
-      // 抛出可操作错误，避免所有分类都静默出空列表
-      try{
-        const r2=await get(s,'/',10,true);
-        const h2=(r2&&r2.html)||'';
-        if(/please visit/i.test(h2)&&h2.length<600) throw new Error('XV 源站拦截了当前代理出口 IP（请把采集代理换成海外 VPS 代理，见设置 → 站源域名）');
-      }catch(e2){
-        if(e2&&/拦截了当前代理出口 IP/.test(String(e2.message||''))) throw e2;
-      }
-      return [];
-    }
-    if(page>1) return [];
-    throw e;
+  // 首页/无分类最终兜底：空列表时探一次首页
+  if(!merged.length && page<=1 && !isCat){
+    try{
+      const r2=await get(s,'/');
+      push(chiguaXVParseCards(r2.html||'', s, r2.base||'https://www.xvideos.com'));
+    }catch(e2){}
   }
+  if(blocked && !merged.length){
+    throw new Error('XV 源站拦截了当前代理出口 IP（请把采集代理换成海外 VPS 代理，见设置 → 站源域名）');
+  }
+  return merged;
 }
 
 async function chiguaXVSearch(s,q){
