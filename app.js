@@ -7877,7 +7877,7 @@ const NOSTR_CATS={
   'movie':{sources:[{path:'discover/movie',params:{sort_by:'popularity.desc'},mediaType:'movie'}]},
   'tv':{sources:[{path:'discover/tv',params:{sort_by:'first_air_date.desc'},mediaType:'tv'},{path:'tv/on_the_air',params:{},mediaType:'tv'}]},
   'variety':{sources:[{path:'discover/tv',params:{sort_by:'popularity.desc',with_genres:'10767'},mediaType:'tv'}]},
-  'short':{sources:[{path:'discover/tv',params:{sort_by:'first_air_date.desc',with_type:'3'},mediaType:'tv'}]},
+  'short':{sources:[{path:'discover/tv',params:{sort_by:'first_air_date.desc',with_type:'2'},mediaType:'tv'}]},
   // ===== 二级分类（catGroups 子项，id 前缀区分一级类型）=====
   'movie:all':{sources:[{path:'discover/movie',params:{sort_by:'popularity.desc'},mediaType:'movie'}]},
   'movie:hot':{sources:[{path:'trending/movie/week',params:{},mediaType:'movie'}]},
@@ -7903,8 +7903,8 @@ const NOSTR_CATS={
   'variety:new':{sources:[{path:'discover/tv',params:{sort_by:'first_air_date.desc',with_genres:'10767'},mediaType:'tv'}]},
   'variety:cn':{sources:[{path:'discover/tv',params:{sort_by:'popularity.desc',with_genres:'10767',with_original_language:'zh'},mediaType:'tv'}]},
   'variety:global':{sources:[{path:'discover/tv',params:{sort_by:'popularity.desc',with_genres:'10767',with_original_language:'en|ko|ja'},mediaType:'tv'}]},
-  'short:hot':{sources:[{path:'discover/tv',params:{sort_by:'popularity.desc',with_type:'3'},mediaType:'tv'}]},
-  'short:new':{sources:[{path:'discover/tv',params:{sort_by:'first_air_date.desc',with_type:'3'},mediaType:'tv'}]}
+  'short:hot':{sources:[{path:'discover/tv',params:{sort_by:'popularity.desc',with_type:'2'},mediaType:'tv'}]},
+  'short:new':{sources:[{path:'discover/tv',params:{sort_by:'first_air_date.desc',with_type:'2'},mediaType:'tv'}]}
 };
 async function nostrRequest(path,params,page){
   const u=new URL(NOSTR_TMDB_BASE+'/'+path);
@@ -13731,9 +13731,15 @@ function openDetail(v){
     const bg=document.getElementById('detHeroBg');
     if(bg){delete bg.dataset.bd;bg.classList.add('show');bg.dataset.heroKey='';}
     const A=document.getElementById('detHeroBgA'),B=document.getElementById('detHeroBgB');
-    // 不铺站源模糊海报，等 TMDB 高清图就绪后直接铺上；拉不到再兜底站源图
-    if(A){A.style.backgroundImage='';A.style.opacity='0';}
-    if(B){B.style.backgroundImage='';B.style.opacity='0';}
+    // 先铺列表已缓存的 TMDB 海报作占位，避免详情解析期间全黑；高清图就绪后由 applyHeroUrl 交叉淡入替换
+    const _ph=(v&&(v._tmdbPoster||v.pic))||'';
+    if(_ph && /(?:image|images)\.tmdb\.org/.test(_ph) && A){
+      A.style.backgroundImage='url("'+String(_ph).replace(/"/g,'')+'")';A.style.opacity='1';
+      if(B){B.style.backgroundImage='';B.style.opacity='0';}
+    }else{
+      if(A){A.style.backgroundImage='';A.style.opacity='0';}
+      if(B){B.style.backgroundImage='';B.style.opacity='0';}
+    }
   }
   heroCta.innerHTML='';
 
