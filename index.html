@@ -10,7 +10,6 @@
 <title>玩偶聚合 WebHome</title>
 
   <link rel="stylesheet" href="style.css">
-  <script>window.__WO_BUILD__='direct';</script>
 <!-- Nostr 是 TMDB 元数据源，详情页没有网盘/播放条目，隐藏其「资源」页签，默认落到「盘搜」 -->
 <style id="nostr-detail-resource-visibility">.nostr-resource-hidden{display:none!important}</style> 
 </head>
@@ -134,8 +133,6 @@
     
     <div style="font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.45" data-page-node-id="FaIjtHmIDnALv1YxzTTEAX">站源域名 · 每行一个域名（含 https://），自上而下优先。保存后立即用新域名访问当前站。<br data-page-node-id="dV8Cc4xuUkEN96jA5uLqiN">也可点「监控同步」从 site.920410.xyz 拉取最新可用域名（会写入输入框，需再点保存）。</div>
     <textarea class="custom-modal-input" id="siteDomainInput" rows="5" style="height:auto;min-height:110px;padding:10px 12px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.45" placeholder="https://example.com&#10;https://backup.example.com" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-    <div style="font-size:12px;color:var(--muted);margin:14px 0 8px;line-height:1.45" id="cfProxyHint">采集代理地址 · <b style="color:var(--fg)">已内置默认代理，开箱即用、无需填写</b>（仅在「非 App 壳」打开时生效；App 壳内走原生桥接直连，更快）。<br>想换自建代理可在此覆盖，格式：<span style="font-family:ui-monospace,Menlo,monospace">https://代理域名/?url=</span>（FlareSolverr 则填到 /v1）；<b style="color:var(--fg)">留空并保存 = 停用代理</b>。</div>
-    <input class="custom-modal-input" id="cfProxyInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="已内置默认代理；如需自建代理填 https://代理域名/?url=">
     <div class="custom-modal-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px" data-page-node-id="fJ5FVM3fs30Mdg8mvtfPKU">
       <div style="display:flex;gap:8px;flex-wrap:wrap" data-page-node-id="HHICyyvyGXCvTHUWzSoa04">
         <button class="custom-modal-btn" id="siteDomainReset" type="button" data-page-node-id="yuKDRArvhGAwxG9nk8qiuW">恢复默认</button>
@@ -146,8 +143,6 @@
         <button class="custom-modal-btn accent" id="siteDomainOk" type="button" data-page-node-id="i2GlWCVyvNq44XMBAU8gSM">保存</button>
       </div>
     </div>
-    <div id="woBuildInfo" style="margin-top:10px;text-align:center;font-size:11px;color:rgba(255,255,255,.42);letter-spacing:.02em"></div>
-    <script>(function(){var e=document.getElementById('woBuildInfo');if(e)e.textContent='版本 '+window.__WO_BUILD__;})();</script>
   </div>
 </div>
 <!-- Emby 风格全屏海报背景：独立于 sheet（放在 sheet 外），避免 sheet 的 transform 让 fixed 失效 -->
