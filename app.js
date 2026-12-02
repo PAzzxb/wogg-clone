@@ -10418,6 +10418,19 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
         if(page){ window.open(page,'_blank'); return; }
       }catch(eCg){}
     }
+    // 短剧三源（黄雀/黄豆/黄果）：浏览器直连被源站 CDN 防盗链/跨域拦截（浏览器 XHR 无法伪造 Referer，
+    // 实测点播后播放器 0:00 缓冲报 Unable to play media）。浏览器分支把播放地址经采集代理输出（同 XV 做法）；
+    // App 原生分支在前面已 return，不受影响；代理失败时播放器仍有直连地址作 mp4 兜底。
+    try{
+      if((isFlick||isHuangdou||isHuangguoai) && typeof _cfGateUrl==='function' && epList && epList.length){
+        epList=epList.map(function(e){
+          if(!e||!e.url) return e;
+          const g=_cfGateUrl(e.url);
+          if(g&&g!==e.url) return {name:e.name, url:g, mp4:e.mp4||e.url};
+          return e;
+        });
+      }
+    }catch(eGate){}
     try{
       openBrowserHlsPlayer(playTitle, epList, hdr||{});
       return;
