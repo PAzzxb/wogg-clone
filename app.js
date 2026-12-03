@@ -10599,6 +10599,11 @@ async function batFetchRaw(url){
     if(!r||!r.ok) throw new Error((r&&r.error)||('HTTP '+(r?r.status:'?')));
     return typeof r.body==='string'?r.body:(r.body==null?'':String(r.body));
   }
+  if(typeof _reqViaBrowser==='function'){
+    const txt=await _reqViaBrowser(url,'GET',null,headers,14,true);
+    if(txt!=null&&txt!=='') return txt;
+    throw new Error('蝙蝠浏览器通道无响应');
+  }
   const resp=await fetch(url,{headers,referrer:BAT_HOST+'/'});
   if(!resp.ok) throw new Error('HTTP '+resp.status);
   return await resp.text();
@@ -10720,6 +10725,11 @@ async function missFetch(url){
       const r=await fm.req(u,{method:'GET',headers,responseType:'text',timeout:16});
       if(!r||!r.ok) throw new Error((r&&r.error)||('HTTP '+(r?r.status:'?')));
       return typeof r.body==='string'?r.body:(r.body==null?'':String(r.body));
+    }
+    if(typeof _reqViaBrowser==='function'){
+      const txt=await _reqViaBrowser(u,'GET',null,headers,16,true);
+      if(txt!=null&&txt!=='') return txt;
+      throw new Error('MissAV 浏览器通道无响应');
     }
     const resp=await fetch(u,{headers,referrer:headers.Referer});
     if(!resp.ok) throw new Error('HTTP '+resp.status);
@@ -11236,7 +11246,7 @@ async function adultxList(s, cat, pg){
   /* 321AV：与 MissAV 同级，挂在麻豆站源下 */
   if(c.indexOf('av321:')===0 || c==='av321'){
     const id=c==='av321'?'20':c.slice(6);
-    const s321={id:'av321',name:'321AV',domains:['https://321av.net'],type:'avcms'};
+    const s321={id:'av321',name:'321AV',domains:['https://321av.art','https://321av.net'],type:'avcms'};
     const list=await avcmsList(s321, id||'20', pg);
     return (list||[]).map(function(x){
       x.siteId='madou'; x.siteName='麻豆'; x._avcms=true; x._av321=true; x._land=true; x._noTmdb=true;
@@ -11313,7 +11323,7 @@ async function adultxSearch(s,q){
   }
   // 321AV 搜索
   try{
-    const s321={id:'av321',name:'321AV',domains:['https://321av.net'],type:'avcms'};
+    const s321={id:'av321',name:'321AV',domains:['https://321av.art','https://321av.net'],type:'avcms'};
     const list=await avcmsSearch(s321, q);
     for(const c of (list||[])){
       if(c.href&&!seen.has(c.href)){
