@@ -11804,9 +11804,16 @@ function chiguaXVParseCards(html, s, base){
     if(tm) title=chiguaXVCleanTitle(chiguaXVStripTags(tm[1]));
     if(!title) continue;
     let remark='';
-    const dm=blk.match(/(\d+)\s*分钟/);
-    if(dm) remark=dm[1]+'分钟';
-    out.push({title:title, href:href, pic:pic, remark:remark, _chiguaXVId:id});
+    let durMin=0;
+    const dsm=blk.match(/class="duration">([^<]+)</i) || blk.match(/(\d+)\s*分钟/);
+    if(dsm){
+      const dt=String(dsm[1]||'');
+      const hm=dt.match(/(\d+)\s*h/i), mm=dt.match(/(\d+)\s*(?:min|分钟)/i);
+      durMin=(hm?parseInt(hm[1],10)*60:0)+(mm?parseInt(mm[1],10):0);
+      if(!durMin){ const nm=dt.match(/(\d+)/); if(nm) durMin=parseInt(nm[1],10); }
+      if(durMin) remark=durMin+'分钟';
+    }
+    out.push({title:title, href:href, pic:pic, remark:remark, _chiguaXVId:id, _durMin:durMin});
   }
   return out;
 }
@@ -11817,15 +11824,18 @@ async function chiguaXVList(s,cat,pg){
   // 所有入口默认叠加 xvideos 官方「20 分钟以上」筛选（参数 d:20min_more）。
   // 题材分类：/c/d:20min_more/{slug}/；热门/首页等混合入口：/c/d:20min_more/（全题材长视频）。
   // 参考 33b14f8 的 10 分钟+实现，此处按需求收紧为 20min+。
-  const isCat=!!(tid && tid!=='home' && tid!=='hot' && tid.indexOf('cat:')!==0);
+  const isCat=!!(tid && tid!=='home' && tid!=='hot' && tid!=='new' && tid.indexOf('cat:')!==0);
   const slug=tid.indexOf('cat:')===0 ? tid.slice(4) : tid;
-  const tail=page>1?page+'/':'';
-  const durPath='/c/d:20min_more/'+(isCat?slug+'/':'')+tail;
+  // xvideos 分页从 0 起：应用第 2 页对应 URL 后缀 /1/
+  const tail=page>1?(page-1)+'/':'';
+  // 时长筛选路径只对题材分类有效（/c/d:20min_more/{slug}/）；无分类的
+  // /c/d:20min_more/ 已 404，改走原始入口后在本地按时长过滤 20 分钟以上
+  const durPath=isCat?('/c/d:20min_more/'+slug+'/'+tail):'';
   // 兜底：时长筛选无结果/被拦截时回退原始入口，避免白屏
   let rawPath='/';
   if(isCat) rawPath='/c/'+slug+'/'+tail;
-  else if(page>1) rawPath='/?k=&page='+page;
-  const paths=[durPath];
+  else if(page>1) rawPath='/new/'+(page-1);
+  const paths=durPath?[durPath]:[];
   if(rawPath!==durPath) paths.push(rawPath);
   const merged=[]; const seen=new Set();
   const push=(list)=>{ for(const c of (list||[])){ const k=c._chiguaXVId||c.href; if(!k||seen.has(k)) continue; seen.add(k); merged.push(c); } };
@@ -11856,6 +11866,10 @@ async function chiguaXVList(s,cat,pg){
   }
   if(blocked && !merged.length){
     throw new Error('XV 源站拦截了当前代理出口 IP（请把采集代理换成海外 VPS 代理，见设置 → 站源域名）');
+  }
+  if(!isCat && merged.length){
+    const longOnly=merged.filter(c=>(c._durMin||0)>=20);
+    if(longOnly.length) return longOnly;
   }
   return merged;
 }
