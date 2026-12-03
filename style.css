@@ -1836,7 +1836,12 @@ body.cg57-det .det-hero-bg{
 }
 /* 吃瓜类：轮播图完整显示——封面/正文配图多为竖长图，cover 会被裁成半截；
    contain 整图等比可见，暗色底填充留白（容器 background-color 兜底）。同时覆盖 51/57吃瓜 */
-body.cg51-det .det-hero-bg-img,
+/* 51吃瓜按用户要求改铺满（cover，填满全屏海报区，竖图上下会被裁切） */
+body.cg51-det .det-hero-bg-img{
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+  background-position:center center !important;
+}
 body.cg57-det .det-hero-bg-img{
   background-size:contain !important;
   background-repeat:no-repeat !important;
