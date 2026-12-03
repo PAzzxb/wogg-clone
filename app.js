@@ -99,10 +99,14 @@
         按请求域名自动切换，其它站仍用 WebView 原生 UA。 */
   var _IPHONE_UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
   var _UA_OVERRIDES=[/(^|\.)mizixing\.com$/i];
+  /* 91porn：WebView UA（含 wv/应用标识）易被其 CF 规则 403，改用桌面 Chrome UA */
+  var _DESKTOP_UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+  var _UA_DESKTOP_OVERRIDES=[/(^|\.)91porn\.com$/i];
   window.__woUaForUrl__=function(url){
     try{
       var h=(String(url).match(/^https?:\/\/([^\/?#]+)/)||[])[1]||'';
       for(var i=0;i<_UA_OVERRIDES.length;i++){ if(_UA_OVERRIDES[i].test(h)) return _IPHONE_UA; }
+      for(var j=0;j<_UA_DESKTOP_OVERRIDES.length;j++){ if(_UA_DESKTOP_OVERRIDES[j].test(h)) return _DESKTOP_UA; }
     }catch(e){}
     return window.__WO_NATIVE_UA__;
   };
@@ -1876,7 +1880,17 @@ async function req(url,timeoutSec=16,quiet=false,opts){
       throw eBridge;
     }
     r=_normBridgeResp(r);
-    if(!r.ok)throw new Error(r.error||('HTTP '+r.status));
+    if(!r.ok){
+      // 桥接被源站按 UA/IP 拦截（403/429/503）时，回落浏览器通道再试一次：
+      // WebView fetch 与原生桥接的 TLS/UA 特征不同，部分站（如 91porn）只拦其一
+      if(r.status===403||r.status===429||r.status===503){
+        try{
+          const fb=await _reqViaBrowser(url,_method,_body,_extraHeaders,Math.min(timeoutSec,10),true);
+          if(fb!=null&&fb!=='') return fb;
+        }catch(eFb){}
+      }
+      throw new Error(r.error||('HTTP '+r.status));
+    }
     const body=r.body||'';
 
     return body;
