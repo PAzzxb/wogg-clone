@@ -3798,6 +3798,11 @@ body.sheet-open #backTop{opacity:0!important;pointer-events:none!important}
 #catPanel .cp-item.on{
   background:rgba(255,255,255,.14); color:#fff; font-weight:700;
 }
+#catPanel .cp-sec{
+  flex:0 0 auto; padding:12px 12px 4px; font-size:12px; font-weight:700;
+  color:rgba(255,255,255,.45); letter-spacing:.04em;
+}
+#catPanel .cp-sec:first-child{ padding-top:2px; }
 /* 面板模式：顶部分类横滑与二级行整条让位 */
 html.cat-panel-on .navrow > .subchips{ display:none !important; }
 html.nav-mode-dock.cat-panel-on .navrow{ padding:0 !important; min-height:0 !important; }

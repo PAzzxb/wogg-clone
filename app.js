@@ -1212,27 +1212,63 @@ function applyCatPanelMode(){
     else renderCatPanel();
   }catch(e){}
 }
+function _panelVisSites(){
+  const _PAN_SITE_IDS=['wanou','muou','shandian','duoduo','zhainan','huban','huajuan','dyyjv','xb6v','ouge','fangkong'];
+  return SITES.filter(s=>!s.hidden).sort((a,b)=>{
+    const ga=a.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(a.id)>=0?1:2);
+    const gb=b.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(b.id)>=0?1:2);
+    return ga-gb;
+  });
+}
+async function switchSiteFromPanel(targetId){
+  if(!targetId||targetId===activeSite){ renderCatPanel(); return; }
+  _catActive=true;
+  const switchGen=++_siteSwitchGen;
+  _reqGen++;
+  activeSite=targetId;
+  try{ _histMode=false; }catch(e){}
+  try{ setMainScrollY(0); }catch(e){}
+  renderTabs();
+  try{ renderChipsSkeleton(); }catch(e){}
+  try{ renderSkeleton(12); }catch(e){ try{ content.innerHTML=skeletonCards(12);}catch(_){} }
+  const s=site();
+  try{ await ensureCats(s); }catch(e){}
+  if(activeSite!==targetId||switchGen!==_siteSwitchGen) return;
+  page=1;
+  try{ ensureActiveCatLocked(s); }catch(e){ activeCat=resolveCat(s,firstRealCat(effCats(s))); }
+  renderChips();
+  loadCategory();
+  renderCatPanel();
+}
 function renderCatPanel(){
   try{
     const s=site(); if(!s) return;
     const cats=effCats(s)||[];
     const t=document.getElementById('catPanelTitle');
-    if(t) t.textContent=(s.name||'站点')+' · 分类';
+    if(t) t.textContent='站点 · 分类';
     const list=document.getElementById('catPanelList');
     if(!list) return;
     const cur=String(activeCat||'');
-    list.innerHTML=cats.map(c=>{
+    const sitesHtml=_panelVisSites().map(x=>'<button type="button" class="cp-item cp-site'+(x.id===activeSite?' on':'')+'" data-site="'+esc(x.id)+'">'+esc(x.name||x.id)+'</button>').join('');
+    const catsHtml=cats.map(c=>{
       const on=(cur===String(c[0])||cur===String(resolveCat(s,c[0])))?' on':'';
       return '<button type="button" class="cp-item'+on+'" data-id="'+esc(c[0])+'">'+esc(c[1]||c[0])+'</button>';
     }).join('');
-    list.querySelectorAll('.cp-item').forEach(b=>{
+    list.innerHTML='<div class="cp-sec">站点</div>'+sitesHtml+'<div class="cp-sec">'+esc(s.name||'站点')+' · 分类</div>'+catsHtml;
+    list.querySelectorAll('.cp-site').forEach(b=>{
+      b.onclick=(e)=>{
+        e.stopPropagation();
+        switchSiteFromPanel(b.dataset.site);
+      };
+    });
+    list.querySelectorAll('.cp-item[data-id]').forEach(b=>{
       b.onclick=(e)=>{
         e.stopPropagation();
         activateCategory(b.dataset.id);
         closeCatPanel();
       };
     });
-    const on=list.querySelector('.cp-item.on');
+    const on=list.querySelector('.cp-item[data-id].on');
     if(on){ try{ on.scrollIntoView({block:'nearest'}); }catch(e2){} }
   }catch(e){}
 }
