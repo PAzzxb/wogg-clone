@@ -1220,6 +1220,7 @@ function _panelVisSites(){
     return ga-gb;
   });
 }
+let _cpSitesOpen=true; // 面板内站点段是否展开；选完站点自动收起，让出分类
 async function switchSiteFromPanel(targetId){
   if(!targetId||targetId===activeSite){ renderCatPanel(); return; }
   _catActive=true;
@@ -1238,6 +1239,7 @@ async function switchSiteFromPanel(targetId){
   try{ ensureActiveCatLocked(s); }catch(e){ activeCat=resolveCat(s,firstRealCat(effCats(s))); }
   renderChips();
   loadCategory();
+  _cpSitesOpen=false; // 选完站点把站点段收起，直接露出该站分类
   renderCatPanel();
 }
 function renderCatPanel(){
@@ -1254,7 +1256,11 @@ function renderCatPanel(){
       const on=(cur===String(c[0])||cur===String(resolveCat(s,c[0])))?' on':'';
       return '<button type="button" class="cp-item'+on+'" data-id="'+esc(c[0])+'">'+esc(c[1]||c[0])+'</button>';
     }).join('');
-    list.innerHTML='<div class="cp-sec">站点</div>'+sitesHtml+'<div class="cp-sec">'+esc(s.name||'站点')+' · 分类</div>'+catsHtml;
+    list.innerHTML='<button type="button" class="cp-sec cp-sec-btn" id="cpSitesToggle">站点<span class="cp-sec-arrow">'+(_cpSitesOpen?'▾':'▸')+'</span></button>'
+      +'<div class="cp-sites"'+(_cpSitesOpen?'':' hidden')+'>'+sitesHtml+'</div>'
+      +'<div class="cp-sec">'+esc(s.name||'站点')+' · 分类</div>'+catsHtml;
+    const tg=document.getElementById('cpSitesToggle');
+    if(tg) tg.onclick=(e)=>{ e.stopPropagation(); _cpSitesOpen=!_cpSitesOpen; renderCatPanel(); };
     list.querySelectorAll('.cp-site').forEach(b=>{
       b.onclick=(e)=>{
         e.stopPropagation();
@@ -1274,6 +1280,7 @@ function renderCatPanel(){
 }
 function openCatPanel(){
   try{
+    _cpSitesOpen=true; // 每次打开面板先展开站点段，方便切换
     renderCatPanel();
     const p=document.getElementById('catPanel');
     const m=document.getElementById('catPanelMask');

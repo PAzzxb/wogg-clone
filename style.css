@@ -3803,6 +3803,14 @@ body.sheet-open #backTop{opacity:0!important;pointer-events:none!important}
   color:rgba(255,255,255,.45); letter-spacing:.04em;
 }
 #catPanel .cp-sec:first-child{ padding-top:2px; }
+#catPanel .cp-sec-btn{
+  display:flex; align-items:center; justify-content:space-between; width:100%;
+  border:none; background:transparent; cursor:pointer; text-align:left;
+  font:inherit; font-size:12px; font-weight:700;
+}
+#catPanel .cp-sec-arrow{ font-size:11px; color:rgba(255,255,255,.45); }
+#catPanel .cp-sites{ display:flex; flex-direction:column; gap:2px; }
+#catPanel .cp-sites[hidden]{ display:none; }
 /* 面板模式：顶部分类横滑与二级行整条让位 */
 html.cat-panel-on .navrow > .subchips{ display:none !important; }
 html.nav-mode-dock.cat-panel-on .navrow{ padding:0 !important; min-height:0 !important; }
