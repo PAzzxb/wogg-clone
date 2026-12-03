@@ -10022,6 +10022,9 @@ async function playPan(p){
         }
         if(u && /\.m3u8(\?|$)/i.test(String(u)) && !/rou\.video\/api\/hls/i.test(String(u))){
           p._online=true; p._rouvid=true;
+        }else if(u && /^https?:\/\//i.test(String(u)) && !/\.mp4(\?|$)/i.test(String(u))){
+          // 解析不到真实流：开原站页面，别把网页地址喂给播放器（会黑屏转圈）
+          try{ if(fm&&fm.open){ await fm.open(String(u)); return; } }catch(eO){}
         }
       }
     }catch(eH){ try{console.warn('[rouvid play]',eH)}catch(e2){} }
@@ -13253,10 +13256,12 @@ async function parseDetail(v){
       let pageHtml='';
       let refHint=v._rouRef||'';
       if(!refHint){
-        try{
-          const r0=await get({id:'hsex',domains:['https://rou.video']}, href, 12, true);
-          pageHtml=r0.html||'';
-        }catch(e0){}
+        for(let _try=0;_try<2 && !pageHtml;_try++){
+          try{
+            const r0=await get({id:'hsex',domains:['https://rou.video']}, href, 18, true);
+            pageHtml=r0.html||'';
+          }catch(e0){}
+        }
         const rm=String(pageHtml).match(/ref:"(https?:\/\/[^"]+)"/) || String(pageHtml).match(/ref:"(\/[^"]+)"/);
         if(rm) refHint=rm[1];
       }
