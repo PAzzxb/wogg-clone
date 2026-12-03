@@ -11867,7 +11867,9 @@ async function chiguaXVList(s,cat,pg){
   if(blocked && !merged.length){
     throw new Error('XV 源站拦截了当前代理出口 IP（请把采集代理换成海外 VPS 代理，见设置 → 站源域名）');
   }
-  if(!isCat && merged.length){
+  // 所有入口统一只保留 20 分钟以上（题材分类走源站筛选时本就全是长视频，
+  // 此处再兜底过滤走原始入口兜底时混入的短视频；时长解析不到则不滤，避免白屏）
+  if(merged.length){
     const longOnly=merged.filter(c=>(c._durMin||0)>=20);
     if(longOnly.length) return longOnly;
   }
