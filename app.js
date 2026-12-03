@@ -14571,7 +14571,7 @@ function _normPanType(p){
 // ===== 盘搜（PanSou 聚合网盘搜索）=====
 const PAN_CONFIG={
   apiBase:'https://so.252035.xyz',
-  diskTypes:['quark','aliyun','baidu','uc','tianyi','xunlei','123','115','mobile','guangya','magnet','ed2k'],
+  diskTypes:['quark','uc','baidu'],
   panChannels:[],
   panPlugins:[]
 };
@@ -14599,26 +14599,14 @@ try{
   if(Array.isArray(cache.channels))PAN_SOURCE_CONFIG.channels=cache.channels;
   if(Array.isArray(cache.plugins))PAN_SOURCE_CONFIG.plugins=cache.plugins;
 }catch(e){}
-// 一次性迁移：把新增类型补进老用户已保存的选择里（每个类型只补一次，之后尊重用户勾选）
+// 全部可选网盘类型（顺序即弹窗里的排列顺序）：只保留夸克/UC/百度
+const PAN_ALL_TYPES=['quark','uc','baidu'];
+// 老用户已保存的选择里若含已下线类型，过滤掉并回写，避免盘搜仍按旧类型请求
 try{
-  if(localStorage.getItem('wo_pan_types')){
-    let migrated=[]; try{migrated=JSON.parse(localStorage.getItem('wo_pan_types_migrated')||'[]')}catch(_){}
-    if(!Array.isArray(migrated))migrated=[];
-    // 兼容旧的磁力迁移标记：视为 magnet/ed2k 已迁移
-    if(localStorage.getItem('wo_pan_magnet_migrated')==='1'){['magnet','ed2k'].forEach(t=>{if(migrated.indexOf(t)===-1)migrated.push(t)})}
-    let changed=false;
-    ['magnet','ed2k','guangya'].forEach(t=>{
-      if(migrated.indexOf(t)===-1){
-        if(PAN_CONFIG.diskTypes.indexOf(t)===-1){PAN_CONFIG.diskTypes.push(t);changed=true}
-        migrated.push(t);
-      }
-    });
-    if(changed) localStorage.setItem('wo_pan_types',JSON.stringify(PAN_CONFIG.diskTypes));
-    localStorage.setItem('wo_pan_types_migrated',JSON.stringify(migrated));
-  }
+  const _trimmed=PAN_CONFIG.diskTypes.filter(t=>PAN_ALL_TYPES.includes(t));
+  PAN_CONFIG.diskTypes=_trimmed.length?_trimmed:PAN_ALL_TYPES.slice();
+  localStorage.setItem('wo_pan_types',JSON.stringify(PAN_CONFIG.diskTypes));
 }catch(e){}
-// 全部可选网盘类型（顺序即弹窗里的排列顺序）
-const PAN_ALL_TYPES=['quark','aliyun','baidu','uc','tianyi','xunlei','123','115','mobile','guangya','magnet','ed2k'];
 const PAN_TYPE_LABEL={quark:'夸克',aliyun:'阿里',baidu:'百度',uc:'UC',tianyi:'天翼',xunlei:'迅雷',123:'123',115:'115',mobile:'移动',guangya:'光鸭',magnet:'磁力',ed2k:'电驴'};
 // 123 网盘不参与有效性检测：不亮路灯、不做失效过滤，始终保留显示；其余网盘照旧检测
 const PAN_CHECK_TYPES=new Set(['aliyun','quark','uc','baidu','tianyi','xunlei','115','mobile']);
