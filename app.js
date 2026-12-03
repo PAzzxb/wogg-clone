@@ -1215,8 +1215,8 @@ function applyCatPanelMode(){
 function _panelVisSites(){
   const _PAN_SITE_IDS=['wanou','muou','shandian','duoduo','zhainan','huban','huajuan','dyyjv','xb6v','ouge','fangkong'];
   return SITES.filter(s=>!s.hidden).sort((a,b)=>{
-    const ga=a.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(a.id)>=0?1:2);
-    const gb=b.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(b.id)>=0?1:2);
+    const ga=a.id==='nostr'?-1:(a.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(a.id)>=0?1:2));
+    const gb=b.id==='nostr'?-1:(b.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(b.id)>=0?1:2));
     return ga-gb;
   });
 }
