@@ -14497,7 +14497,7 @@ function _normPanType(p){
         if(_currentDetailItem!==v) return;
         if(__isNostrDetail){
           // 有结果才渲染到结果区，无结果保留手动框与提示
-          if(list&&list.length) renderPanSearchBox($('#panResult'),list,'');
+          if(list&&list.length){ renderPanSearchBox($('#panResult'),list,''); ensurePlayReady(list); }
           return;
         }
         renderPanSearchBox(panBox,list||[],'');
@@ -14550,6 +14550,7 @@ function _normPanType(p){
           if(list&&list.length){
             if(stEl2)stEl2.textContent='搜到 '+list.length+' 条网盘资源';
             renderPanSearchBox(resEl,list,'');
+            ensurePlayReady(list);
           }else{
             if(stEl2)stEl2.textContent='未搜索到网盘资源，换个关键词试试';
             if(resEl)resEl.innerHTML='';
