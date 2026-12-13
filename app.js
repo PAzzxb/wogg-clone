@@ -15752,24 +15752,62 @@ async function panHealthCheck(box,list){
 
 
 // ===== 觅盘 Mipan（www.mipan.so 网盘聚合，仅详情页 Tab，非站源）=====
-async function mipanFetchToken(){
+// 2026-12-14 实测：源站未换线，/api/token 与 /api/search 均正常；
+// 浏览器直连搜索的 CORS 预检（OPTIONS 不带 token）会被源站 403 token_required，
+// query 传 token 也不支持，必须带 X-Mipan-Token 头，故浏览器模式直接走采集代理 h_ 透传，
+// 不再先直连白等预检失败；App 桥接失败时同样回落代理。
+let _mipanTokCache={token:'',exp:0};
+async function mipanFetchToken(force){
+  if(!force&&_mipanTokCache.token&&Date.now()<_mipanTokCache.exp) return _mipanTokCache.token;
   const url='https://www.mipan.so/api/token';
   const fm=await fmReady();
-  let data;
+  let data=null,lastErr=null;
   if(fm&&fm.req){
-    const r=await fm.req(url,{method:'GET',headers:{'Accept':'application/json','Referer':'https://www.mipan.so/'},responseType:'json',timeout:10});
-    if(!r.ok) throw new Error(r.error||('token HTTP '+r.status));
-    data=typeof r.body==='string'?JSON.parse(r.body):r.body;
-  }else{
-    // 无原生桥接：走统一请求通道。token 是普通 GET，mipan.so 对 GET 放了 CORS，
-    // 直连能过最好；万一被拦也会自动改走内置代理，不再直接判死刑。
-    const _txt=await req(url,12,true,{headers:{'Accept':'application/json','Referer':'https://www.mipan.so/'}});
-    if(_txt==null||_txt==='')throw new Error('觅盘 token 获取失败：返回空');
-    try{ data=(typeof _txt==='string')?JSON.parse(_txt):_txt; }
-    catch(e){ throw new Error('觅盘 token 返回内容异常'); }
+    try{
+      const r=await fm.req(url,{method:'GET',headers:{'Accept':'application/json','Referer':'https://www.mipan.so/'},responseType:'json',timeout:10});
+      if(!r.ok) throw new Error(r.error||('token HTTP '+r.status));
+      data=typeof r.body==='string'?JSON.parse(r.body):r.body;
+    }catch(e){ lastErr=e; }
   }
-  if(!data||!data.token) throw new Error('未获取到觅盘 token');
-  return String(data.token);
+  if(!data){
+    try{
+      const _txt=await req(url,12,true,{headers:{'Accept':'application/json','Referer':'https://www.mipan.so/'}});
+      if(_txt==null||_txt==='')throw new Error('觅盘 token 获取失败：返回空');
+      data=(typeof _txt==='string')?JSON.parse(_txt):_txt;
+    }catch(e){ lastErr=e; }
+  }
+  if(!data||!data.token) throw new Error('未获取到觅盘 token'+(lastErr?'：'+(lastErr.message||lastErr):''));
+  const ttl=Math.min(Number(data.ttl)||3600,86400);
+  _mipanTokCache={token:String(data.token),exp:Date.now()+Math.max(60,ttl-120)*1000};
+  return _mipanTokCache.token;
+}
+async function _mipanPost(token,body){
+  const url='https://www.mipan.so/api/search';
+  const headers={'Content-Type':'application/json','X-Mipan-Token':token,'Referer':'https://www.mipan.so/'};
+  const fm=await fmReady();
+  let lastErr=null;
+  if(fm&&fm.req){
+    try{
+      const r=await Promise.race([
+        fm.req(url,{method:'POST',headers,body,responseType:'json',timeout:25}),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('桥接请求超时')),27000))
+      ]);
+      if(!r.ok) throw new Error(r.error||('HTTP '+r.status));
+      return typeof r.body==='string'?JSON.parse(r.body):r.body;
+    }catch(e){ lastErr=e; }
+  }
+  // 浏览器模式 / App 桥接失败回落：直接走采集代理 h_ 头透传（跳过必失败的直连预检）
+  if(typeof CF_PROXY!=='undefined'&&CF_PROXY&&typeof cfReq==='function'){
+    const _txt=await cfReq(url,25,{method:'POST',headers:headers,body:body});
+    if(_txt==null||_txt==='')throw new Error('请求失败：代理返回空');
+    try{ return (typeof _txt==='string')?JSON.parse(_txt):_txt; }
+    catch(e){ throw new Error('搜索返回内容异常'); }
+  }
+  if(lastErr) throw lastErr;
+  const _txt=await req(url,25,true,{method:'POST',headers:headers,body:body});
+  if(_txt==null||_txt==='')throw new Error('请求失败：返回空');
+  try{ return (typeof _txt==='string')?JSON.parse(_txt):_txt; }
+  catch(e){ throw new Error('搜索返回内容异常'); }
 }
 async function mipanSearch(kw){
   const q=String(kw||'').trim();
@@ -15777,25 +15815,25 @@ async function mipanSearch(kw){
   const _ck='mipan:'+q;
   const _hit=_cacheGet(_mipanCache,_ck);
   if(_hit) return _hit;
-  let token='';
-  try{ token=await mipanFetchToken(); }catch(e){ throw new Error('觅盘鉴权失败：'+(e&&e.message||e)); }
-  const url='https://www.mipan.so/api/search';
   const body=JSON.stringify({kw:q});
-  const headers={'Content-Type':'application/json','X-Mipan-Token':token,'Referer':'https://www.mipan.so/'};
-  const fm=await fmReady();
   let data;
-  if(fm&&fm.req){
-    // 觅盘服务端聚合实测约 7.4s（361 条），18s 偏紧；放到 25s 留足 App 网络余量
-    const r=await fm.req(url,{method:'POST',headers,body,responseType:'json',timeout:25});
-    if(!r.ok) throw new Error(r.error||('HTTP '+r.status));
-    data=typeof r.body==='string'?JSON.parse(r.body):r.body;
-  }else{
-    // 无原生桥接：走统一请求通道。mipan.so 的 CORS 不允许 X-Mipan-Token，
-    // 浏览器直连预检必失败，但内置代理解析 h_ 查询参数透传该头，经代理即可正常搜索。
-    const _txt=await req(url,25,true,{method:'POST',headers:headers,body:body});
-    if(_txt==null||_txt==='')throw new Error('请求失败：代理返回空');
-    try{ data=(typeof _txt==='string')?JSON.parse(_txt):_txt; }
-    catch(e){ throw new Error('搜索返回内容异常'); }
+  try{
+    let token=await mipanFetchToken(false);
+    data=await _mipanPost(token,body);
+    // token 失效：清缓存换新 token 重试一次
+    if(data&&(data.code==='token_required'||/token/i.test(String(data.error||'')))){
+      _mipanTokCache={token:'',exp:0};
+      token=await mipanFetchToken(true);
+      data=await _mipanPost(token,body);
+    }
+  }catch(e){
+    if(/token|403/i.test(String(e&&e.message||e))){
+      try{
+        _mipanTokCache={token:'',exp:0};
+        const token=await mipanFetchToken(true);
+        data=await _mipanPost(token,body);
+      }catch(e2){ throw new Error('觅盘搜索失败：'+(e2&&e2.message||e2)); }
+    }else throw new Error('觅盘搜索失败：'+(e&&e.message||e));
   }
   if(data&&typeof data==='object'&&'code' in data&&data.code!==0&&data.code!==200&&!data.results&&!(data.data&&(data.data.results||data.data.merged_by_type))){
     throw new Error(data.message||data.msg||data.error||('业务错误码 '+data.code));
