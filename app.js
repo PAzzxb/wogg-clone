@@ -1228,8 +1228,10 @@ function _panelVisSites(){
     return ga-gb;
   });
 }
-let _cpSitesOpen=true; // 面板内站点段是否展开；选完站点自动收起，让出分类
+let _cpSitesOpen=true; // 面板内站点段是否展开（点选站点后整个面板收起）
 async function switchSiteFromPanel(targetId){
+  // 点选站点后整个左侧导航立即缩回去，回到内容区（同站也收起）
+  closeCatPanel();
   if(!targetId||targetId===activeSite){ renderCatPanel(); return; }
   _catActive=true;
   const switchGen=++_siteSwitchGen;
@@ -1247,7 +1249,7 @@ async function switchSiteFromPanel(targetId){
   try{ ensureActiveCatLocked(s); }catch(e){ activeCat=resolveCat(s,firstRealCat(effCats(s))); }
   renderChips();
   loadCategory();
-  _cpSitesOpen=false; // 选完站点把站点段收起，直接露出该站分类
+  // 面板已在点选时收起；这里只刷新面板内容，下次打开即是新站分类
   renderCatPanel();
 }
 function renderCatPanel(){
@@ -1286,8 +1288,10 @@ function renderCatPanel(){
     if(on){ try{ on.scrollIntoView({block:'nearest'}); }catch(e2){} }
   }catch(e){}
 }
+let _cpCloseTimer=null;
 function openCatPanel(){
   try{
+    if(_cpCloseTimer){ clearTimeout(_cpCloseTimer); _cpCloseTimer=null; }
     _cpSitesOpen=true; // 每次打开面板先展开站点段，方便切换
     renderCatPanel();
     const p=document.getElementById('catPanel');
@@ -1300,8 +1304,16 @@ function closeCatPanel(){
   try{
     const p=document.getElementById('catPanel');
     const m=document.getElementById('catPanelMask');
-    if(p){ p.classList.remove('open'); p.hidden=true; }
-    if(m){ m.classList.remove('open'); m.hidden=true; }
+    if(p) p.classList.remove('open');
+    if(m) m.classList.remove('open');
+    // 等 CSS 滑出动画（.26s）播完再 hidden，否则收起是瞬间消失、没有缩回去的效果；
+    // 动画期间重新打开会被 openCatPanel 清掉这个定时器，不会误关
+    if(_cpCloseTimer) clearTimeout(_cpCloseTimer);
+    _cpCloseTimer=setTimeout(function(){
+      _cpCloseTimer=null;
+      if(p&&!p.classList.contains('open')) p.hidden=true;
+      if(m&&!m.classList.contains('open')) m.hidden=true;
+    },280);
   }catch(e){}
 }
 (function bindCatPanel(){
