@@ -285,6 +285,10 @@ function _doCloseSheet() {
 }
 
 window.addEventListener('popstate', function() {
+  try{
+    const _bm=document.getElementById('browserHlsMask');
+    if(_bm && _bm.style.display!=='none' && typeof closeBrowserHlsPlayer==='function') closeBrowserHlsPlayer();
+  }catch(e){}
   if ($('#sheet').classList.contains('active')) {
     _doCloseSheet();
     _ensureHome();
@@ -9877,7 +9881,19 @@ async function gzPreparePlayUrl(rawUrl, hdr){
   return url;
 }
 
+let _adult4PlayGuard={key:'',at:0};
+function _isAdult4Pan(p){ return !!(p&&(p._jable||p._av123||p._pornhub||p._xnxx||['jable','av123','pornhub','xnxx'].indexOf(p.siteId)>=0)); }
 async function playPan(p){
+  // ADULT4 防重复起播：新站取链/海报/TMDB 等异步步骤较慢，用户连点或
+  // 播放按钮与资源条重复触发会开出两个原生/浏览器播放会话，退出一个
+  // 另一个仍在媒体通知里继续播。3 秒内同地址只放行一次。
+  if(_isAdult4Pan(p)){
+    const _gk=String(p.siteId||'')+'|'+String(p.url||'');
+    const _now=Date.now();
+    if(_adult4PlayGuard.key===_gk && _now-_adult4PlayGuard.at<3000) return;
+    _adult4PlayGuard={key:_gk,at:_now};
+  }
+  const _playDetailItem=_currentDetailItem;
   if(_currentDetailItem){
     addHistory(_currentDetailItem);
     // 在线分集：记下看到第几集（瓜子/金牌/有 _allEpisodes 的源）
@@ -10567,6 +10583,8 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
         epList=rewritten;
       }
     }catch(eGate2){}
+    // ADULT4：异步取链/重写清单期间用户已退出详情，不要在后台打开播放器
+    if(_isAdult4Pan(p) && _playDetailItem && _currentDetailItem!==_playDetailItem) return;
     try{
       openBrowserHlsPlayer(playTitle, epList, hdr||{});
       return;
@@ -15956,16 +15974,35 @@ function openBrowserHlsPlayer(title, epList, headers){
     document.body.appendChild(mask);
     mask.querySelector('.bhp-close').onclick=()=>closeBrowserHlsPlayer();
   }
+  // 先停掉上一会话（复用 mask 时旧 hls 闭包否则无人销毁，会后台继续播）
+  if(mask._destroy) try{mask._destroy()}catch(e){}
   mask.style.display='flex';
   const titleEl=mask.querySelector('.bhp-title');
   const video=mask.querySelector('#browserHlsVideo');
   const epsEl=mask.querySelector('.bhp-eps');
   titleEl.textContent=title||'在线播放';
   let hls=null;
+  const _gen=(mask._gen=(mask._gen||0)+1);
+  const _blobUrls=(epList||[]).map(e=>e&&e.url).filter(u=>typeof u==='string'&&u.indexOf('blob:')===0);
+  function _alive(){ return mask._gen===_gen && mask.style.display!=='none'; }
   function destroyHls(){
-    if(hls){ try{hls.destroy()}catch(e){} hls=null; }
+    if(mask._gen===_gen) mask._gen++;   // 作废一切异步回调（hls.js 加载/清单解析）
+    try{ video.pause(); }catch(e){}
+    if(hls){ try{hls.stopLoad()}catch(e){} try{hls.detachMedia()}catch(e){} try{hls.destroy()}catch(e){} hls=null; }
     try{ video.removeAttribute('src'); video.load(); }catch(e){}
+    _blobUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
+    try{
+      if(navigator.mediaSession){
+        navigator.mediaSession.playbackState='none';
+        navigator.mediaSession.metadata=null;
+        ['play','pause','seekbackward','seekforward','previoustrack','nexttrack'].forEach(function(a){
+          try{ navigator.mediaSession.setActionHandler(a,null); }catch(e){}
+        });
+      }
+    }catch(e){}
   }
+  // 播放结束：立即停并清媒体会话，避免播完仍挂在媒体通知上继续/循环
+  video.onended=function(){ try{ closeBrowserHlsPlayer(); }catch(e){} };
   // 清晰度下拉：master 清单解析后渲染各档（xv 实测含 1080p/3.3Mbps），-1 为 ABR 自动
   function renderQuality(hlsObj){
     try{
@@ -16003,7 +16040,11 @@ function openBrowserHlsPlayer(title, epList, headers){
     }catch(e){}
   }
   function playUrl(url, fallbackUrl){
-    destroyHls();
+    if(!_alive()) return;
+    // 切集只销毁当前 hls，不作废本会话代次（destroyHls 会递增代次）
+    try{ video.pause(); }catch(e){}
+    if(hls){ try{hls.stopLoad()}catch(e){} try{hls.detachMedia()}catch(e){} try{hls.destroy()}catch(e){} hls=null; }
+    try{ video.removeAttribute('src'); video.load(); }catch(e){}
     if(!url) return;
     if(window.Hls && Hls.isSupported()){
       hls=new Hls({
@@ -16038,6 +16079,7 @@ function openBrowserHlsPlayer(title, epList, headers){
       hls.loadSource(url);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED,function(){
+        if(!_alive()){ try{hls.destroy()}catch(e){} return; }
         renderQuality(hls);
         try{
           // 起播即用最高清晰度档：xv 清单档位顺序是乱的（480p/1080p/360p），按 height 找最高档。
@@ -16099,16 +16141,21 @@ function openBrowserHlsPlayer(title, epList, headers){
     s.onerror=()=>{ alert('加载播放器失败，请检查网络'); };
     document.head.appendChild(s);
   }
-  ensureHls(()=>playUrl(epList[0].url, epList[0].mp4||''));
   mask._destroy=destroyHls;
+  ensureHls(()=>{ if(_alive()) playUrl(epList[0].url, epList[0].mp4||''); });
 }
 function closeBrowserHlsPlayer(){
   const mask=document.getElementById('browserHlsMask');
-  if(!mask) return;
-  if(mask._destroy) try{mask._destroy()}catch(e){}
+  if(!mask){ try{ stopAllMedia(); }catch(e){} return; }
   mask.style.display='none';
+  if(mask._destroy) try{mask._destroy()}catch(e){}
+  mask._destroy=null;
   try{ stopAllMedia(); }catch(e){}
 }
+// 切后台/关页时停掉浏览器播放器，避免媒体通知里继续播
+try{
+  window.addEventListener('pagehide',function(){ try{ closeBrowserHlsPlayer(); }catch(e){} });
+}catch(e){}
 // 停止页面上所有仍在播放的媒体（video/audio）。
 // 关闭详情时必须调用：否则详情页 UI 关了、播放器仍在后台出声继续播。
 function stopAllMedia(){
@@ -16123,6 +16170,12 @@ function stopAllMedia(){
       try{ if(!a.paused) a.pause(); }catch(e){}
       try{ a.removeAttribute('src'); a.load(); }catch(e){}
     });
+  }catch(e){}
+  try{
+    if(navigator.mediaSession){
+      navigator.mediaSession.playbackState='none';
+      navigator.mediaSession.metadata=null;
+    }
   }catch(e){}
   // iframe 内嵌播放器（如外链播放页）：直接移除，避免其继续在后台播放
   try{
