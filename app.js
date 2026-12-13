@@ -10364,8 +10364,22 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
       const isAv18=!!(p&&(p._av18||p.siteId==='av18'||p.siteName==='18AV'||/18av0?\d*\.com/i.test(String(pageUrl||'')+String(u||''))));
       const isHg02=!!(p&&(p._hg02||p._liss||p.siteId==='hg02'||p.siteId==='lissav'||p.siteName==='LissAV'||p.siteName==='黄果02'||/huangguo02\.net|lissav\.(vip|net|pro)/i.test(String(pageUrl||'')+String(u||''))));
       const isAv321=!!(p&&(p._av321||/surrit\.com/i.test(String(u||''))));
+      // ADULT4/XV：CDN 只认源站 Referer（实测 phncdn 无/Google Referer
+      // 412、123 CDN 非 sadie-shop.site Referer 403），必须按站带对，
+      // 否则原生播放器一直转圈/超时。p._playReferer 为详情侧写明的源站。
+      const isPornhub=!!(p&&(p._pornhub||p.siteId==='pornhub'||/phncdn\.com/i.test(String(u||''))));
+      const isAv123=!!(p&&(p._av123||p.siteId==='av123'));
+      const isJable=!!(p&&(p._jable||p.siteId==='jable'));
+      const isXnxx=!!(p&&(p._xnxx||p.siteId==='xnxx'||/xnxx-cdn/i.test(String(u||''))));
+      const isXv=!!(p&&(p._chiguaXV||item.siteId==='xv'||/xvideos-cdn/i.test(String(u||''))));
       let ref='https://www.google.com/';
-      if(isChigua57) ref='https://57cg4.com/';
+      if(p&&p._playReferer) ref=p._playReferer;
+      else if(isPornhub) ref='https://www.pornhub.com/';
+      else if(isAv123) ref='https://sadie-shop.site/';
+      else if(isJable) ref='https://jable.tv/';
+      else if(isXnxx) ref='https://www.xnxx.com/';
+      else if(isXv) ref='https://www.xvideos.com/';
+      else if(isChigua57) ref='https://57cg4.com/';
       else if(isMiss||isAv321) ref=(_missHost||'https://www.missav03.net')+'/';
       else if(isRouav) ref='https://rou123.ws/';
       else if(isOkxxx) ref='https://okxxxx.net/';
@@ -10388,7 +10402,12 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
         'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         'Referer': ref
       };
-      if(isChigua57) hdr.Origin='https://57cg4.com';
+      if(isPornhub) hdr.Origin='https://www.pornhub.com';
+      else if(isAv123) hdr.Origin='https://sadie-shop.site';
+      else if(isJable) hdr.Origin='https://jable.tv';
+      else if(isXnxx) hdr.Origin='https://www.xnxx.com';
+      else if(isXv) hdr.Origin='https://www.xvideos.com';
+      else if(isChigua57) hdr.Origin='https://57cg4.com';
       else if(isMiss||isAv321) hdr.Origin=(_missHost||'https://www.missav03.net');
       else if(isRouav) hdr.Origin='https://rou123.ws';
       else if(isOkxxx) hdr.Origin='https://okxxxx.net';
@@ -10527,6 +10546,27 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
         });
       }
     }catch(eGate){}
+    // Pornhub/123AV 浏览器播放：CDN 只认源站 Referer，浏览器无法伪造，
+    // 经采集代理抓清单并把分片改写成带 h_Referer 的代理地址（blob 清单）。
+    // 失败则保留直连地址兜底（播放器还有 mp4 降级）。
+    try{
+      if(p&&(p._pornhub||p._av123||p.siteId==='pornhub'||p.siteId==='av123')
+        &&typeof adult4BrowserPlaylist==='function'&&epList&&epList.length){
+        const _ref=(hdr&&hdr.Referer)||p._playReferer||'';
+        const rewritten=[];
+        for(const e of epList){
+          if(e&&e.url&&/\.m3u8(\?|$)/i.test(e.url)){
+            try{
+              const blob=await adult4BrowserPlaylist(e.url,_ref);
+              rewritten.push({name:e.name,url:blob,mp4:e.mp4||''});
+              continue;
+            }catch(eRw){}
+          }
+          rewritten.push(e);
+        }
+        epList=rewritten;
+      }
+    }catch(eGate2){}
     try{
       openBrowserHlsPlayer(playTitle, epList, hdr||{});
       return;
@@ -12138,6 +12178,18 @@ function adult4Og(html,prop){
   const m=String(html||'').match(re)||String(html||'').match(re2);
   return m?adult4Text(m[1]):'';
 }
+function adult4ProxyUrl(url,referer){
+  // 经采集代理输出并以 h_Referer 透传 Referer（cfReq 同机制）。
+  // 实测 phncdn / 123AV 的 CDN 只认源站 Referer：无 Referer 或 Google
+  // Referer 一律 412/403，代理不带 h_Referer 同样被拒。
+  try{
+    if(typeof _cfGateUrl!=='function') return url;
+    const g=_cfGateUrl(url);
+    if(!g||g===url) return url;
+    if(referer&&g.indexOf('?')>=0) return g+'&h_Referer='+encodeURIComponent(referer);
+    return g;
+  }catch(e){ return url; }
+}
 function adult4GateUrl(url,referer){
   if(!url||/^blob:|^data:/i.test(url)) return url;
   try{
@@ -12145,8 +12197,46 @@ function adult4GateUrl(url,referer){
       return fm.res(url,{headers:{'Accept':'image/*,*/*','User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36','Referer':referer||''}});
     }
   }catch(e){}
-  try{ const g=(typeof _cfGateUrl==='function')?_cfGateUrl(url):url; if(g) return g; }catch(e){}
-  return url;
+  return adult4ProxyUrl(url,referer)||url;
+}
+const ADULT4_REFERERS={jable:'https://jable.tv/',av123:'https://sadie-shop.site/',
+  pornhub:'https://www.pornhub.com/',xnxx:'https://www.xnxx.com/'};
+// 浏览器模式 Referer 锁定的 HLS：浏览器 XHR 无法伪造 Referer（禁止头），
+// 直连 phncdn/123 CDN 必 412/403；经代理抓 master+子清单，把分片/密钥
+// 全部改写成带 h_Referer 的代理绝对地址后生成 blob 清单给 hls.js。
+// （普通代理不重写相对分片，hls.js 会把相对地址解析到代理域名下而失败。）
+async function adult4BrowserPlaylist(url,referer){
+  const fetchPl=async function(u){
+    const g=adult4ProxyUrl(u,referer);
+    if(!g||g===u) throw new Error('no proxy');
+    const r=await fetch(g);
+    if(!r.ok) throw new Error('proxy HTTP '+r.status);
+    const t=await r.text();
+    if(!/#EXTM3U/.test(t)) throw new Error('not playlist');
+    return t;
+  };
+  let base=url;
+  let txt=await fetchPl(url);
+  if(/#EXT-X-STREAM-INF/.test(txt)){
+    const variant=txt.split(/\r?\n/).filter(function(l){return l.trim()&&l.charAt(0)!=='#';})[0];
+    if(!variant) throw new Error('no variant');
+    base=new URL(variant.trim(),url).href;
+    txt=await fetchPl(base);
+  }
+  const rewrite=function(line){
+    const abs=new URL(line.trim(),base).href;
+    return adult4ProxyUrl(abs,referer)||abs;
+  };
+  const out=txt.split(/\r?\n/).map(function(line){
+    const t=line.trim();
+    if(!t) return line;
+    if(t.charAt(0)!=='#') return rewrite(t);
+    if(/URI="[^"]+"/.test(t)) return line.replace(/URI="([^"]+)"/,function(_,u){
+      return 'URI="'+rewrite(u)+'"';
+    });
+    return line;
+  }).join('\n');
+  return URL.createObjectURL(new Blob([out],{type:'application/vnd.apple.mpegurl'}));
 }
 function adult4Card(siteId,siteName,flag,title,href,pic,remark){
   const c={title:String(title||'').slice(0,180),href:href,pic:pic||'',remark:remark||'',
@@ -12197,17 +12287,18 @@ function adult4Pans(v,siteId,siteName,flag,href,vids){
     return [{name:'打开网页',title:(v&&v.title)||'',url:href,type:'官网',flag:'官网',
       siteName:siteName,pageUrl:href,_online:true,_official:true,_land:true,siteId:siteId}];
   }
-  const gate=function(u){
-    if(!u) return '';
-    // App 壳原生播放器直连；纯浏览器经采集代理（同 XV 做法）
-    if(!(window.fm&&fm.res)&&typeof _cfGateUrl==='function') return _cfGateUrl(u)||u;
-    return u;
-  };
+  // 播放地址保留原始 CDN 地址，不在此套代理：
+  // - App 内原生播放器直连，靠 playPan 的 headers 带源站 Referer
+  //   （phncdn 只认 pornhub.com、123 CDN 只认 sadie-shop.site，
+  //   此前默认 Google Referer 被 412/403，表现为播放超时/一直转圈）；
+  // - 纯浏览器在 playPan 浏览器分支用 adult4BrowserPlaylist 重写清单。
+  const referer=ADULT4_REFERERS[siteId]||'';
   return list.map(function(vid,i){
-    const hls=gate(vid.hls||''), mp4=gate(vid.mp4||'');
+    const hls=vid.hls||'', mp4=vid.mp4||'';
     const p={name:vid.name||(i===0?'正片':'正片 '+(i+1)),title:(v&&v.title)||'',
-      url:hls||mp4||gate(vid.url),type:'在线',flag:'在线',siteName:siteName,
-      pageUrl:href,_online:true,_land:true,siteId:siteId,_hls:hls,_mp4:mp4};
+      url:hls||mp4||vid.url,type:'在线',flag:'在线',siteName:siteName,
+      pageUrl:href,_online:true,_land:true,siteId:siteId,_hls:hls,_mp4:mp4,
+      _playReferer:referer};
     p[flag]=true;
     return p;
   });
@@ -12422,9 +12513,17 @@ function pornhubExtractVideos(html){
       if(/phncdn|pornhub/i.test(mm[1])) push(mm[1]);
     }
   }
-  // HLS 优先（多档自适应），mp4 兜底
-  out.sort(function(a,b){ return (b.hls?1:0)-(a.hls?1:0); });
-  return out;
+  // mediaDefinitions 里的 mp4 是 /video/get_media 接口（返回 JSON 不是
+  // 视频流），留着只会让播放器超时，剔除；只保留 phncdn HLS。
+  const hlsOnly=out.filter(function(x){ return x.hls; });
+  const list=hlsOnly.length?hlsOnly:out;
+  // 默认档 720P（1080P 约 4Mbps 弱网易超时），其余档保留可选
+  const rank=function(x){
+    const q=parseInt((String(x.name).match(/(\d+)P/)||[])[1]||'0',10);
+    return q===720?0:q===480?1:q===1080?2:q===240?3:4;
+  };
+  list.sort(function(a,b){ return rank(a)-rank(b); });
+  return list;
 }
 const PORNHUB_BASES=['https://www.pornhub.com','https://cn.pornhub.com','https://www.pornhub.org'];
 const PORNHUB_OPTS={headers:{'Cookie':'accessAgeDisclaimerPH=1; accessAgeDisclaimerUK=1; age_verified=1; platform=pc','Accept-Language':'zh-CN,zh;q=0.9,en;q=0.8','Referer':'https://www.pornhub.com/'}};
