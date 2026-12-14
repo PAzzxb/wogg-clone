@@ -1199,38 +1199,54 @@ function openSearchPanelTop(){
   applyNavMode(getNavMode());
 })();
 
-/* ===== 左侧分类面板：分类数多的站（XV 48 个等）替代顶部横滑 ===== */
-/* 触发条件：当前站分类数 > CAT_PANEL_MIN。命中后顶部分类横滑整条让位，
-   改由左缘浮动按钮展开/收起左侧抽屉，点分类即切换并自动收起。 */
-const CAT_PANEL_MIN=12;
-function catPanelNeeded(){
-  try{
-    const s=site(); if(!s) return false;
-    const cats=effCats(s);
-    return (cats||[]).length>CAT_PANEL_MIN;
-  }catch(e){ return false; }
-}
+/* ===== 左侧站点面板：只放站点（两列大卡片，常用置顶，底部搜索） ===== */
+/* 分类不在侧栏里，入口保留在顶部 chips / 二级 subchips 横滑行，
+   不再因分类多而隐藏顶部分类。左缘浮动按钮常驻，点站点切换并自动收起。 */
 function applyCatPanelMode(){
   try{
-    const need=catPanelNeeded();
-    document.documentElement.classList.toggle('cat-panel-on', need);
+    document.documentElement.classList.remove('cat-panel-on');
     const btn=document.getElementById('catPanelBtn');
-    if(btn) btn.hidden=!need;
-    if(!need) closeCatPanel();
-    else renderCatPanel();
+    if(btn) btn.hidden=false;
+    renderCatPanel();
+  }catch(e){}
+}
+const CP_SITE_USAGE_KEY='wo_cp_site_usage';
+function _cpSiteUsage(){
+  try{
+    const v=JSON.parse(localStorage.getItem(CP_SITE_USAGE_KEY)||'{}');
+    return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};
+  }catch(e){ return {}; }
+}
+function _cpRecordSiteUse(id){
+  if(!id) return;
+  try{
+    const usage=_cpSiteUsage();
+    const cur=(usage[id]&&typeof usage[id]==='object')?usage[id]:{};
+    usage[id]={n:(Number(cur.n)||0)+1,last:Date.now()};
+    // 只保留最近 60 个站点记录，避免长期膨胀
+    const ids=Object.keys(usage).sort((a,b)=>(Number(usage[b]&&usage[b].last)||0)-(Number(usage[a]&&usage[a].last)||0));
+    ids.slice(60).forEach(k=>delete usage[k]);
+    localStorage.setItem(CP_SITE_USAGE_KEY,JSON.stringify(usage));
   }catch(e){}
 }
 function _panelVisSites(){
   const _PAN_SITE_IDS=['wanou','muou','shandian','duoduo','zhainan','huajuan','dyyjv','xb6v','ouge','fangkong'];
-  return SITES.filter(s=>!s.hidden).sort((a,b)=>{
-    const ga=a.id==='nostr'?-1:(a.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(a.id)>=0?1:2));
-    const gb=b.id==='nostr'?-1:(b.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(b.id)>=0?1:2));
-    return ga-gb;
-  });
+  const usage=_cpSiteUsage();
+  return SITES.filter(s=>!s.hidden).map((s,i)=>({s,i})).sort((a,b)=>{
+    const ua=usage[a.s.id]||{}, ub=usage[b.s.id]||{};
+    const na=Number(ua.n)||0, nb=Number(ub.n)||0;
+    if(na!==nb) return nb-na; // 常用站置顶：点击次数优先
+    const la=Number(ua.last)||0, lb=Number(ub.last)||0;
+    if(la!==lb) return lb-la; // 同次数最近用过的在前
+    const ga=a.s.id==='nostr'?-1:(a.s.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(a.s.id)>=0?1:2));
+    const gb=b.s.id==='nostr'?-1:(b.s.type==='maccms'?0:(_PAN_SITE_IDS.indexOf(b.s.id)>=0?1:2));
+    return (ga-gb)||(a.i-b.i);
+  }).map(x=>x.s);
 }
-let _cpSitesOpen=true; // 面板内站点段是否展开（点选站点后整个面板收起）
+let _cpQuery=''; // 侧栏底部搜索词：过滤站点
 async function switchSiteFromPanel(targetId){
   // 点选站点后整个左侧导航立即缩回去，回到内容区（同站也收起）
+  _cpRecordSiteUse(targetId);
   closeCatPanel();
   if(!targetId||targetId===activeSite){ renderCatPanel(); return; }
   _catActive=true;
@@ -1255,44 +1271,37 @@ async function switchSiteFromPanel(targetId){
 function renderCatPanel(){
   try{
     const s=site(); if(!s) return;
-    const cats=effCats(s)||[];
     const t=document.getElementById('catPanelTitle');
-    if(t) t.textContent='站点 · 分类';
+    if(t) t.textContent='站点';
     const list=document.getElementById('catPanelList');
     if(!list) return;
-    const cur=String(activeCat||'');
-    const sitesHtml=_panelVisSites().map(x=>'<button type="button" class="cp-item cp-site'+(x.id===activeSite?' on':'')+'" data-site="'+esc(x.id)+'">'+esc(x.name||x.id)+'</button>').join('');
-    const catsHtml=cats.map(c=>{
-      const on=(cur===String(c[0])||cur===String(resolveCat(s,c[0])))?' on':'';
-      return '<button type="button" class="cp-item'+on+'" data-id="'+esc(c[0])+'">'+esc(c[1]||c[0])+'</button>';
+    const q=String(_cpQuery||'').trim().toLowerCase();
+    const match=(...vals)=>!q||vals.some(v=>String(v||'').toLowerCase().includes(q));
+    const usage=_cpSiteUsage();
+    const visSites=_panelVisSites().filter(x=>match(x.name,x.id));
+    const sitesHtml=visSites.map(x=>{
+      const used=Number(usage[x.id]&&usage[x.id].n)||0;
+      return '<button type="button" class="cp-item cp-site'+(x.id===activeSite?' on':'')+(used?' used':'')+'" data-site="'+esc(x.id)+'" aria-pressed="'+(x.id===activeSite?'true':'false')+'"><span class="cp-site-name">'+esc(x.name||x.id)+'</span>'+(used?'<span class="cp-site-use" aria-label="常用">★</span>':'')+'</button>';
     }).join('');
-    list.innerHTML='<button type="button" class="cp-sec cp-sec-btn" id="cpSitesToggle">站点<span class="cp-sec-arrow">'+(_cpSitesOpen?'▾':'▸')+'</span></button>'
-      +'<div class="cp-sites"'+(_cpSitesOpen?'':' hidden')+'>'+sitesHtml+'</div>'
-      +'<div class="cp-sec">'+esc(s.name||'站点')+' · 分类</div>'+catsHtml;
-    const tg=document.getElementById('cpSitesToggle');
-    if(tg) tg.onclick=(e)=>{ e.stopPropagation(); _cpSitesOpen=!_cpSitesOpen; renderCatPanel(); };
+    // 站点：两列大卡片网格，常用在前（分类在顶部 chips，不进侧栏）
+    list.innerHTML='<div class="cp-sec">'+(q?'搜索结果':'常用在前')+'<span class="cp-sec-count">'+visSites.length+'</span></div>'
+      +'<div class="cp-sites">'+(sitesHtml||'<div class="cp-empty">没有匹配的站点</div>')+'</div>';
     list.querySelectorAll('.cp-site').forEach(b=>{
       b.onclick=(e)=>{
         e.stopPropagation();
         switchSiteFromPanel(b.dataset.site);
       };
     });
-    list.querySelectorAll('.cp-item[data-id]').forEach(b=>{
-      b.onclick=(e)=>{
-        e.stopPropagation();
-        activateCategory(b.dataset.id);
-        closeCatPanel();
-      };
-    });
-    const on=list.querySelector('.cp-item[data-id].on');
-    if(on){ try{ on.scrollIntoView({block:'nearest'}); }catch(e2){} }
+    // 搜索框在底部固定区，不随列表重渲染，避免输入时丢焦点；这里只同步清空按钮
+    const clear=document.getElementById('catPanelSearchClear');
+    if(clear) clear.hidden=!q;
   }catch(e){}
 }
 let _cpCloseTimer=null;
 function openCatPanel(){
   try{
     if(_cpCloseTimer){ clearTimeout(_cpCloseTimer); _cpCloseTimer=null; }
-    _cpSitesOpen=true; // 每次打开面板先展开站点段，方便切换
+    _cpQuery=''; const _si=document.getElementById('catPanelSearch'); if(_si) _si.value=''; // 每次打开清掉上次搜索，站点完整呈现
     renderCatPanel();
     const p=document.getElementById('catPanel');
     const m=document.getElementById('catPanelMask');
@@ -1328,6 +1337,30 @@ function closeCatPanel(){
   });
   if(mask) mask.addEventListener('click', closeCatPanel);
   if(close) close.addEventListener('click', closeCatPanel);
+  // 底部搜索（拇指区）：输入即过滤站点；回车选第一个结果；清空按钮一键还原
+  const search=document.getElementById('catPanelSearch');
+  const clear=document.getElementById('catPanelSearchClear');
+  if(search){
+    search.addEventListener('input', function(){
+      _cpQuery=search.value||'';
+      renderCatPanel();
+    });
+    search.addEventListener('keydown', function(e){
+      if(e.key==='Enter'){
+        e.preventDefault();
+        const first=document.querySelector('#catPanelList .cp-site');
+        if(first) first.click();
+      }else if(e.key==='Escape'&&search.value){
+        e.preventDefault(); e.stopPropagation();
+        search.value=''; _cpQuery=''; renderCatPanel();
+      }
+    });
+  }
+  if(clear) clear.addEventListener('click', function(){
+    if(search){ search.value=''; search.focus(); }
+    _cpQuery=''; renderCatPanel();
+  });
+  applyCatPanelMode(); // 浮动按钮常驻，不等首屏分类渲染
   // Esc 收起（桌面端）
   document.addEventListener('keydown', function(e){
     if(e&&e.key==='Escape') closeCatPanel();
@@ -2892,7 +2925,7 @@ function renderChips(){
   if(act) requestAnimationFrame(function(){ centerChipInScroller(act); });
   renderSubChips(s, catGroupOf(s,activeCat));
   bindNavHScrolls();
-  // 分类多的站（XV 等）：顶栏横滑让位给左侧分类面板
+  // 左侧站点面板刷新（分类保留在顶部 chips 横滑）
   applyCatPanelMode();
 }
 // 二级分类行：只在当前站源、当前分组有子分类时出现
