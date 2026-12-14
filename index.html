@@ -161,7 +161,7 @@
 </div>
 
 
-<!-- 左侧站点面板：只放站点（两列大卡片，常用置顶，底部搜索）；分类在顶部 chips -->
+<!-- 左侧站点面板：只放站点（两列大卡片，常用置顶）；分类在顶部 chips -->
 <button id="catPanelBtn" type="button" aria-label="站点" title="站点">
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>
@@ -175,16 +175,11 @@
   </div>
   <!-- 站点：两列大卡片，常用在前 -->
   <div class="cp-list" id="catPanelList"></div>
-  <!-- 搜索：底部拇指区，过滤站点 -->
-  <div class="cp-search">
-    <input id="catPanelSearch" type="search" inputmode="search" enterkeyhint="go" autocomplete="off" placeholder="搜站点" aria-label="搜索站点">
-    <button type="button" id="catPanelSearchClear" aria-label="清空搜索" hidden>×</button>
-  </div>
 </aside>
   <!-- app.js 加载：jsdelivr 商业 CDN 为主源（按 commit sha 固定，规避 GitHub Pages CDN 大文件截断导致的白屏）；
        jsdelivr 不可达时（如大陆网络抖动），__WO_APP_OK__ 标记缺失，自动回落 GitHub Pages 源 -->
-  <script>document.write('<script src="https://cdn.jsdelivr.net/gh/PAzzxb/wogg-clone@6f4962d/app.js"><\/script>');</script>
+  <script>document.write('<script src="https://cdn.jsdelivr.net/gh/PAzzxb/wogg-clone@da854f4/app.js"><\/script>');</script>
   <script>if(!window.__WO_APP_OK__)document.write('<script src="app.js"><\/script>');</script>
 </body>
 </html>
-<!-- panel deploy -->
+<!-- da854f4 -->
