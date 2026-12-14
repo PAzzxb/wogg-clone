@@ -1825,7 +1825,6 @@ async function cfReq(url, timeoutSec=20, opts){
   else if(/\?url=|&url=/i.test(_cf)) target=_cf+encodeURIComponent(url);
   else { const sep=_cf.includes('?')?'&':'?'; target=_cf+sep+'url='+encodeURIComponent(url); }
   // 自定义请求头：浏览器 fetch 不能给跨域请求带头，改用查询参数 h_<头名> 交给代理解析透传
-  // （觅盘 mipan.so 的 X-Mipan-Token 鉴权头就是这样过代理的）
   const _hdrs=(opts&&opts.headers)||{};
   Object.keys(_hdrs).forEach(function(k){
     if(!_hdrs[k])return;
@@ -14542,11 +14541,6 @@ async function _loadDetailContent(v){
     const _earlyPanPromise=_earlyPanKw
       ? panSearchWithRetry(_earlyPanKw).catch(function(){return []})
       : Promise.resolve([]);
-    // 觅盘同步预启动（与详情解析 / 盘搜并行）
-    // 注意：错误不能吞成空数组——否则用户只看到「未匹配到」而看不到真正原因（如浏览器 CORS 限制）
-    const _earlyMipanPromise=_earlyPanKw
-      ? mipanSearch(_earlyPanKw).then(function(l){return l}).catch(function(e){ return {__err:e&&e.message||'网络错误'}; })
-      : Promise.resolve([]);
     // TMDB 高清海报与详情页解析并发拉取，不先铺站源模糊图
     const _detYear=extractYearStrict(v)||extractYear(v)||'';
     const _detRegion=extractRegionHint(v);
@@ -14895,7 +14889,6 @@ ${(_isCg51Det)?`
   <div class="det-res-tabs">
     <button class="det-res-tab${__isNostrDetail?' nostr-resource-hidden':' active'}" data-tab="netdisk" type="button">${esc(_tabSiteLabel)}</button>
     <button class="det-res-tab${__isNostrDetail?' active':''}" data-tab="pansou" type="button">盘搜</button>
-    <button class="det-res-tab" data-tab="mipan" type="button">觅盘</button>
   </div>
   <button id="panCfgBtn" class="pan-cfg-btn" title="盘搜设置（地址 + 网盘类型）">⚙</button>
 </div>
@@ -14909,9 +14902,6 @@ ${_netdiskHtml}
         +'<div class="pan-search-status" id="panSearchStatus">Nostr 是 TMDB 元数据源，本身不带播放/网盘地址，请用盘搜查找资源</div>'
         +'<div id="panResult"></div>'
       : '<div class="pan-search-status">正在聚合搜索网盘…</div>'}</div>
-  </div>
-  <div class="det-res-pane" data-pane="mipan" hidden>
-    <div class="pan-search-box" id="mipanBox"><div class="pan-search-status">正在匹配觅盘资源…</div></div>
   </div>
 </div>
 </section>
@@ -15221,9 +15211,8 @@ function _normPanType(p){
       }catch(e){}
     })();
 
-    // 盘搜 / 觅盘：进详情已预启动，此处只挂结果（Tab 不显示数量）
+    // 盘搜：进详情已预启动，此处只挂结果（Tab 不显示数量）
     const panBox=$('#panSearchBox');
-    const mipanBox=$('#mipanBox');
     const panKw=panKeyword(title)||_earlyPanKw;
     if(panBox&&panKw){
       const tk=++_panToken;
@@ -15247,25 +15236,6 @@ function _normPanType(p){
       });
     }else if(panBox){
       panBox.innerHTML='<div class="pan-search-status">无需盘搜</div>';
-    }
-    if(mipanBox&&panKw){
-      const tk=++_mipanToken;
-      mipanBox.innerHTML='<div class="pan-search-status">正在匹配觅盘资源…</div>';
-      _earlyMipanPromise.then(function(list){
-        if(tk!==_mipanToken) return;
-        if(_currentDetailItem!==v) return;
-        // 透出真实失败原因（如浏览器端跨域限制 → 提示用 App）
-        if(list&&list.__err){
-          mipanBox.innerHTML='<div class="pan-search-status">觅盘匹配失败：'+esc(list.__err)+'</div>';
-          return;
-        }
-        renderMipanBox(mipanBox,list||[]);
-      }).catch(function(e){
-        if(tk!==_mipanToken) return;
-        mipanBox.innerHTML='<div class="pan-search-status">觅盘匹配失败：'+esc(e&&e.message||'网络错误')+'</div>';
-      });
-    }else if(mipanBox){
-      mipanBox.innerHTML='<div class="pan-search-status">无需觅盘</div>';
     }
     const panCfgBtn=$('#panCfgBtn');
     if(panCfgBtn) panCfgBtn.onclick=async(e)=>{
@@ -15546,34 +15516,6 @@ function openPanConfig(){
     loadHealth().catch(()=>{});
   });
 }
-// 觅搜设置独立于盘搜：只管理觅搜自己的网盘分类，不显示盘搜接口/TG频道/搜索插件。
-// 觅搜菜单隐藏磁力、电驴，并提供 PikPak；不影响盘搜的分类配置。
-const MIPAN_ALL_TYPES=[...PAN_ALL_TYPES.filter(t=>t!=='magnet'&&t!=='ed2k'),'pikpak'];
-const MIPAN_CONFIG={diskTypes:(()=>{try{const v=JSON.parse(localStorage.getItem('wo_mipan_types')||'null');return (Array.isArray(v)?v:MIPAN_ALL_TYPES.slice()).filter(t=>MIPAN_ALL_TYPES.includes(t))}catch(e){return MIPAN_ALL_TYPES.slice()}})()};
-function openMipanConfig(){
-  return new Promise(resolve=>{
-    const mask=$('#mipanCfgMask'),listEl=$('#mipanTypeList'),allBtn=$('#mipanTypeAll'),okBtn=$('#mipanCfgOk'),cancelBtn=$('#mipanCfgCancel'),resetBtn=$('#mipanCfgReset');
-    if(!mask||!listEl){resolve(false);return;}
-    let selected=new Set(MIPAN_CONFIG.diskTypes.filter(t=>MIPAN_ALL_TYPES.includes(t)));
-    const render=()=>{
-      listEl.innerHTML='<div class="pan-source-grid">'+MIPAN_ALL_TYPES.map(t=>`<button type="button" class="pan-source-chip${selected.has(t)?' on':''}" data-k="${esc(t)}"><span class="source-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="source-name">${esc(t==='pikpak'?'PikPak':panTypeLabel(t))}</span></button>`).join('')+'</div>';
-      listEl.querySelectorAll('.pan-source-chip').forEach(chip=>chip.onclick=()=>{const k=chip.dataset.k;if(selected.has(k))selected.delete(k);else selected.add(k);render();});
-      if(allBtn)allBtn.textContent=selected.size===MIPAN_ALL_TYPES.length?'全不选':'全选';
-    };
-    let done=false;
-    const finish=ok=>{
-      if(done)return;done=true;mask.classList.remove('show');
-      okBtn.onclick=cancelBtn.onclick=resetBtn.onclick=allBtn.onclick=mask.onclick=null;
-      if(ok){MIPAN_CONFIG.diskTypes=MIPAN_ALL_TYPES.filter(t=>selected.has(t));try{localStorage.setItem('wo_mipan_types',JSON.stringify(MIPAN_CONFIG.diskTypes));}catch(e){}}
-      resolve(ok);
-    };
-    if(allBtn)allBtn.onclick=()=>{if(selected.size===MIPAN_ALL_TYPES.length)selected.clear();else selected=new Set(MIPAN_ALL_TYPES);render();};
-    if(resetBtn)resetBtn.onclick=()=>{selected=new Set(MIPAN_ALL_TYPES);render();};
-    okBtn.onclick=()=>finish(true);cancelBtn.onclick=()=>finish(false);mask.onclick=e=>{if(e.target===mask)finish(false)};
-    render();mask.classList.add('show');
-  });
-}
-
 function panApi(path){return PAN_CONFIG.apiBase.replace(/\/+$/,'')+path}
 
 function panKeyword(t){return clean(String(t||'').replace(/[《》\[\]【】]/g,'').replace(/[(（].*?[)）]/g,''))}
@@ -15597,8 +15539,8 @@ async function panReq(path,body){
   catch(e){ throw new Error('搜索返回内容异常'); }
 }
 
-/* 盘搜/觅盘结果缓存：同一关键词 5 分钟内复用，避免重复进详情反复干等 20s+ */
-const _panCache=new Map(), _mipanCache=new Map();
+/* 盘搜结果缓存：同一关键词 5 分钟内复用，避免重复进详情反复干等 20s+ */
+const _panCache=new Map();
 const PAN_CACHE_TTL=5*60*1000;
 function _cacheGet(map,key){ const hit=map.get(key); if(hit&&Date.now()-hit.t<PAN_CACHE_TTL) return hit.list; map.delete(key); return null; }
 function _cacheSet(map,key,list){ try{ map.set(key,{t:Date.now(),list}); }catch(e){} }
@@ -15766,214 +15708,6 @@ async function panHealthCheck(box,list){
     applyPanHealthFilter(box);                     // 每批检完即刷新过滤
   }
 }
-
-
-// ===== 觅盘 Mipan（www.mipan.so 网盘聚合，仅详情页 Tab，非站源）=====
-// 2026-12-14 实测：源站未换线，/api/token 与 /api/search 均正常；
-// 浏览器直连搜索的 CORS 预检（OPTIONS 不带 token）会被源站 403 token_required，
-// query 传 token 也不支持，必须带 X-Mipan-Token 头，故浏览器模式直接走采集代理 h_ 透传，
-// 不再先直连白等预检失败；App 桥接失败时同样回落代理。
-let _mipanTokCache={token:'',exp:0};
-async function mipanFetchToken(force){
-  if(!force&&_mipanTokCache.token&&Date.now()<_mipanTokCache.exp) return _mipanTokCache.token;
-  const url='https://www.mipan.so/api/token';
-  const fm=await fmReady();
-  let data=null,lastErr=null;
-  if(fm&&fm.req){
-    try{
-      const r=await fm.req(url,{method:'GET',headers:{'Accept':'application/json','Referer':'https://www.mipan.so/'},responseType:'json',timeout:10});
-      if(!r.ok) throw new Error(r.error||('token HTTP '+r.status));
-      data=typeof r.body==='string'?JSON.parse(r.body):r.body;
-    }catch(e){ lastErr=e; }
-  }
-  if(!data){
-    try{
-      const _txt=await req(url,12,true,{headers:{'Accept':'application/json','Referer':'https://www.mipan.so/'}});
-      if(_txt==null||_txt==='')throw new Error('觅盘 token 获取失败：返回空');
-      data=(typeof _txt==='string')?JSON.parse(_txt):_txt;
-    }catch(e){ lastErr=e; }
-  }
-  if(!data||!data.token) throw new Error('未获取到觅盘 token'+(lastErr?'：'+(lastErr.message||lastErr):''));
-  const ttl=Math.min(Number(data.ttl)||3600,86400);
-  _mipanTokCache={token:String(data.token),exp:Date.now()+Math.max(60,ttl-120)*1000};
-  return _mipanTokCache.token;
-}
-async function _mipanPost(token,body){
-  const url='https://www.mipan.so/api/search';
-  const headers={'Content-Type':'application/json','X-Mipan-Token':token,'Referer':'https://www.mipan.so/'};
-  const fm=await fmReady();
-  let lastErr=null;
-  if(fm&&fm.req){
-    try{
-      const r=await Promise.race([
-        fm.req(url,{method:'POST',headers,body,responseType:'json',timeout:25}),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error('桥接请求超时')),27000))
-      ]);
-      if(!r.ok) throw new Error(r.error||('HTTP '+r.status));
-      return typeof r.body==='string'?JSON.parse(r.body):r.body;
-    }catch(e){ lastErr=e; }
-  }
-  // 浏览器模式 / App 桥接失败回落：多采集代理自动 fallback（主代理域名在部分网络直连不通时换下一个）
-  // 候选：用户设置 > 内置默认；记住上次成功的排最前。全部失败才报错。
-  if(typeof cfReq==='function'){
-    const _cands=[];
-    try{ const _ok=sessionStorage.getItem('wo_mipan_proxy_ok'); if(_ok)_cands.push(_ok); }catch(e){}
-    if(typeof CF_PROXY!=='undefined'&&CF_PROXY)_cands.push(CF_PROXY);
-    if(typeof DEFAULT_CF_PROXY!=='undefined'&&DEFAULT_CF_PROXY)_cands.push(DEFAULT_CF_PROXY);
-    _cands.push('https://mipan-proxy.lbw88846.workers.dev/?url=');
-    const _uniq=[...new Set(_cands.map(x=>String(x).trim()).filter(Boolean))];
-    let _perr=null;
-    for(const _px of _uniq){
-      try{
-        const _txt=await cfReq(url,15,{method:'POST',headers:headers,body:body,proxy:_px});
-        if(_txt==null||_txt==='')throw new Error('代理返回空');
-        const _data=(typeof _txt==='string')?JSON.parse(_txt):_txt;
-        try{ sessionStorage.setItem('wo_mipan_proxy_ok',_px); }catch(e){}
-        return _data;
-      }catch(e){ _perr=e; }
-    }
-    if(_uniq.length) throw new Error('采集代理不可达，请检查网络或开代理后重试');
-  }
-  if(lastErr) throw lastErr;
-  const _txt=await req(url,25,true,{method:'POST',headers:headers,body:body});
-  if(_txt==null||_txt==='')throw new Error('请求失败：返回空');
-  try{ return (typeof _txt==='string')?JSON.parse(_txt):_txt; }
-  catch(e){ throw new Error('搜索返回内容异常'); }
-}
-async function mipanSearch(kw){
-  const q=String(kw||'').trim();
-  if(!q) return [];
-  const _ck='mipan:'+q;
-  const _hit=_cacheGet(_mipanCache,_ck);
-  if(_hit) return _hit;
-  const body=JSON.stringify({kw:q});
-  let data;
-  try{
-    let token=await mipanFetchToken(false);
-    data=await _mipanPost(token,body);
-    // token 失效：清缓存换新 token 重试一次
-    if(data&&(data.code==='token_required'||/token/i.test(String(data.error||'')))){
-      _mipanTokCache={token:'',exp:0};
-      token=await mipanFetchToken(true);
-      data=await _mipanPost(token,body);
-    }
-  }catch(e){
-    if(/token|403/i.test(String(e&&e.message||e))){
-      try{
-        _mipanTokCache={token:'',exp:0};
-        const token=await mipanFetchToken(true);
-        data=await _mipanPost(token,body);
-      }catch(e2){ throw new Error('觅盘搜索失败：'+(e2&&e2.message||e2)); }
-    }else throw new Error('觅盘搜索失败：'+(e&&e.message||e));
-  }
-  if(data&&typeof data==='object'&&'code' in data&&data.code!==0&&data.code!==200&&!data.results&&!(data.data&&(data.data.results||data.data.merged_by_type))){
-    throw new Error(data.message||data.msg||data.error||('业务错误码 '+data.code));
-  }
-  // 兼容 PanSou / 觅盘：data.merged_by_type 或 data.results
-  let root=data;
-  if(data&&data.data&&typeof data.data==='object') root=data.data;
-  const out=[];
-  const seen=new Set();
-  function pushItem(it,typeHint){
-    if(!it) return;
-    const url0=it.url||it.link||it.share_url||'';
-    if(!url0) return;
-    const key=(it.type||typeHint||'')+'|'+String(url0).trim().replace(/[?&]+$/,'');
-    if(seen.has(key)) return;
-    seen.add(key);
-    let type=String(it.type||it.disk_type||typeHint||'other').toLowerCase();
-    if(type==='ali') type='aliyun';
-    if(type==='others') type='other';
-    out.push({
-      type:type||'other',
-      title:clean(it.note||it.title||it.name||q),
-      url:url0,
-      password:it.password||it.pwd||'',
-      quality:'',
-      datetime:it.datetime||it.date||it.publishTime||''
-    });
-  }
-  if(Array.isArray(root)){
-    root.forEach(x=>pushItem(x));
-  }else if(Array.isArray(root&&root.results)){
-    root.results.forEach(x=>{
-      if(x&&Array.isArray(x.links)){
-        x.links.forEach(l=>pushItem(Object.assign({},x,l), l&&l.type));
-      }else{
-        pushItem(x);
-      }
-    });
-  }
-  if(root&&root.merged_by_type&&typeof root.merged_by_type==='object'){
-    Object.keys(root.merged_by_type).forEach(t=>{
-      (root.merged_by_type[t]||[]).forEach(item=>pushItem(item,t));
-    });
-  }
-  // 画质关键词打分排序（与盘搜一致）
-  out.forEach((x,i)=>{x._q=panQualityScore(x.title);x._i=i});
-  out.sort((a,b)=>b._q-a._q||a._i-b._i);
-  _cacheSet(_mipanCache,_ck,out);
-  return out;
-}
-function renderMipanBox(box,list){
-  if(!box)return;
-  if(!list.length){
-    box.innerHTML='<div class="pan-search-status">未匹配到觅盘资源</div>';
-    return;
-  }
-  // 按网盘类型分组展示，复用 pan-list 样式 + 与盘搜相同的有效性检测
-  const byType=new Map();
-  list.forEach(p=>{
-    const t=p.type||'other';
-    if(!byType.has(t)) byType.set(t,[]);
-    byType.get(t).push(p);
-  });
-  const typeOrder=['quark','aliyun','baidu','xunlei','uc','115','123','tianyi','mobile','pikpak'];
-  const types=[...byType.keys()].sort((a,b)=>{
-    const ia=typeOrder.indexOf(a),ib=typeOrder.indexOf(b);
-    return (ia<0?99:ia)-(ib<0?99:ib);
-  });
-  const tabsHtml=types.map(t=>`<button class="pan-search-tab${t===types[0]?' active':''}" data-type="${esc(t)}" data-label="${esc(panTypeLabel(t)||t)}">${esc(panTypeLabel(t)||t)} ${byType.get(t).length}</button>`).join('');
-  function paint(active){
-    const items=byType.get(active)||[];
-    box.innerHTML=`<div class="pan-search-tabs">${tabsHtml}</div><div class="pan-list">${items.map(p=>{
-      const q=p.quality||extractQualityFromName(p.title||'')||'';
-      const pk=panColorKey(p.type||p.url||'');
-      return `<div class="pan-item" role="button" tabindex="0" data-type="${esc(p.type)}" data-url="${esc(p.url)}" data-pwd="${esc(p.password)}" data-title="${esc(p.title)}" data-pan="${esc(pk)}">
-  <span class="pan-health-dot" data-state="${PAN_CHECK_TYPES.has(p.type)?'idle':'unsupported'}"></span>
-  <div class="pan-info">
-    <div class="pan-name">${esc(p.title)}</div>
-    <div class="pan-meta">${q?`<span class="pan-quality">${esc(q)}</span>`:''}<span class="pan-url">${esc(p.url)}${p.password?' · 提取码 '+esc(p.password):''}</span></div>
-  </div>
-</div>`;
-    }).join('')}</div>`;
-    box.querySelectorAll('.pan-search-tab').forEach(btn=>{
-      btn.classList.toggle('active',btn.dataset.type===active);
-      btn.onclick=e=>{e.stopPropagation();paint(btn.dataset.type)};
-    });
-    box.querySelectorAll('.pan-item[data-url]').forEach(it=>{
-      const open=()=>playPanSearch({type:it.dataset.type,url:it.dataset.url,password:it.dataset.pwd,title:it.dataset.title});
-      it.onclick=e=>{e.stopPropagation();open()};
-      it.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
-    });
-    // 与盘搜共用有效性检测：App 开启「网盘检测」时过滤失效/需权限链接
-    panHealthCheck(box, items);
-  }
-  paint(types[0]);
-}
-let _mipanToken=0;
-function startMipanSearch(box,kw){
-  const tk=++_mipanToken;
-  box.innerHTML='<div class="pan-search-status">正在匹配觅盘资源…</div>';
-  mipanSearch(kw).then(list=>{
-    if(tk!==_mipanToken)return;
-    renderMipanBox(box,list);
-  }).catch(e=>{
-    if(tk!==_mipanToken)return;
-    box.innerHTML='<div class="pan-search-status">觅盘匹配失败：'+esc(e.message)+'</div>';
-  });
-}
-
 async function playPanSearch(p){
   if(_currentDetailItem){
     addHistory(_currentDetailItem);
