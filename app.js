@@ -1805,7 +1805,7 @@ function _cfGateUrl(url){
 }
 // CF 绕过代理请求：仅当 CF_PROXY 非空时可用，自动识别「简单代理 / FlareSolverr」两种形态
 async function cfReq(url, timeoutSec=20, opts){
-  const _cf=(CF_PROXY||'').trim();
+  const _cf=((opts&&opts.proxy)||CF_PROXY||'').trim();
   if(!_cf) throw new Error('未配置 CF 代理');
   const to=(timeoutSec||20)*1000;
   // 形态 B：FlareSolverr（POST JSON，自带无头浏览器真解盾，返回 solution.response）
@@ -15813,12 +15813,26 @@ async function _mipanPost(token,body){
       return typeof r.body==='string'?JSON.parse(r.body):r.body;
     }catch(e){ lastErr=e; }
   }
-  // 浏览器模式 / App 桥接失败回落：直接走采集代理 h_ 头透传（跳过必失败的直连预检）
-  if(typeof CF_PROXY!=='undefined'&&CF_PROXY&&typeof cfReq==='function'){
-    const _txt=await cfReq(url,25,{method:'POST',headers:headers,body:body});
-    if(_txt==null||_txt==='')throw new Error('请求失败：代理返回空');
-    try{ return (typeof _txt==='string')?JSON.parse(_txt):_txt; }
-    catch(e){ throw new Error('搜索返回内容异常'); }
+  // 浏览器模式 / App 桥接失败回落：多采集代理自动 fallback（主代理域名在部分网络直连不通时换下一个）
+  // 候选：用户设置 > 内置默认；记住上次成功的排最前。全部失败才报错。
+  if(typeof cfReq==='function'){
+    const _cands=[];
+    try{ const _ok=sessionStorage.getItem('wo_mipan_proxy_ok'); if(_ok)_cands.push(_ok); }catch(e){}
+    if(typeof CF_PROXY!=='undefined'&&CF_PROXY)_cands.push(CF_PROXY);
+    if(typeof DEFAULT_CF_PROXY!=='undefined'&&DEFAULT_CF_PROXY)_cands.push(DEFAULT_CF_PROXY);
+    _cands.push('https://mipan-proxy.lbw88846.workers.dev/?url=');
+    const _uniq=[...new Set(_cands.map(x=>String(x).trim()).filter(Boolean))];
+    let _perr=null;
+    for(const _px of _uniq){
+      try{
+        const _txt=await cfReq(url,15,{method:'POST',headers:headers,body:body,proxy:_px});
+        if(_txt==null||_txt==='')throw new Error('代理返回空');
+        const _data=(typeof _txt==='string')?JSON.parse(_txt):_txt;
+        try{ sessionStorage.setItem('wo_mipan_proxy_ok',_px); }catch(e){}
+        return _data;
+      }catch(e){ _perr=e; }
+    }
+    if(_uniq.length) throw new Error('采集代理不可达，请检查网络或开代理后重试');
   }
   if(lastErr) throw lastErr;
   const _txt=await req(url,25,true,{method:'POST',headers:headers,body:body});
