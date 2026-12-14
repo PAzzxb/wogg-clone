@@ -1199,7 +1199,7 @@ function openSearchPanelTop(){
   applyNavMode(getNavMode());
 })();
 
-/* ===== 左侧站点面板：只放站点（两列大卡片，常用置顶，底部搜索） ===== */
+/* ===== 左侧站点面板：只放站点（两列大卡片，常用置顶） ===== */
 /* 分类不在侧栏里，入口保留在顶部 chips / 二级 subchips 横滑行，
    不再因分类多而隐藏顶部分类。左缘浮动按钮常驻，点站点切换并自动收起。 */
 function applyCatPanelMode(){
@@ -1243,7 +1243,6 @@ function _panelVisSites(){
     return (ga-gb)||(a.i-b.i);
   }).map(x=>x.s);
 }
-let _cpQuery=''; // 侧栏底部搜索词：过滤站点
 async function switchSiteFromPanel(targetId){
   // 点选站点后整个左侧导航立即缩回去，回到内容区（同站也收起）
   _cpRecordSiteUse(targetId);
@@ -1275,33 +1274,27 @@ function renderCatPanel(){
     if(t) t.textContent='站点';
     const list=document.getElementById('catPanelList');
     if(!list) return;
-    const q=String(_cpQuery||'').trim().toLowerCase();
-    const match=(...vals)=>!q||vals.some(v=>String(v||'').toLowerCase().includes(q));
     const usage=_cpSiteUsage();
-    const visSites=_panelVisSites().filter(x=>match(x.name,x.id));
+    const visSites=_panelVisSites();
     const sitesHtml=visSites.map(x=>{
       const used=Number(usage[x.id]&&usage[x.id].n)||0;
       return '<button type="button" class="cp-item cp-site'+(x.id===activeSite?' on':'')+(used?' used':'')+'" data-site="'+esc(x.id)+'" aria-pressed="'+(x.id===activeSite?'true':'false')+'"><span class="cp-site-name">'+esc(x.name||x.id)+'</span>'+(used?'<span class="cp-site-use" aria-label="常用">★</span>':'')+'</button>';
     }).join('');
     // 站点：两列大卡片网格，常用在前（分类在顶部 chips，不进侧栏）
-    list.innerHTML='<div class="cp-sec">'+(q?'搜索结果':'常用在前')+'<span class="cp-sec-count">'+visSites.length+'</span></div>'
-      +'<div class="cp-sites">'+(sitesHtml||'<div class="cp-empty">没有匹配的站点</div>')+'</div>';
+    list.innerHTML='<div class="cp-sec">常用在前<span class="cp-sec-count">'+visSites.length+'</span></div>'
+      +'<div class="cp-sites">'+(sitesHtml||'<div class="cp-empty">没有站点</div>')+'</div>';
     list.querySelectorAll('.cp-site').forEach(b=>{
       b.onclick=(e)=>{
         e.stopPropagation();
         switchSiteFromPanel(b.dataset.site);
       };
     });
-    // 搜索框在底部固定区，不随列表重渲染，避免输入时丢焦点；这里只同步清空按钮
-    const clear=document.getElementById('catPanelSearchClear');
-    if(clear) clear.hidden=!q;
   }catch(e){}
 }
 let _cpCloseTimer=null;
 function openCatPanel(){
   try{
     if(_cpCloseTimer){ clearTimeout(_cpCloseTimer); _cpCloseTimer=null; }
-    _cpQuery=''; const _si=document.getElementById('catPanelSearch'); if(_si) _si.value=''; // 每次打开清掉上次搜索，站点完整呈现
     renderCatPanel();
     const p=document.getElementById('catPanel');
     const m=document.getElementById('catPanelMask');
@@ -1337,29 +1330,6 @@ function closeCatPanel(){
   });
   if(mask) mask.addEventListener('click', closeCatPanel);
   if(close) close.addEventListener('click', closeCatPanel);
-  // 底部搜索（拇指区）：输入即过滤站点；回车选第一个结果；清空按钮一键还原
-  const search=document.getElementById('catPanelSearch');
-  const clear=document.getElementById('catPanelSearchClear');
-  if(search){
-    search.addEventListener('input', function(){
-      _cpQuery=search.value||'';
-      renderCatPanel();
-    });
-    search.addEventListener('keydown', function(e){
-      if(e.key==='Enter'){
-        e.preventDefault();
-        const first=document.querySelector('#catPanelList .cp-site');
-        if(first) first.click();
-      }else if(e.key==='Escape'&&search.value){
-        e.preventDefault(); e.stopPropagation();
-        search.value=''; _cpQuery=''; renderCatPanel();
-      }
-    });
-  }
-  if(clear) clear.addEventListener('click', function(){
-    if(search){ search.value=''; search.focus(); }
-    _cpQuery=''; renderCatPanel();
-  });
   applyCatPanelMode(); // 浮动按钮常驻，不等首屏分类渲染
   // Esc 收起（桌面端）
   document.addEventListener('keydown', function(e){
