@@ -15222,8 +15222,9 @@ function _normPanType(p){
         if(tk!==_panToken) return;
         if(_currentDetailItem!==v) return;
         if(__isNostrDetail){
-          // 有结果才渲染到结果区，无结果保留手动框与提示
-          if(list&&list.length){ renderPanSearchBox($('#panResult'),list,''); ensurePlayReady(list); }
+          const _st=$('#panSearchStatus');
+          if(list&&list.length){ if(_st)_st.textContent='搜到 '+list.length+' 条网盘资源'; renderPanSearchBox($('#panResult'),list,''); ensurePlayReady(list); }
+          else if(_st)_st.textContent='未搜索到网盘资源，换个关键词试试';
           return;
         }
         renderPanSearchBox(panBox,list||[],'');
@@ -15231,7 +15232,7 @@ function _normPanType(p){
         ensurePlayReady(list||[]);
       }).catch(function(e){
         if(tk!==_panToken) return;
-        if(__isNostrDetail) return;   // 失败也不破坏手动框
+        if(__isNostrDetail){ const _st=$('#panSearchStatus'); if(_st)_st.textContent='盘搜失败：'+(e&&e.message||'网络错误')+'，可点搜索重试'; return; }
         panBox.innerHTML='<div class="pan-search-status">盘搜失败：'+esc(e&&e.message||'网络错误')+'</div>';
       });
     }else if(panBox){
@@ -15525,15 +15526,21 @@ async function panReq(path,body){
   const url=panApi(path);
   const fm=await fmReady();
   if(fm&&fm.req){
-    // 盘搜服务端聚合实测约 20s（333 条全量合并），12s 必超时；放到 30s 一次拿全
-    let r=await fm.req(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),responseType:'json',timeout:30});
+    // 硬超时 25s：桥接偶发挂住不返回时不能让「正在搜索」永久转圈
+    let r=await Promise.race([
+      fm.req(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),responseType:'json',timeout:25}),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('盘搜超时，请重试')),26000))
+    ]);
     if(!r.ok)throw new Error(r.error||('HTTP '+r.status));
     return typeof r.body==='string'?JSON.parse(r.body):r.body;
   }
   // 无原生桥接（纯浏览器网页 / 桥接坏掉的壳）：走统一请求通道。
   // 盘搜服务 CORS 放行 POST，直连能过最好；一旦被拦会自动改走已内置的采集代理
   // （代理解析 h_ 查询参数透传自定义头），不会再永久挂在「正在聚合搜索网盘…」。
-  const _txt=await req(url,30,true,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const _txt=await Promise.race([
+    req(url,25,true,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('盘搜超时，请重试')),26000))
+  ]);
   if(_txt==null||_txt==='')throw new Error('请求失败：代理返回空');
   try{ return (typeof _txt==='string')?JSON.parse(_txt):_txt; }
   catch(e){ throw new Error('搜索返回内容异常'); }
@@ -15545,10 +15552,18 @@ const PAN_CACHE_TTL=5*60*1000;
 function _cacheGet(map,key){ const hit=map.get(key); if(hit&&Date.now()-hit.t<PAN_CACHE_TTL) return hit.list; map.delete(key); return null; }
 function _cacheSet(map,key,list){ try{ map.set(key,{t:Date.now(),list}); }catch(e){} }
 
+const _panInflight=new Map();
 async function panSearch(kw){
   const _ck='pan:'+String(kw||'').trim();
   const _hit=_cacheGet(_panCache,_ck);
   if(_hit) return _hit;
+  // 同词在飞请求共享：进详情预搜与手动点搜索不再各打一遍服务端（越打越慢）
+  if(_panInflight.has(_ck)) return _panInflight.get(_ck);
+  const _p=_panSearchInner(kw,_ck).finally(()=>_panInflight.delete(_ck));
+  _panInflight.set(_ck,_p);
+  return _p;
+}
+async function _panSearchInner(kw,_ck){
   // 搜索前强制使用全部 TG 频道和全部搜索插件（不受设置页取消勾选影响）
   // 只在搜索提交时同步，避免打开设置时反复刷新造成卡顿。
   try{
@@ -15590,6 +15605,7 @@ async function panSearchWithRetry(kw){
   try{
     return await panSearch(kw)||[];
   }catch(e1){
+    if(/超时|timeout|abort/i.test(String(e1&&e1.message||e1))) throw e1; // 超时不重试，避免再等一轮
     await new Promise(r=>setTimeout(r,700));
     try{
       return await panSearch(kw);
@@ -15675,7 +15691,7 @@ function applyPanHealthFilter(box){
   box.querySelectorAll('.pan-item').forEach(it=>{
     const dot=it.querySelector('.pan-health-dot');
     const st=dot?dot.dataset.state:'';
-    const hide=(st==='bad'||st==='locked'||st==='uncertain');
+    const hide=(st==='bad'||st==='locked'); // uncertain=测不准，保留显示（此前藏掉导致 78 条只剩 1 条）
     it.style.display=hide?'none':'';
     if(!hide)shown++;
   });
@@ -15726,36 +15742,36 @@ async function playPanSearch(p){
     try{ await fm.play(playUrl, filmTitle, _imgFields); return; }catch(e){}
     try{ await fm.play(playUrl, filmTitle); return; }catch(e){}
   }
-  // 无原生桥接（浏览器网页）：先尝试唤起已安装的 Fongmi App，
-  // 唤不起再跳转网盘网页
-  if(!fm){
-    if(await _tryFongmiScheme(p.url, filmTitle, pic)) return;
-  }
+  // 桥接不存在/调用失败：尝试 Android intent 拉起 FongMi 播放，拉不起回落网盘网页
+  if(await _tryFongmiScheme(p.url, filmTitle, pic)) return;
   location.href=p.url;
 }
 
 // 浏览器环境唤起 Fongmi App：尝试多种 scheme，任一成功即返回 true
 async function _tryFongmiScheme(url, title, pic){
+  // 依据：FongMi 官方 AndroidManifest 无 fongmi:// 自定义 scheme，只有 http/https/magnet 等
+  // VIEW 过滤器；WebHome fork 的正道是 window.fm.pan.play（上方已先试）。
+  // 浏览器/普通壳里只能用 intent:// 指定包名 com.fongmi.android.tv 尝试拉起，
+  // 带 browser_fallback_url，拉不起自动回落网盘网页，不会白屏。
+  if(!/Android/i.test(navigator.userAgent||'')) return false;
+  let u; try{ u=new URL(url); }catch(e){ return false; }
+  if(!/^https?:$/.test(u.protocol)) return false;
   const enc=encodeURIComponent;
-  const schemes=[
-    'fongmi://play?url='+enc(url)+'&title='+enc(title)+(pic?'&pic='+enc(pic):''),
-    'fm://play?url='+enc(url)+'&title='+enc(title),
-    'fongmi://'+url,
-    'fm://'+url,
-  ];
-  for(const s of schemes){
-    try{
-      const a=document.createElement('a');
-      a.href=s;a.style.display='none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }catch(e){ continue; }
-    // 给 600ms 让浏览器尝试跳转 App；若页面未被隐藏/切前台则视为失败
-    await new Promise(r=>setTimeout(r,600));
-    if(document.hidden||document.visibilityState==='hidden') return true;
-  }
-  return false;
+  const intent='intent://'+u.host+u.pathname+u.search
+    +'#Intent;scheme='+u.protocol.replace(':','')
+    +';package=com.fongmi.android.tv'
+    +';S.title='+enc(title||'')
+    +';S.browser_fallback_url='+enc(url)
+    +';end';
+  try{
+    const a=document.createElement('a');
+    a.href=intent;a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }catch(e){ return false; }
+  await new Promise(r=>setTimeout(r,900));
+  return document.hidden||document.visibilityState==='hidden';
 }
 
 let _panToken=0;
