@@ -8,7 +8,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" data-page-node-id="8tzojutwqoJmZpr4GHP5KL">
 <title>玩偶聚合 WebHome</title>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261216-panel-compact">
+<style id="cat-panel-compact">
+#catPanelBtn{width:28px!important;height:60px!important}
+#catPanel{width:min(260px,78vw)!important}
+#catPanel .cp-sites{gap:8px!important}
+#catPanel .cp-site{height:48px!important;min-height:48px!important;padding:8px!important;font-size:13px!important;border-radius:12px!important}
+#catPanel .cp-close{width:32px!important;height:32px!important}
+#catPanel .cp-title{font-size:13px!important}
+</style>
 <!-- Nostr 是 TMDB 元数据源，详情页没有网盘/播放条目，隐藏其「资源」页签，默认落到「盘搜」 -->
 <style id="nostr-detail-resource-visibility">.nostr-resource-hidden{display:none!important}</style> 
 </head>
@@ -178,8 +186,7 @@
 </aside>
   <!-- app.js 加载：jsdelivr 商业 CDN 为主源（按 commit sha 固定，规避 GitHub Pages CDN 大文件截断导致的白屏）；
        jsdelivr 不可达时（如大陆网络抖动），__WO_APP_OK__ 标记缺失，自动回落 GitHub Pages 源 -->
-  <script>document.write('<script src="https://cdn.jsdelivr.net/gh/PAzzxb/wogg-clone@2828434/app.js"><\/script>');</script>
+  <script>document.write('<script src="https://cdn.jsdelivr.net/gh/PAzzxb/wogg-clone@da854f4/app.js"><\/script>');</script>
   <script>if(!window.__WO_APP_OK__)document.write('<script src="app.js"><\/script>');</script>
 </body>
 </html>
-<!-- 2828434 -->
