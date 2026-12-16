@@ -12668,41 +12668,79 @@ async function xx9HydrateUrl(raw){
     _xx9ObjCache[raw]=b;
     return b;
   };
+  // 域名轮换：原域名 https/http + 裸域（路径不变）
+  const hosts=[raw];
+  try{
+    const u=new URL(raw);
+    if(u.protocol==='https:')hosts.push('http://'+u.host+u.pathname+u.search);
+    if(/^qv1tx2\./.test(u.hostname))hosts.push(u.protocol+'//'+u.hostname.replace(/^qv1tx2\./,'')+u.pathname+u.search);
+  }catch(e){}
   const pending=(async function(){
     let lastErr=null;
-    // App 壳：脚本 localProxy 是原生 fetch 带 UA+Referer（且忽略证书问题）。
-    // WebView 里 plain fetch 跨域/证书必挂，必须先走 fm.req 原生桥接拉字节（同 cg57/hg）。
-    try{
-      const fm=(typeof fmReady==='function')?await fmReady():(window.fm||null);
+    const fm=(typeof fmReady==='function')?await fmReady().catch(function(){return window.fm||null;}):(window.fm||null);
+    for(const host of hosts){
+      // 1) fm.res 网关 + fetch 拉字节（cg57 成功路径的字节版）
+      if(fm&&fm.res){
+        try{
+          const gate=fm.res(host,{headers:XX9_IMG_HEADERS});
+          if(gate&&gate!==host){
+            const r=await fetch(gate,{signal:AbortSignal.timeout(20000),credentials:'omit'});
+            if(r.ok)return await done(await r.arrayBuffer());
+            lastErr=new Error('fm.res fetch HTTP '+r.status);
+          }
+        }catch(e){lastErr=e;}
+      }
+      // 2) fm.req 原生桥接：arraybuffer/blob/默认 三种 responseType，body/data 都收，
+      //    ok 缺失时只要有足够字节也接受（部分桥接版本不回 ok）
       if(fm&&fm.req){
-        for(const rt of ['arraybuffer','blob']){
+        for(const rt of ['arraybuffer','blob',undefined]){
           try{
-            const r=await Promise.race([fm.req(raw,{method:'GET',headers:XX9_IMG_HEADERS,responseType:rt,timeout:20}),
-              new Promise((_,rej)=>setTimeout(()=>rej(new Error('fm.req 超时')),22000))]);
-            if(r&&r.ok&&(r.body!=null||r.data!=null))return await done(r.body!=null?r.body:r.data);
+            const opt={method:'GET',headers:XX9_IMG_HEADERS,timeout:30};
+            if(rt)opt.responseType=rt;
+            const r=await Promise.race([fm.req(host,opt),
+              new Promise((_,rej)=>setTimeout(()=>rej(new Error('fm.req 超时')),32000))]);
+            const body=r&&(r.body!=null?r.body:r.data);
+            if(body!=null&&(r.ok||!r.status||(r.status>=200&&r.status<300)))return await done(body);
             lastErr=new Error('fm.req HTTP '+(r&&r.status));
           }catch(e){lastErr=e;}
         }
         if(fm.res){
           try{
-            const gate=fm.res(raw,{headers:XX9_IMG_HEADERS});
-            const r=await fm.req(gate,{method:'GET',responseType:'arraybuffer',timeout:20});
-            if(r&&r.ok&&(r.body!=null||r.data!=null))return await done(r.body!=null?r.body:r.data);
+            const gate=fm.res(host,{headers:XX9_IMG_HEADERS});
+            const r=await fm.req(gate,{method:'GET',responseType:'arraybuffer',timeout:30});
+            const body=r&&(r.body!=null?r.body:r.data);
+            if(body!=null)return await done(body);
           }catch(e){lastErr=e;}
         }
       }
-    }catch(e){lastErr=e;}
-    // 浏览器：直连（无 Referer 避免防盗链误判）→ 采集代理带 h_Referer → 公共代理
-    const candidates=[raw];
-    try{ if(typeof adult4ProxyUrl==='function'){const g=adult4ProxyUrl(raw,'https://xx9.com/'); if(g&&g!==raw)candidates.push(g);} }catch(e){}
-    try{ if(typeof CORS_PROXIES!=='undefined')CORS_PROXIES.forEach(function(m){candidates.push(m(raw));}); }catch(e){}
-    for(const url of candidates){
+      // 3) XHR arraybuffer（hg 成功兜底）
       try{
-        const r=await fetch(url,{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});
-        if(!r.ok){lastErr=new Error('HTTP '+r.status);continue;}
-        return await done(await r.arrayBuffer());
+        const ab=await new Promise(function(resolve,reject){
+          const xhr=new XMLHttpRequest();
+          xhr.open('GET',host,true);
+          xhr.responseType='arraybuffer';
+          xhr.timeout=30000;
+          try{xhr.setRequestHeader('Accept','image/*,*/*');}catch(eH){}
+          xhr.onload=function(){(xhr.status>=200&&xhr.status<300&&xhr.response)?resolve(xhr.response):reject(new Error('xhr HTTP '+xhr.status));};
+          xhr.onerror=function(){reject(new Error('xhr network'));};
+          xhr.ontimeout=function(){reject(new Error('xhr timeout'));};
+          xhr.send();
+        });
+        return await done(ab);
       }catch(e){lastErr=e;}
+      // 4) fetch 直连 → 采集代理 → 公共代理
+      const candidates=[host];
+      try{ if(typeof adult4ProxyUrl==='function'){const g=adult4ProxyUrl(host,'https://xx9.com/'); if(g&&g!==host)candidates.push(g);} }catch(e){}
+      try{ if(typeof CORS_PROXIES!=='undefined')CORS_PROXIES.forEach(function(m){candidates.push(m(host));}); }catch(e){}
+      for(const url of candidates){
+        try{
+          const r=await fetch(url,{signal:AbortSignal.timeout(20000),credentials:'omit',referrerPolicy:'no-referrer'});
+          if(!r.ok){lastErr=new Error('HTTP '+r.status);continue;}
+          return await done(await r.arrayBuffer());
+        }catch(e){lastErr=e;}
+      }
     }
+    try{console.warn('[xx9 cover fail]',raw,lastErr&&lastErr.message);}catch(e){}
     throw lastErr||new Error('封面水合失败');
   })();
   _xx9ObjCache[raw+'#p']=pending;
@@ -12722,6 +12760,8 @@ async function xx9HydrateImg(img){
     if(poster){const ph=poster.querySelector('.noimg'); if(ph)ph.remove(); poster.dataset.fb='';}
   }catch(e){
     img.dataset.xx9Done='';
+    img.dataset.xx9Err=String(e&&e.message||e||'').slice(0,80);
+    if(img.dataset.xx9Retry!=='1'){img.dataset.xx9Retry='1';setTimeout(function(){xx9HydrateImg(img);},3000);return;}
     try{ if(typeof window._posterFail==='function')window._posterFail(img); }catch(e2){}
   }
 }
@@ -12742,9 +12782,9 @@ function xx9HydrateAll(root,force){
         io.observe(img);
       } else queue.push(img);
     }
+    let active=0;
     (function run(){
-      const CONC=4;
-      for(let i=0;i<CONC&&queue.length;i++)xx9HydrateImg(queue.shift()).then(run,run);
+      while(active<2&&queue.length){active++;xx9HydrateImg(queue.shift()).then(function(){active--;run();},function(){active--;run();});}
     })();
   }catch(e){}
 }
