@@ -341,7 +341,7 @@ if(!window.fm&&window.fongmiBridge)window.fm=window.fongmiBridge;
 if(window.fongmiBridge||window.fm)document.documentElement.classList.add('fm-native');
 const SITES=[{id:'nostr',name:'Nostr',domains:[],noAutoCats:true,noTmdb:true,listSelector:'.nostr-item',searchListSelector:'.nostr-item',detailPanSelector:'',cats:[['all','推荐'],['movie','电影'],['tv','电视剧'],['variety','综艺'],['short','短剧']],catGroups:{movie:[['movie:all','全部'],['movie:hot','热门'],['movie:new','最新'],['movie:top','高分'],['movie:cn','华语'],['movie:us','欧美'],['movie:jpkr','日韩'],['movie:comedy','喜剧'],['movie:action','动作'],['movie:scifi','科幻'],['movie:love','爱情'],['movie:anim','动画']],tv:[['tv:cn','国产'],['tv:new','最新'],['tv:hot','热门'],['tv:all','全部'],['tv:top','高分'],['tv:us','欧美'],['tv:jpkr','日韩'],['tv:anim','动画']],variety:[['variety:hot','热门'],['variety:new','最新'],['variety:cn','国内'],['variety:global','国外']],short:[['short:hot','热门'],['short:new','最新']]}},{id:'duoduo',name:'多多',domains:['https://tv.yydsys.cc','https://yydsys.de5.net','https://tv.214521.xyz'],listSelector:'.module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/index.php/vod/show/id/{categoryId}/page/{page}.html',searchUrl:'/index.php/vod/search/page/{page}/wd/{keyword}.html',cats:[['1','电影'],['2','剧集'],['3','综艺'],['4','动漫'],['5','短剧'],['20','纪录']]},{id:'zhainan',name:'至臻',domains:['https://v.time1080.xyz'],listSelector:'a.card,.grid .card',searchListSelector:'a.card,.grid .card',detailPanSelector:'.res-list a,.weui-cells a,a[href]',categoryUrl:'/c/{categoryId}.html',searchUrl:'/s.php?wd={keyword}',cats:[['history','最近'],['电影','电影'],['电视剧','电视剧'],['动漫','动漫'],['综艺','综艺'],['短剧','短剧']]},{id:'huajuan',name:'花卷',domains:['https://www.hjzhencai.top'],listSelector:'.module-item',searchListSelector:'.module-card-item',detailPanSelector:'a.down-card-url',searchUrl:'/index.php/vod/search/page/{page}/wd/{keyword}.html',cats:[['22','高帧'],['1','电影'],['2','剧集'],['3','动漫'],['23','AI短剧'],['21','综艺']]},{id:'dyyjv',name:'云集',type:'flarum',domains:['https://bbs.dyyjv.com'],pageSize:20,categoryUrl:'/api/discussions?filter%5Btag%5D={categoryId}&page%5Blimit%5D=20&page%5Boffset%5D={offset}&include=firstPost',searchUrl:'/?q={keyword}',cats:[['Movie','电影'],['TVplay','剧集'],['dongman','动漫'],['Variety','综艺'],['duanju','短剧']]},{id:'fangkong',name:'放空',hidden:true,domains:['https://fangkong.cc'],listSelector:'.list a.item',searchListSelector:'.list a.item',detailPanSelector:'a[href*="pan.quark"],a[href*="pan.baidu"],a[href*="pan.xunlei"],a[href*="aliyundrive"],a[href*="115.com"],a[href*="quark.cn"],a[href*="caiyun"]',categoryUrl:'/',searchUrl:'/s/{keyword}.html',listStyle:'list',cats:[['home','最近']]}, 
 {id:'xb6v',name:'星河',panBlockRE:'6v123\\.com|6v520\\.tv|xb6v\\.com|66ss\\.org',domains:['https://www.xb6v.com','https://www.66ss.org'],listSelector:'li.post',searchListSelector:'li.post',titleSelector:'.article_container h1',noAutoCats:true,searchMethod:'post',searchUrl:'/e/search/so.php',searchBody:'show=title&tempid=1&tbname=article&mid=1&dopost=search&keyboard={keyword}',categoryUrl:'/{categoryId}/index_{page}.html',cats:[['movie','电影'],['dianshiju','剧集'],['donghuapian','动画'],['jilupian','纪录'],['ZongYi','综艺']],catGroups:{movie:[['xijupian','喜剧'],['dongzuopian','动作'],['aiqingpian','爱情'],['kehuanpian','科幻'],['kongbupian','恐怖'],['juqingpian','剧情'],['zhanzhengpian','战争']],dianshiju:[['dianshiju/guoju','国剧'],['dianshiju/rihanju','日韩'],['dianshiju/oumeiju','欧美'],['dianshiju/duanju','短剧']]}},{id:'jinpai',name:'金牌',type:'jinpai',hidden:true,onlineOnly:true,domains:['https://ghw9zwp5.com'],apiBase:'https://ghw9zwp5.com/api/mw-movie',apiHosts:['https://ghw9zwp5.com/api/mw-movie','https://ghw9zwp5.com/mw-movie','https://ady.wxojcopfw.com/mw-movie'],noAutoCats:true,listSelector:'a.content-card',categoryUrl:'/vod/show/id/{categoryId}/page/{page}',cats:[['1','电影'],['2','电视剧'],['3','综艺'],['4','动漫'],['88','短剧']]},{id:'gz360',name:'瓜子',type:'gz360',hidden:true,onlineOnly:true,domains:['https://gz360.tv'],apiBase:'https://api.gudvxty.com',noAutoCats:true,cats:[['p1','热门'],['p5','动漫'],['p62344',''],['p3','电影'],['p4','国产剧'],['p16','短剧'],['p6','综艺'],['p23656','海外剧'],['p26916','儿童']],catGroups:{'p5':[['p5','全部'],['g50','冒险'],['g51','热血'],['g52','搞笑'],['g53','爱情'],['g54','推理'],['g55','竞技'],['g56','益智'],['g57','童话'],['g58','经典'],['g60','奇幻'],['g61','校园'],['g62','励志'],['g63','剧情'],['g64','后宫'],['g65','青春'],['g94','动作'],['g95','喜剧'],['g96','科幻'],['g97','悬疑'],['g98','动画']],'p3':[['p3','全部'],['g1','惊悚'],['g2','悬疑'],['g3','科幻'],['g4','罪案'],['g5','灾难'],['g6','动画'],['g7','古装'],['g8','青春'],['g9','恐怖'],['g10','文艺'],['g11','生活'],['g12','历史'],['g13','励志'],['g66','喜剧'],['g68','冒险'],['g69','纪录片'],['g71','爱情'],['g77','犯罪'],['g82','剧情'],['g83','家庭'],['g84','动作'],['g86','奇幻'],['g87','战争'],['g88','同性'],['g93','武侠']],'p4':[['p4','全部'],['g15','爱情'],['g16','都市'],['g17','家庭'],['g18','生活'],['g19','偶像'],['g20','喜剧'],['g21','历史'],['g22','古装'],['g23','武侠'],['g24','刑侦'],['g25','战争'],['g26','神话'],['g27','谍战'],['g28','宫斗'],['g29','剧情'],['g30','奇幻'],['g31','科幻'],['g32','悬疑'],['g36','犯罪'],['g37','动作']],'p6':[['p6','全部'],['g39','脱口秀'],['g40','真人秀'],['g41','选秀'],['g42','情感'],['g43','访谈'],['g44','时尚'],['g45','晚会'],['g47','益智'],['g48','音乐'],['g49','游戏'],['g75','职场']],'p23656':[['p23656','全部'],['g15','爱情'],['g16','都市'],['g17','家庭'],['g19','偶像'],['g20','喜剧'],['g29','剧情'],['g30','奇幻'],['g31','科幻'],['g32','悬疑'],['g36','犯罪'],['g37','动作']],'p26916':[['p26916','全部'],['g50','冒险'],['g51','热血'],['g52','搞笑'],['g57','童话'],['g58','经典'],['g60','奇幻'],['g61','校园']]}},{id:'huangdou',name:'黄豆',noTmdb:true,type:'huangdou',hidden:true,onlineOnly:true,hideDomain:true,domains:['https://hd.920410.xyz'],apiBase:'https://hd.920410.xyz',noAutoCats:true,cats:[['all','全部'],['yuandou','黄豆原创'],['mod','魔改短剧'],['caibian','擦边短剧'],['zhenren','真人短剧'],['erciyuan','二次元']]},{id:'huangguoai',name:'黄果',noTmdb:true,type:'huangguoai',hidden:true,onlineOnly:true,domains:['https://huangguoai.com'],apiBase:'https://huangguoai.com',noAutoCats:true,cats:[['hot','热门'],['new','最新'],['rank','排行榜'],['ai-duanju','AI成人漫剧短剧'],['ai-manju','AI成人漫剧'],['ai-huanlian','AI换脸'],['ai-mogai','AI魔改'],['tag:dushi','都市'],['tag:xiandai','现代'],['tag:xiaoyuan','校园'],['tag:shunv','熟女'],['tag:haomen','豪门'],['tag:hougong','后宫'],['tag:luanlun','乱伦'],['tag:gufeng','古风'],['tag:qihuan','奇幻'],['tag:zhichang','职场'],['tag:yulequan','娱乐圈'],['tag:tianchong','甜宠'],['tag:nianxia','年下']]},{id:'flickreels',name:'黄雀',type:'flickreels',hidden:true,onlineOnly:true,noTmdb:true,domains:['https://www.flickreels.net'],apiBase:'https://www.flickreels.net',noAutoCats:true,cats:[['home','热门'],['tag:甜宠','甜宠'],['tag:霸总','霸总'],['tag:重生','重生'],['tag:穿越','穿越'],['tag:复仇','复仇'],['tag:都市','都市'],['tag:古装','古装'],['tag:爽剧','爽剧'],['tag:浪漫','浪漫'],['tag:大女主','大女主'],['tag:豪门','豪门']]},{id:'cg57',name:'吃瓜',noTmdb:true,type:'chigua57',hidden:true,onlineOnly:true,domains:['https://57cg4.com'],noAutoCats:true,cats:[['hot','热门'],['aichengduanju','成人AI短剧'],['jrcg','今日吃瓜'],['mrds','每日大赛'],['wanghong','网红黑料'],['video','网黄合集'],['cheating','出轨劈腿'],['live','直播擦边']]},{id:'cg51',name:'51吃瓜',noTmdb:true,type:'chigua51',hidden:true,onlineOnly:true,domains:['https://benefit.dkwdzgms.cc','https://benefit.nceqfmsec.cc','https://benefit.qcvjdxdbv.cc','https://benefit.vklgmpya.cc','https://benefit.jcqlbbes.cc','https://benefit.cfkhguby.cc','https://benefit.vxufzzcl.cc','https://agency.vxufzzcl.cc','https://breathe.vxufzzcl.cc'],noAutoCats:true,cats:[['wpcz','今日吃瓜'],['cbdj','AI成人短剧'],['xsxy','学生校园'],['whhl','网红黑料'],['rdsj','热门大瓜'],['mrdg','吃瓜榜单'],['bkdg','必看大瓜'],['ysyl','成人视频'],['mrds','每日大赛'],['lldd','伦理道德'],['gcjq','国产视频'],['thjx','探花精选'],['whhj','网黄合集'],['snsn','骚男骚女'],['whmx','明星爆料'],['hwcg','海外吃瓜'],['rrcg','人人吃瓜'],['ldcg','领导干部'],['jpll','软萌甜妹'],['sjb','竞技吃瓜'],['qubk','吃瓜看戏'],['dcbq','擦边撩骚'],['zzs','性爱技巧'],['cgxw','吃瓜新闻'],['51djc','51剧场'],['yczq','原创博主'],['51hd','往期活动']]},{id:'madou',name:'Av',noTmdb:true,onlineOnly:true,type:'adultx',domains:['https://madou.club','https://257915.xyz','https://missav.ws','https://missav.ai','https://missav.live','https://134x.com'],listSelector:'article.excerpt',searchListSelector:'article.excerpt',titleSelector:'h1.article-title,h1',detailPanSelector:'a[href]',noAutoCats:true,categoryUrl:'/category/{categoryId}/page/{page}',searchUrl:'/?s={keyword}',cats:[['md','麻豆传媒'],['miss','MissAV'],['av321','321AV'],['liss','LissAV'],['av18','18AV'],['x134','134X']],catGroups:{'md':[['md:麻豆传媒','麻豆传媒'],['md:hongkongdoll','HongKongDoll'],['md:果冻传媒','果冻传媒'],['md:蜜桃影像','蜜桃影像'],['md:天美传媒','天美传媒'],['md:精东影业','精东影业'],['md:91制片厂','91制片厂'],['md:皇家华人','皇家华人'],['md:兔子先生','兔子先生'],['md:星空无限传媒','星空无限'],['md:爱豆','爱豆'],['md:麻豆导演系列','导演系列'],['md:大象传媒','大象传媒'],['md:猫爪影像','猫爪影像'],['md:杏吧','杏吧'],['md:乐播传媒','乐播传媒'],['md:psychoporntw','PsychoPorn'],['md:麻豆番外篇','番外篇'],['md:麻豆花絮','花絮']],'miss':[['miss:new','最新'],['miss:release','新作'],['miss:uncensored-leak','无码流出'],['miss:chinese-subtitle','中文字幕'],['miss:today-hot','今日热门'],['miss:weekly-hot','本周热门'],['miss:monthly-hot','本月热门'],['miss:search/HEYZO','HEYZO'],['miss:search/Caribbeancom','Caribbeancom'],['miss:search/XXX-AV','XXX-AV']],'av321':[['av321:20','有码'],['av321:21','无码'],['av321:22','中字']],'liss':[['liss:videos/new-releases','最新'],['liss:videos/recent','最近'],['liss:videos/hot/today','今日热'],['liss:videos/hot/week','本周热'],['liss:videos/hot/month','本月热'],['liss:videos/tag/中文字幕','中文字幕'],['liss:videos/tag/无码流出','无码流出']],'av18':[['av18:chinese_random','中文字幕'],['av18:censored_random','有码'],['av18:uncensored_random','无码'],['av18:amateurjav_random','素人'],['av18:reducing-mosaic_random','无码破解'],['av18:dt_random','国产自拍']],'x134':[['x134:popular','热门'],['x134:featured','精选']]}},{id:'badnews',name:'坏新闻',noTmdb:true,hidden:true,onlineOnly:true,domains:['https://bad.news'],listSelector:'.twi.hasMedia.link,.link.show',searchListSelector:'.twi.hasMedia.link,.link.show',titleSelector:'h3 a.title,a.title',detailPanSelector:'video[data-source],a[href]',noAutoCats:true,categoryUrl:'/{categoryId}',searchUrl:'/search/q-{keyword}/type-all',cats:[['sort-hot','热门'],['sort-new','最新'],['sort-score','高分'],['sort-better','精选'],['tag/porn','视频'],['tag/long-porn','长视频']]},{id:'okxxx',name:'91Porn',noTmdb:true,hidden:true,onlineOnly:true,type:'91porn',domains:['https://91porn.com','https://www.91porn.com'],noAutoCats:true,_land:true,cats:[['hot','热门'],['rf','精华'],['ori','原创'],['top','本月'],['mf','收藏'],['long','10分钟+'],['longer','20分钟+']]},{id:'lifan',name:'里番',noTmdb:true,onlineOnly:true,type:'lifan',domains:['https://www.hanime102.com','https://www.cartoonporno.cc','https://18av02.com'],noAutoCats:true,cats:[['hanime','Hanime'],['cartoon','Cartoon'],['av18','18AV']],catGroups:{'hanime':[['hanime:最新上市','最新'],['hanime:裏番','裏番'],['hanime:泡麵番','泡麵番'],['hanime:Motion Anime','Motion'],['hanime:3DCG','3DCG'],['hanime:2D動畫','2D']],'cartoon':[['cartoon:new','最新'],['cartoon:hentai','Hentai'],['cartoon:anime','Anime']],'av18':[['av18:animation_random','H动画'],['av18:CensoredAnimation_random','H有码动画'],['av18:UncensoredAnimation_random','H无码动画'],['av18:tdAnimation_random','H_3D']]}},{id:'hsex',name:'肉视频',noTmdb:true,hidden:true,onlineOnly:true,type:'rouvid',domains:['https://rou.video'],noAutoCats:true,_land:true,cats:[['watching','热播'],['home','首页'],['t:自拍流出','自拍流出'],['t:日本','日本'],['t:國產AV','国产AV'],['t:探花','探花'],['t:OnlyFans','OnlyFans'],['t:麻豆傳媒','麻豆']]},{id:'av591',name:'591AV',noTmdb:true,hidden:true,onlineOnly:true,type:'av591',domains:['https://591av.net'],noAutoCats:true,cats:[['pp1/','最新'],['pp1/hot/','热门'],['new/','新作'],['categories/released/','已发布'],['categories/taiwan/','台湾'],['categories/korea/','韩国'],['categories/hongkong/','香港'],['categories/91-tanhua/','91探花'],['categories/first-person-pov/','第一人称']],_land:true},{id:'xsite',name:'XXX',noTmdb:true,onlineOnly:true,type:'xsite',domains:['https://bad.news','https://57cg4.com','https://rou.video','https://591av.net','https://91porn.com'],noAutoCats:true,cats:[['av591','591AV'],['bn','坏新闻'],['cg','吃瓜'],['cg51','51吃瓜']],catGroups:{'av591':[['av591:pp1/','最新'],['av591:pp1/hot/','热门'],['av591:new/','新作'],['av591:categories/released/','已发布'],['av591:categories/taiwan/','台湾'],['av591:categories/korea/','韩国'],['av591:categories/hongkong/','香港'],['av591:categories/91-tanhua/','91探花'],['av591:categories/first-person-pov/','第一人称']],'bn':[['bn:sort-hot','热门'],['bn:sort-new','最新'],['bn:sort-score','高分'],['bn:sort-better','精选'],['bn:tag/porn','视频'],['bn:tag/long-porn','长视频']],'cg':[['cg:hot','热门'],['cg:aichengduanju','成人AI短剧'],['cg:jrcg','今日吃瓜'],['cg:mrds','每日大赛'],['cg:wanghong','网红黑料'],['cg:video','网黄合集'],['cg:cheating','出轨劈腿'],['cg:live','直播擦边']],'cg51':[['cg51:wpcz','今日吃瓜'],['cg51:cbdj','AI成人短剧'],['cg51:xsxy','学生校园'],['cg51:whhl','网红黑料'],['cg51:rdsj','热门大瓜'],['cg51:mrdg','吃瓜榜单'],['cg51:bkdg','必看大瓜'],['cg51:ysyl','成人视频'],['cg51:mrds','每日大赛'],['cg51:lldd','伦理道德'],['cg51:gcjq','国产视频'],['cg51:thjx','探花精选'],['cg51:whhj','网黄合集'],['cg51:snsn','骚男骚女'],['cg51:whmx','明星爆料'],['cg51:hwcg','海外吃瓜'],['cg51:rrcg','人人吃瓜'],['cg51:ldcg','领导干部'],['cg51:jpll','软萌甜妹'],['cg51:sjb','竞技吃瓜'],['cg51:qubk','吃瓜看戏'],['cg51:dcbq','擦边撩骚'],['cg51:zzs','性爱技巧'],['cg51:cgxw','吃瓜新闻'],['cg51:51djc','51剧场'],['cg51:yczq','原创博主'],['cg51:51hd','往期活动']]}},{id:'wanou',name:'玩偶',domains:['https://woggpan.333232.xyz','https://woggpan.888484.xyz','https://www.wogg.net','https://woggpan.xxooo.cf','https://wogg.xxooo.cf'],listSelector:'.module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/vodshow/{categoryId}--------{page}---.html',searchUrl:'/vodsearch/-------------.html?wd={keyword}&page={page}',cats:[['history','最近'],['44','臻彩'],['1','电影'],['2','电视剧'],['3','动漫'],['4','综艺'],['5','音乐'],['6','短剧'],['46','纪录片']],catGroups:{'1':[['1','全部'],['1---喜剧','喜剧'],['1---爱情','爱情'],['1---动作','动作'],['1---科幻','科幻'],['1---剧情','剧情'],['1---恐怖','恐怖'],['1---悬疑','悬疑'],['1---犯罪','犯罪'],['1---惊悚','惊悚'],['1---战争','战争'],['1---古装','古装'],['1---奇幻','奇幻']],'2':[['2','全部'],['2---古装','古装'],['2---都市','都市'],['2---家庭','家庭'],['2---喜剧','喜剧'],['2---悬疑','悬疑'],['2---犯罪','犯罪'],['2---青春偶像','青春偶像'],['2---剧情','剧情'],['2---动作','动作']],'3':[['3','全部'],['3---热血','热血'],['3---搞笑','搞笑'],['3---校园','校园'],['3---冒险','冒险'],['3---科幻','科幻'],['3---推理','推理'],['3---情感','情感'],['3---动作','动作']],'4':[['4','全部'],['4---选秀','选秀'],['4---综艺','综艺'],['4---音乐','音乐'],['4---美食','美食'],['4---游戏','游戏']]}}
-,{id:'jable',name:'Jable',noTmdb:true,onlineOnly:true,type:'jable',_land:true,domains:['https://jable.tv'],noAutoCats:true,searchUrl:'/search/{keyword}/',cats:[['latest-updates','最新'],['new-release','新片上架'],['hot','热门'],['hot:t=today','今日热门'],['hot:t=week','本周热门'],['hot:t=month','本月热门'],['categories/chinese-subtitle','中文字幕'],['categories/roleplay','角色剧情'],['tags/creampie','中出'],['tags/mature-woman','熟女'],['tags/big-tits','巨乳'],['tags/pantyhose','丝袜']]},{id:'av123',name:'123AV',noTmdb:true,onlineOnly:true,type:'av123',_land:true,domains:['https://123av.com'],noAutoCats:true,searchUrl:'/cn/search?keyword={keyword}',cats:[['new','最新'],['hot','热门'],['censored','有码'],['uncensored','无码'],['uncensored-leaked','无码流出']]},{id:'pornhub',name:'Pornhub',noTmdb:true,onlineOnly:true,type:'pornhub',_land:true,domains:['https://www.pornhub.com','https://cn.pornhub.com','https://www.pornhub.org'],noAutoCats:true,searchUrl:'/video/search?search={keyword}',cats:[['o:ht','热门'],['o:mv','最多观看'],['o:cm','最新'],['o:tr','高分'],['c:28','熟女'],['c:29','辣妈'],['c:27','女同'],['c:111','日本'],['c:35','肛交'],['c:65','3P']]},{id:'xnxx',name:'XNXX',noTmdb:true,onlineOnly:true,type:'xnxx',_land:true,domains:['https://www.xnxx.com'],noAutoCats:true,searchUrl:'/search/{keyword}',cats:[['best','热门'],['hits','最多观看'],['c:Amateur-65','素人'],['c:Mature-38','成熟'],['c:Milf-19','辣妈'],['c:Asian_Woman-32','亚洲'],['c:Lesbian-26','女同'],['c:Anal-12','肛交'],['c:Big_Tits-23','巨乳'],['c:Creampie-40','中出']]},{id:'muou',name:'木偶',domains:['https://www.muou.site','https://www.muou.asia','https://666.666291.xyz','https://123.666291.xyz'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',cats:[['25','臻选'],['1','电影'],['2','电视剧'],['3','动漫'],['4','纪录片'],['29','综艺'],['30','原盘']]},{id:'shandian',name:'闪电',domains:['http://sd.sduc.site','http://shandian.blog'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/index.php/vod/show/id/{categoryId}/page/{page}.html',searchUrl:'/index.php/vod/search/page/{page}/wd/{keyword}.html',cats:[['1','电影'],['2','剧集'],['3','综艺'],['4','动漫'],['30','短剧']]},{id:'ouge',name:'讴歌',domains:['https://woog.nxog.eu.org','https://woog.430520.xyz','https://woog.nxog.fun'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',cats:[['1','电影'],['2','电视剧'],['3','动漫'],['4','综艺'],['5','短剧'],['21','综合']]}];
+,{id:'jable',name:'Jable',noTmdb:true,onlineOnly:true,type:'jable',_land:true,domains:['https://jable.tv'],noAutoCats:true,searchUrl:'/search/{keyword}/',cats:[['latest-updates','最新'],['new-release','新片上架'],['hot','热门'],['hot:t=today','今日热门'],['hot:t=week','本周热门'],['hot:t=month','本月热门'],['categories/chinese-subtitle','中文字幕'],['categories/roleplay','角色剧情'],['tags/creampie','中出'],['tags/mature-woman','熟女'],['tags/big-tits','巨乳'],['tags/pantyhose','丝袜']]},{id:'av123',name:'123AV',noTmdb:true,onlineOnly:true,type:'av123',_land:true,domains:['https://123av.com'],noAutoCats:true,searchUrl:'/cn/search?keyword={keyword}',cats:[['new','最新'],['hot','热门'],['censored','有码'],['uncensored','无码'],['uncensored-leaked','无码流出']]},{id:'pornhub',name:'Pornhub',noTmdb:true,onlineOnly:true,type:'pornhub',_land:true,domains:['https://www.pornhub.com','https://cn.pornhub.com','https://www.pornhub.org'],noAutoCats:true,searchUrl:'/video/search?search={keyword}',cats:[['o:ht','热门'],['o:mv','最多观看'],['o:cm','最新'],['o:tr','高分'],['c:28','熟女'],['c:29','辣妈'],['c:27','女同'],['c:111','日本'],['c:35','肛交'],['c:65','3P']]},{id:'xnxx',name:'XNXX',noTmdb:true,onlineOnly:true,type:'xnxx',_land:true,domains:['https://www.xnxx.com'],noAutoCats:true,searchUrl:'/search/{keyword}',cats:[['best','热门'],['hits','最多观看'],['c:Amateur-65','素人'],['c:Mature-38','成熟'],['c:Milf-19','辣妈'],['c:Asian_Woman-32','亚洲'],['c:Lesbian-26','女同'],['c:Anal-12','肛交'],['c:Big_Tits-23','巨乳'],['c:Creampie-40','中出']]},{id:'xhamster',name:'xHamster',noTmdb:true,onlineOnly:true,type:'xhamster',_land:true,domains:['https://xhamster.com'],noAutoCats:true,searchUrl:'/search/{keyword}',cats:[['best','热门'],['newest','最新'],['c:asian','亚洲'],['c:mature','成熟'],['c:milf','辣妈'],['c:lesbian','女同'],['c:anal','肛交'],['c:big-tits','巨乳'],['c:creampie','中出'],['c:amateur','素人']]},{id:'spankbang',name:'SpankBang',noTmdb:true,onlineOnly:true,type:'spankbang',_land:true,domains:['https://spankbang.com'],noAutoCats:true,searchUrl:'/s/{keyword}/1/?o=new',cats:[['trending','热门'],['new','最新'],['c:asian','亚洲'],['c:mature','成熟'],['c:milf','辣妈'],['c:lesbian','女同'],['c:anal','肛交'],['c:big+tits','巨乳'],['c:creampie','中出'],['c:amateur','素人']]},{id:'muou',name:'木偶',domains:['https://www.muou.site','https://www.muou.asia','https://666.666291.xyz','https://123.666291.xyz'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',cats:[['25','臻选'],['1','电影'],['2','电视剧'],['3','动漫'],['4','纪录片'],['29','综艺'],['30','原盘']]},{id:'shandian',name:'闪电',domains:['http://sd.sduc.site','http://shandian.blog'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/index.php/vod/show/id/{categoryId}/page/{page}.html',searchUrl:'/index.php/vod/search/page/{page}/wd/{keyword}.html',cats:[['1','电影'],['2','剧集'],['3','综艺'],['4','动漫'],['30','短剧']]},{id:'ouge',name:'讴歌',domains:['https://woog.nxog.eu.org','https://woog.430520.xyz','https://woog.nxog.fun'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',cats:[['1','电影'],['2','电视剧'],['3','动漫'],['4','综艺'],['5','短剧'],['21','综合']]}];
 /* ===== 通用 MacCMS V10 provide/vod 采集源（TVBox 同款接口，m3u8 在线播放）=====
    这些源站用 MacCMS 标准采集接口（/api.php/provide/vod/）返回 JSON，TVBox 直接拉取；
    前端 HTML 可能显示「跑路/关闭」但采集接口仍活着（用户实测 tvbox 能拉到内容）。
@@ -375,7 +375,7 @@ SITES.forEach(s=>{ SITE_DOMAINS_DEFAULT[s.id]=(s.domains||[]).slice(); });
 const SITE_DOMAIN_OVERRIDES=(()=>{try{return JSON.parse(localStorage.getItem('wo_site_domains')||'{}')}catch(e){return {}}})();
 /* 可选站源开关：麻豆默认关闭，通用设置里打开后显示在站源列表 */
 /* 瓜子 / 麻豆 / 里番 / XXX / 短剧：仅在「非大陆 IP」或「疑似 VPN/代理」时显示；短剧内黄豆/黄果/黄雀/禁果均随 IP 显隐；吃瓜已并入 XXX */
-const OVERSEAS_SITE_IDS=['madou','gz360','xsite','lifan','duanju','jable','av123','pornhub','xnxx'];
+const OVERSEAS_SITE_IDS=['madou','gz360','xsite','lifan','duanju','jable','av123','pornhub','xnxx','xhamster','spankbang'];
 // 实时网络探测结果（不落盘缓存，每次启动重新检测）
 let _netAccessShow=false;   // 默认隐藏，探测完成后再决定
 let _netAccessReady=false;
@@ -3072,11 +3072,11 @@ function card(v,i){
           // lazy 会把「已设好 blob src 但还在视口外」的图拦着不发请求，与预载策略相悖
           return '<img referrerpolicy="no-referrer" data-cg51-src="'+esc(v.pic)+'" onload="window._posterOk&&window._posterOk(this)" onerror="window._posterFail&&window._posterFail(this)">';
         }
-        if(v._jable||v._av123||v._pornhub||v._xnxx){
+        if(v._jable||v._av123||v._pornhub||v._xnxx||v._xhamster||v._spankbang){
           // Jable/123AV/Pornhub/XNXX 封面在海外 CDN，国内直连不通：App 壳走 fm.res，浏览器经采集代理输出
           let src=v.pic;
           try{
-              const _ref=v._jable?'https://jable.tv/':v._av123?'https://123av.com/':v._pornhub?'https://www.pornhub.com/':'https://www.xnxx.com/';
+              const _ref=v._jable?'https://jable.tv/':v._av123?'https://123av.com/':v._pornhub?'https://www.pornhub.com/':v._xhamster?'https://xhamster.com/':v._spankbang?'https://spankbang.com/':'https://www.xnxx.com/';
               src=(typeof adult4GateUrl==='function'?adult4GateUrl(v.pic,_ref):v.pic)||v.pic;
           }catch(eG){}
           return '<img loading="lazy" referrerpolicy="no-referrer" data-adult4-src="'+esc(v.pic)+'" src="'+esc(src)+'" onload="window._posterOk&&window._posterOk(this)" onerror="window._posterFail&&window._posterFail(this)">';
@@ -7639,6 +7639,8 @@ async function fetchCatList(s,cat,pg){
   if(s.type==='av123'||s.id==='av123') return av123List(s,cat,pg);
   if(s.type==='pornhub'||s.id==='pornhub') return pornhubList(s,cat,pg);
   if(s.type==='xnxx'||s.id==='xnxx') return xnxxList(s,cat,pg);
+  if(s.type==='xhamster'||s.id==='xhamster') return xhamsterList(s,cat,pg);
+  if(s.type==='spankbang'||s.id==='spankbang') return spankbangList(s,cat,pg);
   if(s.type==='hdhive') return hdhiveList(s,cat,pg);
   if(s.type==='miniyingshi'||s.id==='miniyingshi') return miniyingshiList(s,cat,pg);
   const r=await get(s,catUrl(s,cat,pg));
@@ -7750,6 +7752,8 @@ async function searchSite(s,q,timeoutSec=16){
   if(s.type==='av123'||s.id==='av123') return av123Search(s,q);
   if(s.type==='pornhub'||s.id==='pornhub') return pornhubSearch(s,q);
   if(s.type==='xnxx'||s.id==='xnxx') return xnxxSearch(s,q);
+  if(s.type==='xhamster'||s.id==='xhamster') return xhamsterSearch(s,q);
+  if(s.type==='spankbang'||s.id==='spankbang') return spankbangSearch(s,q);
   if(s.type==='hdhive') return hdhiveSearchList(s,q);
   if(s.type==='miniyingshi'||s.id==='miniyingshi') return miniyingshiSearchList(s,q);
   const ekw=encodeURIComponent(q);
@@ -9666,7 +9670,7 @@ async function probePan(v){
   // 不能按「无网盘空卡」隐藏，否则聚合搜索结果会被误杀
   try{
     const _so=SITES.find(x=>x.id===(v&&v.siteId));
-    if((_so&&_so.onlineOnly)||(v&&(v._online||v._miss||v._jable||v._av123||v._pornhub||v._xnxx))) return {ok:true,has:true};
+    if((_so&&_so.onlineOnly)||(v&&(v._online||v._miss||v._jable||v._av123||v._pornhub||v._xnxx||v._xhamster||v._spankbang))) return {ok:true,has:true};
   }catch(e){}
   const sources=(v.sources||[v]).slice(0,3);
   let anyOk=false;
@@ -9909,7 +9913,7 @@ async function gzPreparePlayUrl(rawUrl, hdr){
 }
 
 let _adult4PlayGuard={key:'',at:0};
-function _isAdult4Pan(p){ return !!(p&&(p._jable||p._av123||p._pornhub||p._xnxx||['jable','av123','pornhub','xnxx'].indexOf(p.siteId)>=0)); }
+function _isAdult4Pan(p){ return !!(p&&(p._jable||p._av123||p._pornhub||p._xnxx||p._xhamster||p._spankbang||['jable','av123','pornhub','xnxx','xhamster','spankbang'].indexOf(p.siteId)>=0)); }
 async function playPan(p){
   // ADULT4 防重复起播：新站取链/海报/TMDB 等异步步骤较慢，用户连点或
   // 播放按钮与资源条重复触发会开出两个原生/浏览器播放会话，退出一个
@@ -10414,12 +10418,16 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
       const isAv123=!!(p&&(p._av123||p.siteId==='av123'));
       const isJable=!!(p&&(p._jable||p.siteId==='jable'));
       const isXnxx=!!(p&&(p._xnxx||p.siteId==='xnxx'||/xnxx-cdn/i.test(String(u||''))));
+      const isXhamster=!!(p&&(p._xhamster||p.siteId==='xhamster'||/xhcdn\.com/i.test(String(u||''))));
+      const isSpankbang=!!(p&&(p._spankbang||p.siteId==='spankbang'||/sb-cd\.com/i.test(String(u||''))));
       let ref='https://www.google.com/';
       if(p&&p._playReferer) ref=p._playReferer;
       else if(isPornhub) ref='https://www.pornhub.com/';
       else if(isAv123) ref='https://sadie-shop.site/';
       else if(isJable) ref='https://jable.tv/';
       else if(isXnxx) ref='https://www.xnxx.com/';
+      else if(isXhamster) ref='https://xhamster.com/';
+      else if(isSpankbang) ref='https://spankbang.com/';
       else if(isChigua57) ref='https://57cg4.com/';
       else if(isMiss||isAv321) ref=(_missHost||'https://www.missav03.net')+'/';
       else if(isRouav) ref='https://rou123.ws/';
@@ -10447,6 +10455,8 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
       else if(isAv123) hdr.Origin='https://sadie-shop.site';
       else if(isJable) hdr.Origin='https://jable.tv';
       else if(isXnxx) hdr.Origin='https://www.xnxx.com';
+      else if(isXhamster) hdr.Origin='https://xhamster.com';
+      else if(isSpankbang) hdr.Origin='https://spankbang.com';
       else if(isChigua57) hdr.Origin='https://57cg4.com';
       else if(isMiss||isAv321) hdr.Origin=(_missHost||'https://www.missav03.net');
       else if(isRouav) hdr.Origin='https://rou123.ws';
@@ -11938,7 +11948,7 @@ function adult4GateUrl(url,referer){
   return adult4ProxyUrl(url,referer)||url;
 }
 const ADULT4_REFERERS={jable:'https://jable.tv/',av123:'https://sadie-shop.site/',
-  pornhub:'https://www.pornhub.com/',xnxx:'https://www.xnxx.com/'};
+  pornhub:'https://www.pornhub.com/',xnxx:'https://www.xnxx.com/',xhamster:'https://xhamster.com/',spankbang:'https://spankbang.com/'};
 // 浏览器模式 Referer 锁定的 HLS：浏览器 XHR 无法伪造 Referer（禁止头），
 // 直连 phncdn/123 CDN 必 412/403；经代理抓 master+子清单，把分片/密钥
 // 全部改写成带 h_Referer 的代理绝对地址后生成 blob 清单给 hls.js。
@@ -12000,7 +12010,7 @@ function adult4HasContent(html){
   // 页面里已有可解析的卡片/播放数据时，年龄声明弹窗与多语言文案不算拦截。
   // 实测 Pornhub 正常列表/详情页也含 "age verification" 等 i18n 文案，
   // 旧判断会把有内容的页面误杀成「年龄验证墙」（用户实测报错即此因）。
-  return /pcVideoListItem|view_video\.php\?viewkey=|mediaDefinitions|thumb-block|card__link|\/videos\/[a-z0-9]/i.test(String(html||''));
+  return /pcVideoListItem|view_video\.php\?viewkey=|mediaDefinitions|thumb-block|card__link|video-thumb|stream_data|\/videos\/[a-z0-9]/i.test(String(html||''));
 }
 function adult4Blocked(html){
   const h=String(html||'');
@@ -12053,7 +12063,7 @@ function adult4Pans(v,siteId,siteName,flag,href,vids){
   });
 }
 function adult4DetailInfo(v,html,siteName,base){
-  let title=adult4Og(html,'title').replace(/\s*[|-]\s*(Jable|123AV|Pornhub|XNXX).*$/i,'').trim();
+  let title=adult4Og(html,'title').replace(/\s*[|-]\s*(Jable|123AV|Pornhub|XNXX|xHamster|SpankBang).*$/i,'').trim();
   if(!title){ const h1=String(html||'').match(/<h1[^>]*>([\s\S]*?)<\/h1>/i); if(h1) title=adult4Text(h1[1]); }
   let pic=adult4Og(html,'image')||(v&&v.pic)||'';
   if(pic) pic=adult4Abs(base,pic);
@@ -12430,6 +12440,146 @@ async function xnxxDetail(v){
       pans:adult4Pans(v,'xnxx','XNXX','_xnxx',href,[])};
   }
 }
+
+/* ---- xHamster ---- */
+// 实测 2026-12-16 VM 直连：首页/分类/search 200，卡片 video-thumb，
+// 详情 preload m3u8（video-nss.xhcdn.com ..._TPL_.av1.mp4.m3u8）。
+// 采集代理 xv.noyu 出口 503、allorigins 522，浏览器模式靠直连/App 桥接。
+function xhamsterParseCards(html,base){
+  base=base||'https://xhamster.com';
+  const out=[]; const seen=new Set();
+  const re=/href="((?:https?:\/\/(?:www\.)?xhamster\.com)?\/videos\/([a-z0-9][a-z0-9-]*))"/gi;
+  let m;
+  while((m=re.exec(String(html||'')))&&out.length<60){
+    const slug=m[2];
+    if(seen.has(slug)) continue;
+    const win=String(html).slice(Math.max(0,m.index-400),m.index+1400);
+    if(!/video-thumb|thumb-image|data-previewvideo/i.test(win)) continue;
+    let title='';
+    const tm=win.match(/alt="([^"]{2,200})"/i)||win.match(/title="([^"]{2,200})"/i);
+    if(tm) title=adult4Text(tm[1]);
+    if(!title) title=slug.replace(/-[a-z0-9]{6,}$/i,'').replace(/-/g,' ');
+    seen.add(slug);
+    out.push(adult4Card('xhamster','xHamster','_xhamster',title,
+      adult4Abs(base,m[1]),adult4Pic(win),adult4Dur(win)));
+  }
+  return out;
+}
+function xhamsterExtractVideos(html){
+  const h=String(html||'').replace(/\\\//g,'/').replace(/&amp;/g,'&');
+  const out=[]; const seen=new Set();
+  const re=/(https?:\/\/[^\s"'<>]+\.m3u8(?:\?[^\s"'<>]*)?)/gi; let m;
+  while((m=re.exec(h))&&out.length<3){
+    if(/xhcdn/i.test(m[1])&&!seen.has(m[1])){ seen.add(m[1]);
+      out.push({name:'HLS',url:m[1],hls:m[1],mp4:''}); }
+  }
+  if(!out.length){
+    const re2=/(https?:\/\/[^\s"'<>]+\.mp4(?:\?[^\s"'<>]*)?)/gi;
+    while((m=re2.exec(h))&&out.length<3){
+      if(/xhcdn/i.test(m[1])&&!/thumb|preview/i.test(m[1])&&!seen.has(m[1])){ seen.add(m[1]);
+        out.push({name:'正片',url:m[1],hls:'',mp4:m[1]}); }
+    }
+  }
+  return out;
+}
+async function xhamsterList(s,cat,pg){
+  const page=Math.max(1,pg|0);
+  const c=String(cat||'best');
+  let path='/';
+  if(c==='newest') path='/newest'+(page>1?('/'+page):'');
+  else if(c.indexOf('c:')===0) path='/categories/'+encodeURIComponent(c.slice(2))+(page>1?('/'+page):'');
+  else if(page>1) path='/'+page;
+  const r=await adult4Fetch(s,path);
+  const list=xhamsterParseCards(r.html,r.base||'https://xhamster.com');
+  if(!list.length&&page<=1) throw new Error('xHamster 无内容：源站页面已返回但未解析到视频（可能被软封锁或页面改版），请换网络/代理或稍后重试');
+  return list;
+}
+async function xhamsterSearch(s,q){
+  const kw=encodeURIComponent(String(q||'').trim());
+  if(!kw) return [];
+  const r=await adult4Fetch(s,'/search/'+kw,true);
+  return xhamsterParseCards(r.html,r.base||'https://xhamster.com').slice(0,40);
+}
+async function xhamsterDetail(v){
+  const s=SITES.find(x=>x.id==='xhamster')||{id:'xhamster',name:'xHamster',domains:['https://xhamster.com']};
+  const href=String((v&&v.href)||'');
+  try{
+    const r=await adult4Fetch(s,href,true);
+    const info=adult4DetailInfo(v,r.html,'xHamster',r.base||'https://xhamster.com');
+    return {info:info,pans:adult4Pans(v,'xhamster','xHamster','_xhamster',href,xhamsterExtractVideos(r.html))};
+  }catch(e){
+    return {info:{title:(v&&v.title)||'',pic:(v&&v.pic)||'',desc:String(e&&e.message||e||''),siteName:'xHamster'},
+      pans:adult4Pans(v,'xhamster','xHamster','_xhamster',href,[])};
+  }
+}
+
+/* ---- SpankBang ---- */
+// 实测 2026-12-16：spankbang.com 直连/采集代理均 Cloudflare 挑战 403，
+// allorigins 522；结构按公开提取器已知形态：列表 /trending_videos/、
+// /s/<kw>/<page>/?o=new、详情 /<id>/video/<slug>/，stream_data 含 m3u8。
+// 出口放行（App 桥接海外节点）时可用，挑战时 adult4Blocked 明确报错。
+function spankbangParseCards(html,base){
+  base=base||'https://spankbang.com';
+  const out=[]; const seen=new Set();
+  const re=/href="((?:https?:\/\/(?:www\.)?spankbang\.com)?\/([a-z0-9]+)\/video\/([a-z0-9][a-z0-9+_-]*)\/?)"/gi;
+  let m;
+  while((m=re.exec(String(html||'')))&&out.length<60){
+    const id=m[2];
+    if(seen.has(id)) continue;
+    const win=String(html).slice(Math.max(0,m.index-600),m.index+1200);
+    let title='';
+    const tm=win.match(/title="([^"]{2,200})"/i)||win.match(/alt="([^"]{2,200})"/i);
+    if(tm) title=adult4Text(tm[1]);
+    if(!title) title=m[3].replace(/[+_-]+/g,' ');
+    seen.add(id);
+    out.push(adult4Card('spankbang','SpankBang','_spankbang',title,
+      adult4Abs(base,m[1]),adult4Pic(win),adult4Dur(win)));
+  }
+  return out;
+}
+function spankbangExtractVideos(html){
+  const h=String(html||'').replace(/\\\//g,'/').replace(/&amp;/g,'&');
+  const out=[]; const seen=new Set();
+  const re=/(https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?)/gi; let m;
+  while((m=re.exec(h))&&out.length<4){
+    if(/sb-cd|spankbang/i.test(m[1])&&!/thumb|preview|sprite/i.test(m[1])&&!seen.has(m[1])){
+      seen.add(m[1]);
+      const isHls=/\.m3u8(\?|$)/i.test(m[1]);
+      out.push({name:isHls?'HLS':'正片',url:m[1],hls:isHls?m[1]:'',mp4:isHls?'':m[1]});
+    }
+  }
+  return out;
+}
+async function spankbangList(s,cat,pg){
+  const page=Math.max(1,pg|0);
+  const c=String(cat||'trending');
+  let path='/trending_videos/'+(page>1?(page+'/'):'');
+  if(c==='new') path='/new_videos/'+(page>1?(page+'/'):'');
+  else if(c.indexOf('c:')===0) path='/s/'+encodeURIComponent(c.slice(2))+'/'+page+'/?o=trending';
+  const r=await adult4Fetch(s,path);
+  const list=spankbangParseCards(r.html,r.base||'https://spankbang.com');
+  if(!list.length&&page<=1) throw new Error('SpankBang 无内容：源站页面已返回但未解析到视频（可能被软封锁或页面改版），请换网络/代理或稍后重试');
+  return list;
+}
+async function spankbangSearch(s,q){
+  const kw=encodeURIComponent(String(q||'').trim().replace(/\s+/g,'+'));
+  if(!kw) return [];
+  const r=await adult4Fetch(s,'/s/'+kw+'/1/?o=new',true);
+  return spankbangParseCards(r.html,r.base||'https://spankbang.com').slice(0,40);
+}
+async function spankbangDetail(v){
+  const s=SITES.find(x=>x.id==='spankbang')||{id:'spankbang',name:'SpankBang',domains:['https://spankbang.com']};
+  const href=String((v&&v.href)||'');
+  try{
+    const r=await adult4Fetch(s,href,true);
+    const info=adult4DetailInfo(v,r.html,'SpankBang',r.base||'https://spankbang.com');
+    return {info:info,pans:adult4Pans(v,'spankbang','SpankBang','_spankbang',href,spankbangExtractVideos(r.html))};
+  }catch(e){
+    return {info:{title:(v&&v.title)||'',pic:(v&&v.pic)||'',desc:String(e&&e.message||e||''),siteName:'SpankBang'},
+      pans:adult4Pans(v,'spankbang','SpankBang','_spankbang',href,[])};
+  }
+}
+
 /* ===== ADULT4 END ===== */
 
 async function chigua57List(s,cat,pg){
@@ -13813,6 +13963,8 @@ async function parseDetail(v){
   if(v&&(v.siteId==='av123'||v._av123||(v.href&&/123av\.com\/(?:cn|en)\/v\//i.test(String(v.href))))) return av123Detail(v);
   if(v&&(v.siteId==='pornhub'||v._pornhub||(v.href&&/pornhub\.com\/view_video\.php/i.test(String(v.href))))) return pornhubDetail(v);
   if(v&&(v.siteId==='xnxx'||v._xnxx||(v.href&&/xnxx\.com\/video-/i.test(String(v.href))))) return xnxxDetail(v);
+  if(v&&(v.siteId==='xhamster'||v._xhamster||(v.href&&/xhamster\.com\/videos\//i.test(String(v.href))))) return xhamsterDetail(v);
+  if(v&&(v.siteId==='spankbang'||v._spankbang||(v.href&&/spankbang\.com\/[a-z0-9]+\/video\//i.test(String(v.href))))) return spankbangDetail(v);
   if(v&&v.siteId==='nostr'&&v._nostr){
     const n=v._nostr;const date=n.date||v.year||'';
     return {info:{title:v.title||'',pic:v.pic||'',desc:n.overview||'',siteName:'Nostr',year:String(date).slice(0,4),rating:n.rating||0,backdrop:n.backdrop||''},pans:[]};
