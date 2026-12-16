@@ -1795,6 +1795,33 @@ function _isCfChallenge(t){ const _t=String(t||''); return /just a moment|cf-bro
 // 上行另含 XV/XNXX 软封锁「Please visit」短页（HTTP 200、<600 字符、无真内容）：
 // 此前 cfReq 把它当成功返回，公共代理兜底从未触发、列表静默为空；识别为拦截后 cfReq 抛错，
 // _reqViaBrowser 才回落 CORS_PROXIES 公共代理换出口重试。正常长页面含 please visit 文案不误杀。
+// abort 识别：各 WebView 文案不一（AbortError / signal is aborted without reason / The operation was aborted），
+// 统一归一化，绝不把原始 abort 文案抛给 UI。
+function _isAbortErr(e){ return !!e && (e.name==='AbortError' || /aborted|aborterror/i.test(String(e.message||e||''))); }
+// 公共代理轮询：每家单独限时（分类长请求给 15s，allorigins 抓 XNXX/XV 大页面 6s 经常不够，
+// 旧版 6s abort 后直接把「signal is aborted without reason」显示成分类失败）。
+// 一家 abort/超时/软封锁就明确换下一家；长请求最后再重试一次 allorigins（实测它能抓 XNXX，只是慢）。
+async function _tryCorsProxies(url,timeoutSec){
+  const perMs=(timeoutSec>=24)?15000:Math.max(6000,Math.min(12000,(timeoutSec||16)*600));
+  const makers=(timeoutSec>=24)?CORS_PROXIES.concat(CORS_PROXIES[0]):CORS_PROXIES;
+  let lastErr='';
+  for(let i=0;i<makers.length;i++){
+    try{
+      const _ac=new AbortController(); const _pt=setTimeout(()=>_ac.abort(),perMs);
+      let r,t='';
+      try{ r=await fetch(makers[i](url),{signal:_ac.signal}); if(r.ok) t=await r.text(); }
+      finally{ clearTimeout(_pt); }
+      if(r.ok){
+        if(_isCfChallenge(t)){ lastErr='源站拦截当前代理出口（Please visit/挑战页），已换代理重试仍被拦截'; continue; }
+        if(t) return t;
+        lastErr='公共代理返回空内容';
+      }else lastErr='公共代理 HTTP '+r.status;
+    }catch(err){
+      lastErr=_isAbortErr(err)?('公共代理超时（'+Math.round(perMs/1000)+'秒未返回），已自动换代理重试'):String(err&&err.message||err||'公共代理请求失败');
+    }
+  }
+  throw new Error(lastErr||'公共代理请求失败');
+}
 // 把任意 https URL 经「?url= 型采集代理」输出（图片/视频等二进制资源用，<img>/<video> 可直接加载）。
 // 仅当 CF_PROXY 为简单代理形态时可用；FlareSolverr（/v1）不能代理二进制，返回原值。
 function _cfGateUrl(url){
@@ -1826,6 +1853,9 @@ async function cfReq(url, timeoutSec=20, opts){
         return j.solution.response;
       }
       throw new Error('CF 代理未返回内容');
+    }catch(e){
+      if(_isAbortErr(e)) throw new Error('采集代理超时（'+timeoutSec+'秒未返回），已换公共代理重试');
+      throw e;
     }finally{clearTimeout(t)}
   }
   // 形态 A：简单代理（GET，直接返回 HTML）
@@ -1850,7 +1880,7 @@ async function cfReq(url, timeoutSec=20, opts){
   }
   const ac=new AbortController();const t=setTimeout(()=>ac.abort(),to);
   try{
-    const r=await fetch(target,_init||undefined);
+    const r=await fetch(target,Object.assign({},_init||{},{signal:ac.signal}));
     if(r.ok){ const t2=await r.text(); if(t2){
       // 代理拿回来的是 CF 盾/WAF 拦截页（如 rou.video 按 IP 拉黑、bad.news 五秒盾）：
       // 简单代理解不动盾，别把挑战页当真内容返回（下游 JSON.parse/选择器解析只会得到空列表，表现为「暂无内容」）
@@ -1862,7 +1892,8 @@ async function cfReq(url, timeoutSec=20, opts){
     if(_isCfChallenge(_eb)) throw new Error('Cloudflare 拦截：目标站屏蔽了采集节点，暂时无法加载（可稍后重试或在设置中更换采集代理）');
     throw new Error('CF 代理返回空/HTTP '+(r&&r.status));
   }catch(e){
-    if(/CF 代理返回空|Cloudflare 拦截/.test(e.message)) throw e;
+    if(_isAbortErr(e)) throw new Error('采集代理超时（'+timeoutSec+'秒未返回），已换公共代理重试');
+    if(/CF 代理返回空|Cloudflare 拦截|采集代理超时/.test(e.message)) throw e;
     // 代理域名本身不可达（被墙/DNS 失败/连接超时）：给出明确原因，别只抛 "Failed to fetch"
     const _pd=(_cf||'').replace(/^https?:\/\//,'').split('/')[0];
     throw new Error('采集代理不可达（'+(_pd||'未配置')+'），请检查网络/代理，或在设置中更换采集代理');
@@ -1898,7 +1929,7 @@ async function req(url,timeoutSec=16,quiet=false,opts){
       try{
         // 桥接失败/挂死：回落浏览器通道。已内置默认采集代理，放行一次代理尝试
         // （CF_PROXY 存在时代码不会再去轮询公共代理，耗时可控），让桥接坏掉的壳也能打开采集站
-        const fb=await _reqViaBrowser(url,_method,_body,_extraHeaders,Math.min(timeoutSec,8),true);
+        const fb=await _reqViaBrowser(url,_method,_body,_extraHeaders,(opts&&opts.browserFallbackSec)||Math.min(timeoutSec,8),true);
         if(fb!=null&&fb!=='') return fb;
       }catch(eFb){}
       throw eBridge;
@@ -1909,7 +1940,7 @@ async function req(url,timeoutSec=16,quiet=false,opts){
       // WebView fetch 与原生桥接的 TLS/UA 特征不同，部分站（如 91porn）只拦其一
       if(r.status===403||r.status===429||r.status===503){
         try{
-          const fb=await _reqViaBrowser(url,_method,_body,_extraHeaders,Math.min(timeoutSec,10),true);
+          const fb=await _reqViaBrowser(url,_method,_body,_extraHeaders,(opts&&opts.browserFallbackSec)||Math.min(timeoutSec,10),true);
           if(fb!=null&&fb!=='') return fb;
         }catch(eFb){}
       }
@@ -1949,7 +1980,7 @@ async function _reqViaBrowser(url,_method,_body,_extraHeaders,timeoutSec,allowPr
     }
   }
   try{
-    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),timeoutSec*1000);
+    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),Math.min(timeoutSec||16,12)*1000);
     let r;
     try{
       const h=Object.assign({'User-Agent':(window.__woUaForUrl__?window.__woUaForUrl__(url):(window.__WO_NATIVE_UA__||'Mozilla/5.0'))}, _extraHeaders);
@@ -1969,7 +2000,7 @@ async function _reqViaBrowser(url,_method,_body,_extraHeaders,timeoutSec,allowPr
     // 记录直连失败（超时/CORS/网络错误）：后续同 host 请求直接走代理，免去每轮超时等待
     if(_dfHost) _directFailHosts[_dfHost]=Date.now();
     // 直连被 CORS / 混合内容拦截时，再尝试 CORS 代理（仅浏览器网页场景）
-    let lastErr=e.message;
+    let lastErr=_isAbortErr(e)?'直连超时，已换代理重试':e.message;
     if(!allowProxy) throw new Error(lastErr||'请求失败');
     // 已配置采集代理：公共代理普遍已失效(522/401/429)，别再拿它们浪费 16 秒造成「一直刷新」的假死
     if(CF_PROXY){
@@ -1977,32 +2008,12 @@ async function _reqViaBrowser(url,_method,_body,_extraHeaders,timeoutSec,allowPr
       catch(err){ lastErr=err.message; }
       // CF 代理也失败（如 91porn 被 CF 盾拦截，简单代理绕不动）：回落到 CORS 代理
       // allorigins/corsproxy.io 这类纯 HTTP 代抓对部分站源有效，别直接抛错
-      for(const mk of CORS_PROXIES){
-        try{
-          const _ac=new AbortController(); const _pt=setTimeout(()=>_ac.abort(),6000);
-          let r;
-          try{ r=await fetch(mk(url),{signal:_ac.signal}); }finally{ clearTimeout(_pt); }
-          if(r.ok){let t=await r.text();
-          if(_isCfChallenge(t)){ lastErr='源站拦截当前代理出口（Please visit/挑战页）';
-            if(CF_PROXY){ try{ return await cfReq(url,timeoutSec,{method:_method,body:_body,headers:_extraHeaders}); }catch(eCf){ lastErr=eCf.message; } }
-          }else if(t)return t}lastErr=lastErr||('HTTP '+r.status)}
-        catch(err){lastErr=err.message}
-      }
-      throw new Error(lastErr||'采集代理请求失败');
+      try{ return await _tryCorsProxies(url,timeoutSec); }
+      catch(err){ throw new Error(err.message||lastErr||'采集代理请求失败'); }
     }
-    for(const mk of CORS_PROXIES){
-      // 每个代理单独限时：公共代理经常 522/限流且会长时间不响应，
-      // 不设上限的话一次「桥接失败回落」能把站源切换拖成永久转圈
-      try{
-        const _ac=new AbortController(); const _pt=setTimeout(()=>_ac.abort(),6000);
-        let r;
-        try{ r=await fetch(mk(url),{signal:_ac.signal}); }finally{ clearTimeout(_pt); }
-        if(r.ok){let t=await r.text();
-        if(_isCfChallenge(t)){ lastErr='源站拦截当前代理出口（Please visit/挑战页）';
-          if(CF_PROXY){ try{ return await cfReq(url,timeoutSec,{method:_method,body:_body,headers:_extraHeaders}); }catch(eCf){ lastErr=eCf.message; } }
-        }else if(t)return t}lastErr=lastErr||('HTTP '+r.status)}
-      catch(err){lastErr=err.message}
-    }
+    // 公共代理轮询（含 abort 换代理重试）统一走 _tryCorsProxies
+    try{ return await _tryCorsProxies(url,timeoutSec); }
+    catch(err){ lastErr=err.message; }
     // CORS 代理也失败：若配了 CF 绕过代理，最后再试一次(应对「直连因 CORS 报错而非拿到挑战页」的情况)
     if(CF_PROXY){
       try{ return await cfReq(url,timeoutSec,{method:_method,body:_body,headers:_extraHeaders}); }catch(err){ lastErr=err.message; }
@@ -11974,12 +11985,12 @@ async function chiguaXVList(s,cat,pg){
   if(rawPath!==durPath) paths.push(rawPath);
   const merged=[]; const seen=new Set();
   const push=(list)=>{ for(const c of (list||[])){ const k=c._chiguaXVId||c.href; if(!k||seen.has(k)) continue; seen.add(k); merged.push(c); } };
-  let blocked=false;
+  let blocked=false; let lastErr='';
   for(let pi=0; pi<paths.length; pi++){
     if(pi>0 && merged.length) break; // 时长筛选已有结果，不再掺入兜底短视频
     const path=paths[pi];
     try{
-      const r=await get(s, path);
+      const r=await get(s, path, 24, false, {browserFallbackSec:32});
       const base=r.base||(s.domains&&s.domains[0])||'https://www.xvideos.com';
       const html=r.html||'';
       // XVIDEOS 对代理出口 IP 的软封锁：返回 "Please visit" 页（HTTP 200，无报错），
@@ -11989,18 +12000,26 @@ async function chiguaXVList(s,cat,pg){
     }catch(e){
       const m=String(e&&e.message||e||'');
       if(/拦截了当前代理出口 IP/.test(m)) blocked=true;
+      lastErr=_isAbortErr(e)?'请求超时，代理均未及时返回（已自动换代理重试）':m;
       // 单条路径失败（404/瞬时网络）不拖垮整体，仍走完兜底
     }
   }
   // 首页/无分类最终兜底：空列表时探一次首页
   if(!merged.length && page<=1 && !isCat){
     try{
-      const r2=await get(s,'/');
+      const r2=await get(s,'/',24,false,{browserFallbackSec:32});
       push(chiguaXVParseCards(r2.html||'', s, r2.base||'https://www.xvideos.com'));
-    }catch(e2){}
+    }catch(e2){ if(!lastErr) lastErr=_isAbortErr(e2)?'请求超时，代理均未及时返回（已自动换代理重试）':String(e2&&e2.message||e2||''); }
   }
   if(blocked && !merged.length){
     throw new Error('XV 源站拦截了当前代理出口 IP（请把采集代理换成海外 VPS 代理，见设置 → 站源域名）');
+  }
+  // 首页无内容必须给明确原因，别再静默「暂无内容」：区分请求失败 vs 页面回来但解析不到卡片
+  // （软封锁/改版）。翻页（page>1）空列表是正常到底，仍返回 [] 让无限滚动停下。
+  if(!merged.length && page<=1){
+    throw new Error(lastErr
+      ? ('XV 无内容：'+lastErr+'，请换网络/代理或稍后重试')
+      : 'XV 无内容：源站页面已返回但未解析到视频（可能被软封锁或页面改版），请换网络/代理或稍后重试');
   }
   // 所有入口统一只保留 20 分钟以上（题材分类走源站筛选时本就全是长视频，
   // 此处再兜底过滤走原始入口兜底时混入的短视频；时长解析不到则不滤，避免白屏）
@@ -12014,7 +12033,9 @@ async function chiguaXVList(s,cat,pg){
 async function chiguaXVSearch(s,q){
   const ekw=encodeURIComponent(String(q||'').trim());
   if(!ekw) return [];
-  const r=await get(s, '/?k='+ekw, 16, true);
+  let r;
+  try{ r=await get(s, '/?k='+ekw, 20, true, {browserFallbackSec:24}); }
+  catch(e){ if(_isAbortErr(e)) throw new Error('XV 搜索超时：代理均未及时返回，已自动换代理重试'); throw e; }
   const html=r.html||'';
   if(/please visit/i.test(html) && html.length<600){
     throw new Error('XV 源站拦截了当前代理出口 IP（请把采集代理换成海外 VPS 代理，见设置 → 站源域名）');
@@ -12330,7 +12351,16 @@ function adult4Blocked(html){
   return '';
 }
 async function adult4Fetch(s,path,quiet,opts){
-  const r=await get(s,path,16,!!quiet,opts);
+  // 分类（非 quiet）放宽到 24s、浏览器回落预算 32s：XNXX 采集代理出口被软封锁后靠
+  // allorigins 公共代理抓大页面，旧版 16s/每代理 6s 必然 abort 成「signal is aborted」。
+  const to=quiet?20:24;
+  const o=Object.assign({},opts||{},{browserFallbackSec:quiet?24:32});
+  let r;
+  try{ r=await get(s,path,to,!!quiet,o); }
+  catch(e){
+    if(_isAbortErr(e)) throw new Error(s.name+' 请求超时：代理均未及时返回，已自动换代理重试，请稍后重试或换网络/代理');
+    throw e;
+  }
   const blocked=adult4Blocked(r.html);
   if(blocked) throw new Error(s.name+' '+blocked);
   return r;
@@ -12710,10 +12740,13 @@ async function xnxxList(s,cat,pg){
   try{
     const r=await adult4Fetch(s,path);
     const list=xnxxParseCards(r.html,r.base||'https://www.xnxx.com');
-    if(list.length||page<=1) return list;
-  }catch(e){ if(page<=1) throw e; }
+    if(list.length) return list;
+    if(page<=1 && path!=='/best') throw new Error('XNXX 无内容：源站页面已返回但未解析到视频（可能被软封锁或页面改版），请换网络/代理或稍后重试');
+  }catch(e){ if(page<=1 && (path!=='/best' || /无内容|超时|拦截|软封锁/.test(String(e&&e.message||'')))) throw e; }
   const r2=await adult4Fetch(s,'/hits'+(page>1?('/'+(page-1)):''));
-  return xnxxParseCards(r2.html,r2.base||'https://www.xnxx.com');
+  const list2=xnxxParseCards(r2.html,r2.base||'https://www.xnxx.com');
+  if(!list2.length && page<=1) throw new Error('XNXX 无内容：源站页面已返回但未解析到视频（可能被软封锁或页面改版），请换网络/代理或稍后重试');
+  return list2;
 }
 async function xnxxSearch(s,q){
   const kw=encodeURIComponent(String(q||'').trim().replace(/\s+/g,'_'));
