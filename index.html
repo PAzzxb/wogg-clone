@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" data-page-node-id="8tzojutwqoJmZpr4GHP5KL">
 <title>玩偶聚合 WebHome</title>
 
-  <link rel="stylesheet" href="style.css?v=20261216-panel-compact">
+  <link rel="stylesheet" href="style.css?v=20261216-dock-compact">
 <style id="cat-panel-compact">
 #catPanelBtn{width:28px!important;height:60px!important}
 #catPanel{width:min(260px,78vw)!important}
@@ -16,6 +16,26 @@
 #catPanel .cp-site{height:48px!important;min-height:48px!important;padding:8px!important;font-size:13px!important;border-radius:12px!important}
 #catPanel .cp-close{width:32px!important;height:32px!important}
 #catPanel .cp-title{font-size:13px!important}
+</style>
+<style id="dock-compact">
+/* 底坞缩小约30%（2026-12-16）：62->44px，图标27->19px */
+.bottom-dock{height:44px!important;min-height:44px!important;padding:0 4px!important}
+.bottom-dock .search-pill{width:46px!important;height:44px!important}
+.bottom-dock .settings-pill,.bottom-dock .history-pill{width:44px!important;height:44px!important}
+.bottom-dock.expanded .search-pill,.bottom-dock.expanded .settings-pill,.bottom-dock.expanded .history-pill{width:0!important;max-width:0!important;padding:0!important}
+.bottom-dock .search-pill-icon svg,.bottom-dock .settings-pill-icon svg,.bottom-dock .history-pill-icon svg{width:19px!important;height:19px!important}
+.bottom-dock .dock-sep{height:13px!important}
+.bottom-dock.expanded .dock-sep{width:0!important;max-width:0!important}
+.bottom-dock .src-row{height:44px!important;max-width:140px!important}
+.bottom-dock .src-row.expanded{max-width:calc(100vw - 56px)!important;padding:0 7px!important;gap:4px!important}
+.bottom-dock .src-tab.on{height:44px!important;padding:0 12px!important}
+.bottom-dock .src-tab.on::before{width:19px!important;height:19px!important}
+.bottom-dock .src-row.expanded .src-tab{height:30px!important;min-height:30px!important;max-height:30px!important;padding:0 11px!important;font-size:12px!important}
+.bottom-dock .src-search-inner{height:32px!important;padding:0 8px 0 12px!important}
+.bottom-dock .src-search-inner input{font-size:13px!important}
+#content{padding-bottom:calc(var(--safe-bottom,0px) + 68px)!important}
+html.nav-mode-top #content{padding-bottom:calc(var(--safe-bottom,0px) + 24px)!important}
+@supports (-webkit-touch-callout: none){html.is-ios #content{padding-bottom:calc(var(--ios-dock-gap,8px) + 52px)!important}html.is-ios.nav-mode-top #content{padding-bottom:calc(min(env(safe-area-inset-bottom,0px),12px) + 20px)!important}html.is-ios #backTop{bottom:calc(var(--ios-dock-gap,8px) + 60px)!important}}
 </style>
 <!-- Nostr 是 TMDB 元数据源，详情页没有网盘/播放条目，隐藏其「资源」页签，默认落到「盘搜」 -->
 <style id="nostr-detail-resource-visibility">.nostr-resource-hidden{display:none!important}</style> 
