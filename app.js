@@ -3073,7 +3073,9 @@ function card(v,i){
           return '<img referrerpolicy="no-referrer" data-cg51-src="'+esc(v.pic)+'" onload="window._posterOk&&window._posterOk(this)" onerror="window._posterFail&&window._posterFail(this)">';
         }
         if(v._xx9||v.siteId==='xx9'){
-          // XX9 封面 CDN 返回 XOR 加密二进制（首字节=key），<img> 直连解不了 → data-xx9-src 走 fetch+XOR解密+Blob 水合
+          // XX9 封面 XOR 加密：优先 Worker 解密代理直挂（?xx9img=），失败再走 data-xx9-src 水合兜底
+          const _xp=(typeof xx9CoverUrl==='function')?xx9CoverUrl(v.pic):'';
+          if(_xp)return '<img referrerpolicy="no-referrer" src="'+esc(_xp)+'" data-xx9-src="'+esc(v.pic)+'" onload="window._posterOk&&window._posterOk(this)" onerror="window._xx9CoverFail&&window._xx9CoverFail(this)">';
           return '<img referrerpolicy="no-referrer" data-xx9-src="'+esc(v.pic)+'" onload="window._posterOk&&window._posterOk(this)" onerror="window._posterFail&&window._posterFail(this)">';
         }
         if(v._jable||v._av123||v._pornhub||v._xnxx||v._xhamster){
@@ -9537,8 +9539,11 @@ async function posterFallback(i){
             if(u) await posterTrySet(i, u, v.href);
           }
         }else if(v.siteId==='xx9'||v._xx9){
-          // XX9 封面 XOR 加密：解密成 blob 再贴，别把加密原图塞给 img
-          if(typeof xx9HydrateUrl==='function'){
+          // XX9 详情海报用封面图：Worker 解密代理直挂，失败再水合 blob
+          const xp=(typeof xx9CoverUrl==='function')?xx9CoverUrl(sitePic):'';
+          let ok=false;
+          if(xp)ok=await posterTrySet(i, xp, v.href);
+          if(!ok&&typeof xx9HydrateUrl==='function'){
             const u=await xx9HydrateUrl(sitePic);
             if(u) await posterTrySet(i, u, v.href);
           }
@@ -12626,6 +12631,24 @@ function xx9Card(it){
  * 据用户第二脚本 localProxy 的解密方案；明文图直接 blob，密文 XOR 解后 blob，带缓存。
  * 直连 fetch 失败（CORS/网络）时经采集代理带 Referer 拉字节再解密。 */
 const _xx9ObjCache={};
+/* Worker 解密代理：采集代理同域 ?xx9img=<enc>，Worker 拉图 XOR 解密回 image/*。
+ * 需 cf-worker/image-proxy.js 新版部署到采集代理 Worker 才生效；未部署时 onerror 回落水合。 */
+function xx9CoverUrl(raw){
+  try{
+    if(!raw||!/shoupingxz\.com/i.test(raw))return '';
+    const cf=(typeof CF_PROXY!=='undefined'?CF_PROXY:'')||'';
+    if(!cf||/\/v1\/?$/i.test(cf)||/flaresolverr/i.test(cf))return '';
+    const base=cf.replace(/[?&]url=.*$/i,'').replace(/\?$/,'');
+    if(!/^https?:\/\//i.test(base))return '';
+    return base+(base.includes('?')?'&':'?')+'xx9img='+encodeURIComponent(raw);
+  }catch(e){return '';}
+}
+window._xx9CoverFail=function(img){
+  try{
+    if(img.dataset.xx9ProxyFail!=='1'){img.dataset.xx9ProxyFail='1';img.removeAttribute('src');xx9HydrateImg(img);return;}
+  }catch(e){}
+  try{window._posterFail&&window._posterFail(img);}catch(e2){}
+};
 function _xx9ImgMime(b){
   if(!b||b.length<12)return '';
   if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)return 'image/png';
