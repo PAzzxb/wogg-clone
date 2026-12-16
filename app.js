@@ -3444,6 +3444,8 @@ function renderGzSections(sections,aggSearch){
   _aggSearchRender=false;
   try{ cont.querySelectorAll('.card img').forEach(img=>_markImgLoaded(img)); }catch(e){}
   try{ _ensureContentDelegation(); }catch(e){}
+  try{ if(typeof xx9HydrateAll==='function') setTimeout(()=>xx9HydrateAll(cont), 45); }catch(eH7){}
+  try{ if(typeof chigua51HydrateAll==='function') setTimeout(()=>chigua51HydrateAll(cont), 40); }catch(eH8){}
   try{ if(flat.length) enhanceGridPosters(flat); }catch(e){}
 }
 
@@ -9534,6 +9536,12 @@ async function posterFallback(i){
             const u=await huangguoaiDecryptCover(sitePic);
             if(u) await posterTrySet(i, u, v.href);
           }
+        }else if(v.siteId==='xx9'||v._xx9){
+          // XX9 封面 XOR 加密：解密成 blob 再贴，别把加密原图塞给 img
+          if(typeof xx9HydrateUrl==='function'){
+            const u=await xx9HydrateUrl(sitePic);
+            if(u) await posterTrySet(i, u, v.href);
+          }
         }else{
           await posterTrySet(i, sitePic, v.href);
         }
@@ -12638,25 +12646,67 @@ function _xx9DecodeImg(buf){
   }
   return null;
 }
+const XX9_IMG_HEADERS={'User-Agent':'Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36','Referer':'https://xx9.com/','Accept':'image/*,*/*'};
+async function _xx9BytesToBlob(buf){
+  let u8=null;
+  if(typeof hgBufToU8Async==='function')u8=await hgBufToU8Async(buf);
+  else if(buf instanceof ArrayBuffer)u8=new Uint8Array(buf);
+  else if(buf&&buf.buffer)u8=new Uint8Array(buf.buffer,buf.byteOffset||0,buf.byteLength);
+  if(!u8||u8.length<100)throw new Error('封面字节过小');
+  const blob=_xx9DecodeImg(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength));
+  if(!blob)throw new Error('封面解密失败');
+  return blob;
+}
 async function xx9HydrateUrl(raw){
   if(!raw)return '';
   if(/^blob:|^data:/i.test(raw))return raw;
   if(_xx9ObjCache[raw])return _xx9ObjCache[raw];
-  const candidates=[raw];
-  try{ if(typeof adult4ProxyUrl==='function'){const g=adult4ProxyUrl(raw,'https://xx9.com/'); if(g&&g!==raw)candidates.push(g);} }catch(e){}
-  let lastErr=null;
-  for(const url of candidates){
+  if(_xx9ObjCache[raw+'#p'])return _xx9ObjCache[raw+'#p'];
+  const done=async function(buf){
+    const blob=await _xx9BytesToBlob(buf);
+    const b=URL.createObjectURL(blob);
+    _xx9ObjCache[raw]=b;
+    return b;
+  };
+  const pending=(async function(){
+    let lastErr=null;
+    // App 壳：脚本 localProxy 是原生 fetch 带 UA+Referer（且忽略证书问题）。
+    // WebView 里 plain fetch 跨域/证书必挂，必须先走 fm.req 原生桥接拉字节（同 cg57/hg）。
     try{
-      const r=await fetch(url,{signal:AbortSignal.timeout(15000)});
-      if(!r.ok){lastErr=new Error('HTTP '+r.status);continue;}
-      const blob=_xx9DecodeImg(await r.arrayBuffer());
-      if(!blob){lastErr=new Error('封面解密失败');continue;}
-      const b=URL.createObjectURL(blob);
-      _xx9ObjCache[raw]=b;
-      return b;
+      const fm=(typeof fmReady==='function')?await fmReady():(window.fm||null);
+      if(fm&&fm.req){
+        for(const rt of ['arraybuffer','blob']){
+          try{
+            const r=await Promise.race([fm.req(raw,{method:'GET',headers:XX9_IMG_HEADERS,responseType:rt,timeout:20}),
+              new Promise((_,rej)=>setTimeout(()=>rej(new Error('fm.req 超时')),22000))]);
+            if(r&&r.ok&&(r.body!=null||r.data!=null))return await done(r.body!=null?r.body:r.data);
+            lastErr=new Error('fm.req HTTP '+(r&&r.status));
+          }catch(e){lastErr=e;}
+        }
+        if(fm.res){
+          try{
+            const gate=fm.res(raw,{headers:XX9_IMG_HEADERS});
+            const r=await fm.req(gate,{method:'GET',responseType:'arraybuffer',timeout:20});
+            if(r&&r.ok&&(r.body!=null||r.data!=null))return await done(r.body!=null?r.body:r.data);
+          }catch(e){lastErr=e;}
+        }
+      }
     }catch(e){lastErr=e;}
-  }
-  throw lastErr||new Error('封面水合失败');
+    // 浏览器：直连（无 Referer 避免防盗链误判）→ 采集代理带 h_Referer → 公共代理
+    const candidates=[raw];
+    try{ if(typeof adult4ProxyUrl==='function'){const g=adult4ProxyUrl(raw,'https://xx9.com/'); if(g&&g!==raw)candidates.push(g);} }catch(e){}
+    try{ if(typeof CORS_PROXIES!=='undefined')CORS_PROXIES.forEach(function(m){candidates.push(m(raw));}); }catch(e){}
+    for(const url of candidates){
+      try{
+        const r=await fetch(url,{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!r.ok){lastErr=new Error('HTTP '+r.status);continue;}
+        return await done(await r.arrayBuffer());
+      }catch(e){lastErr=e;}
+    }
+    throw lastErr||new Error('封面水合失败');
+  })();
+  _xx9ObjCache[raw+'#p']=pending;
+  try{return await pending;}finally{delete _xx9ObjCache[raw+'#p'];}
 }
 async function xx9HydrateImg(img){
   if(!img||img.dataset.xx9Done==='1')return;
@@ -12729,13 +12779,23 @@ async function xx9Detail(v){
       });
     });
     if(!vids.length&&vod.preview)vids.push({name:'预览',url:XX9_LINES[0][1]+vod.preview,hls:XX9_LINES[0][1]+vod.preview,mp4:''});
-    var pic=vod.vodPic||(v&&v.pic)||'';
-    if(pic&&!/^https?:/.test(pic))pic='https://qv1tx2.shoupingxz.com'+pic;
-    if(pic&&!/^blob:|^data:/i.test(pic)){try{pic=await xx9HydrateUrl(pic);}catch(eP){}}
+    // 详情海报就用列表封面图（用户要求）；封面已水合成 blob 时直接复用缓存
+    var pic=(v&&v.pic)||vod.vodPic||vod.gif||'';
+    if(pic&&!/^https?:|^blob:|^data:/i.test(pic))pic='https://qv1tx2.shoupingxz.com'+pic;
+    if(pic&&!/^blob:|^data:/i.test(pic)){
+      try{pic=await xx9HydrateUrl(pic);}
+      catch(eP){
+        var alt=vod.vodPic||'';
+        if(alt&&!/^https?:/.test(alt))alt='https://qv1tx2.shoupingxz.com'+alt;
+        if(alt&&alt!==pic){try{pic=await xx9HydrateUrl(alt);}catch(eP2){pic='';}}
+        else pic='';   // 加密原图贴上去也是裂图，宁可空着走占位
+      }
+    }
+    if(pic&&v){v.pic=pic;v._sitePic=pic;}
     return {info:{title:vod.title||(v&&v.title)||'',pic:pic,desc:vod.vodIntro||((vod.tags||[]).join(',')),siteName:'XX9'},
       pans:adult4Pans(v,'xx9','XX9','_xx9','https://xx9.com/',vids)};
   }catch(e){
-    return {info:{title:(v&&v.title)||'',pic:(v&&v.pic)||'',desc:String(e&&e.message||e||''),siteName:'XX9'},
+    return {info:{title:(v&&v.title)||'',pic:/^blob:|^data:/i.test((v&&v.pic)||'')?v.pic:'',desc:String(e&&e.message||e||''),siteName:'XX9'},
       pans:adult4Pans(v,'xx9','XX9','_xx9','https://xx9.com/',[])};
   }
 }
@@ -14679,6 +14739,11 @@ async function _loadDetailContent(v){
       // 51吃瓜封面 CDN 返回 binary/octet-stream，CSS background 同样拒显 → 先水合为 blob: 再铺
       if(v&&(v.siteId==='cg51'||v._chigua51Id) && !/^blob:|^data:/i.test(url)){
         chigua51HydrateUrl(url).then(function(u){ if(_currentDetailItem===v) applyHeroUrl(u); }).catch(function(){});
+        return;
+      }
+      // XX9 封面是 XOR 加密图，background 直贴必裂 → 先解密成 blob 再铺（详情海报=封面图）
+      if(v&&(v.siteId==='xx9'||v._xx9) && !/^blob:|^data:/i.test(url)){
+        xx9HydrateUrl(url).then(function(u){ if(_currentDetailItem===v) applyHeroUrl(u); }).catch(function(){});
         return;
       }
       const bg=document.getElementById('detHeroBg');
