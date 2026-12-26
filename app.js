@@ -10321,7 +10321,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
         let eu=String(e.url||'').trim().split('@')[0];
         const m=eu.match(/https?:\/\/[^\s$'"]+\.m3u8[^\s$'"]*/i);
         if(m) eu=m[0];
-        return {name:String(e.name||'').replace(/[$#\n\r]/g,' ').trim(), url:eu, mp4:String(e.mp4||e._mp4||'').trim().split('@')[0]};
+        return {name:String(e.name||'').replace(/[$#\n\r]/g,' ').trim(), url:eu, mp4:String(e.mp4||e._mp4||'').trim().split('@')[0], lowStart:!!(e._hlsLowStart||e.lowStart)};
       }).filter(e=>e.url&&/^https?:\/\//i.test(e.url));
     }
     if(!epList.length){
@@ -10333,7 +10333,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
       if(p&&p._allEpisodes&&p._allEpisodes.length){
         const full=p._allEpisodes.filter(e=>e&&e.url).map(e=>{
           let eu=String(e.url||'').trim().split('@')[0];
-          return {name:String(e.name||'').replace(/[$#\n\r]/g,' ').trim(), url:eu, mp4:String(e.mp4||e._mp4||'').trim().split('@')[0]};
+          return {name:String(e.name||'').replace(/[$#\n\r]/g,' ').trim(), url:eu, mp4:String(e.mp4||e._mp4||'').trim().split('@')[0], lowStart:!!(e._hlsLowStart||e.lowStart)};
         }).filter(e=>e.url&&/^https?:\/\//i.test(e.url));
         if(full.length) epList=full;
       }
@@ -10634,7 +10634,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
     // ADULT4：异步取链/重写清单期间用户已退出详情，不要在后台打开播放器
     if(_isAdult4Pan(p) && _playDetailItem && _currentDetailItem!==_playDetailItem) return;
     try{
-      openBrowserHlsPlayer(playTitle, epList, hdr||{});
+      openBrowserHlsPlayer(playTitle, epList, hdr||{}, (p&&typeof p._playIndex==='number')?p._playIndex:0);
       return;
     }catch(eBr){}
 
@@ -12068,15 +12068,18 @@ function adult4Pans(v,siteId,siteName,flag,href,vids){
   //   此前默认 Google Referer 被 412/403，表现为播放超时/一直转圈）；
   // - 纯浏览器在 playPan 浏览器分支用 adult4BrowserPlaylist 重写清单。
   const referer=(list[0]&&list[0].referer)||ADULT4_REFERERS[siteId]||'';
-  return list.map(function(vid,i){
+  const pans=list.map(function(vid,i){
     const hls=vid.hls||'', mp4=vid.mp4||'';
     const p={name:vid.name||(i===0?'正片':'正片 '+(i+1)),title:(v&&v.title)||'',
       url:hls||mp4||vid.url,type:'在线',flag:'在线',siteName:siteName,
       pageUrl:href,_online:true,_land:true,siteId:siteId,_hls:hls,_mp4:mp4,
-      _playReferer:referer};
+      _playReferer:referer,_hlsLowStart:!!vid._hlsLowStart,_epIndex:i};
     p[flag]=true;
     return p;
   });
+  // 全部档位挂到每条，播放器内可切档（此前没挂，UI 只见一个默认档）
+  pans.forEach(function(p){ p._allEpisodes=pans; });
+  return pans;
 }
 function adult4DetailInfo(v,html,siteName,base){
   let title=adult4Og(html,'title').replace(/\s*[|-]\s*(Jable|123AV|Pornhub|XNXX|xHamster|XVideos|Eporner|YouPorn|SpankBang|RedTube|Tube8).*$/i,'').trim();
@@ -12408,10 +12411,12 @@ function xnxxExtractVideos(html){
     if(u&&!seen.has(u)){ seen.add(u);
       out.push({name:name,url:u,hls:isHls?u:'',mp4:isHls?'':u}); }
   };
-  // 默认流畅优先（2026-12-27 Mason 反馈老卡）：标清 mp4 直链排第一，
-  // HLS 主清单常被播放器选到高码率档、海外 CDN 又慢，降为备选，高清最后。
-  grab(/setVideoUrlLow\s*\(\s*'([^']+)'/i,'流畅',false);
-  grab(/setVideoHLS\s*\(\s*'([^']+)'/i,'HLS',true);
+  // 默认流畅=HLS 低档起播（2026-12-27 实测：流畅 mp4 与高清同为 480p≈830kbps
+  // 没降档，真正低档只有 HLS 360p≈475kbps）。HLS 排第一并标 _hlsLowStart，
+  // 浏览器播放器最低档起播；原低 mp4 改名「标清」第二，高清第三。
+  grab(/setVideoHLS\s*\(\s*'([^']+)'/i,'流畅',true);
+  if(out.length) out[0]._hlsLowStart=true;
+  grab(/setVideoUrlLow\s*\(\s*'([^']+)'/i,'标清',false);
   grab(/setVideoUrlHigh\s*\(\s*'([^']+)'/i,'高清',false);
   if(!out.length){
     const re=/(https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?)/gi; let mm;
@@ -15305,9 +15310,11 @@ const _isCgAnyDet=_isCg51Det||_isCg57Det;
         const head=multi?`<div class="det-src-label"><span>${esc(sn)}</span><em>${items.length}</em></div>`:'';
         const list=items.map(p=>{
           const isOnline=!!(p._online||p.type==='最高画质'||p.type==='在线'||/\.m3u8(\?|$)/i.test(String(p.url||'')));
-          const q=isOnline?'最高画质':(extractQualityFromName(p.name||'')||extractQualityFromName(p.url||''));
+          // adult4 在线档（流畅/标清/高清等）：显示档名、徽标用档名，不再三档都显示片名+「最高画质」
+          const _tier=(p._land&&p.siteId&&p.name)?String(p.name):'';
+          const q=_tier||(isOnline?'最高画质':(extractQualityFromName(p.name||'')||extractQualityFromName(p.url||'')));
           const pk=isOnline?'online':panColorKey(p.type||p.url||'');
-          const showName=isOnline?(p.title||p.name||'在线播放'):p.name;
+          const showName=_tier||(isOnline?(p.title||p.name||'在线播放'):p.name);
           const showUrl=isOnline?'':(p.url||'');
           return `
 <div class="pan-item" role="button" tabindex="0" data-i="${p._i}" data-url="${esc(p.url)}" data-pan="${esc(pk)}">
@@ -16252,7 +16259,7 @@ function startPanSearch(box,kw,onResult){
 }
 
 /* ===== 纯浏览器 HLS 播放器（瓜子/麻豆等在线 m3u8）===== */
-function openBrowserHlsPlayer(title, epList, headers){
+function openBrowserHlsPlayer(title, epList, headers, startIndex){
   if(!epList||!epList.length){ alert('无可用播放地址'); return; }
   let _bhpUserPicked=false;  // 用户手动选过清晰度后，不再自动强制起播档
   let mask=document.getElementById('browserHlsMask');
@@ -16344,7 +16351,7 @@ function openBrowserHlsPlayer(title, epList, headers){
       };
     }catch(e){}
   }
-  function playUrl(url, fallbackUrl){
+  function playUrl(url, fallbackUrl, lowStart){
     if(!_alive()) return;
     // 切集只销毁当前 hls，不作废本会话代次（destroyHls 会递增代次）
     try{ video.pause(); }catch(e){}
@@ -16355,8 +16362,9 @@ function openBrowserHlsPlayer(title, epList, headers){
       hls=new Hls({
         enableWorker:true,
         // 默认带宽估算仅 500kbps，ABR 会长期停在中间档（中间档 480p/854x480）；
-        // 提高默认估算，播放初期就敢升到 1080p 档
-        abrEwmaDefaultEstimate:8000000,
+        // 提高默认估算，播放初期就敢升到 1080p 档。流畅档（lowStart）反过来压低估算，
+        // 最低档起播防卡，带宽够 ABR 再自动升。
+        abrEwmaDefaultEstimate:lowStart?400000:8000000,
         abrEwmaFastVoD:true,
         xhrSetup:function(xhr){
           try{
@@ -16394,8 +16402,9 @@ function openBrowserHlsPlayer(title, epList, headers){
           // nextLevel（会把 manualLevelIndex 置为固定值变成锁档）。
           // 用户手动选过档则尊重选择，不再强制。
           if(!_bhpUserPicked){
-            let best=-1, bestH=0;
-            (hls.levels||[]).forEach(function(lv,i){ const h=lv.height||0; if(h>bestH){ bestH=h; best=i; } });
+            let best=-1, bestH=lowStart?Infinity:0;
+            (hls.levels||[]).forEach(function(lv,i){ const h=lv.height||0;
+              if(lowStart?(h&&h<bestH):(h>bestH)){ bestH=h; best=i; } });
             if(best>=0){ hls.nextLoadLevel=best; }
           }
         }catch(e){}
@@ -16425,15 +16434,16 @@ function openBrowserHlsPlayer(title, epList, headers){
     }
   }
   epsEl.innerHTML='';
+  const _startIdx=Math.min(Math.max(0,startIndex|0),epList.length-1);
   epList.forEach((ep,i)=>{
     const btn=document.createElement('button');
     btn.type='button';
-    btn.className='bhp-ep'+(i===0?' on':'');
+    btn.className='bhp-ep'+(i===_startIdx?' on':'');
     btn.textContent=ep.name||String(i+1);
     btn.onclick=()=>{
       epsEl.querySelectorAll('.bhp-ep').forEach(b=>b.classList.remove('on'));
       btn.classList.add('on');
-      playUrl(ep.url, ep.mp4||'');
+      playUrl(ep.url, ep.mp4||'', !!ep.lowStart);
     };
     epsEl.appendChild(btn);
   });
@@ -16447,7 +16457,7 @@ function openBrowserHlsPlayer(title, epList, headers){
     document.head.appendChild(s);
   }
   mask._destroy=destroyHls;
-  ensureHls(()=>{ if(_alive()) playUrl(epList[0].url, epList[0].mp4||''); });
+  ensureHls(()=>{ if(_alive()){ const _ep=epList[_startIdx]||epList[0]; playUrl(_ep.url, _ep.mp4||'', !!_ep.lowStart); } });
 }
 function closeBrowserHlsPlayer(){
   const mask=document.getElementById('browserHlsMask');
