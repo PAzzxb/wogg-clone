@@ -12382,12 +12382,16 @@ function xnxxExtractVideos(html){
   const out=[]; const seen=new Set();
   const grab=function(re,name,isHls){
     const m=h.match(re);
-    if(m&&m[1]&&!seen.has(m[1])){ seen.add(m[1]);
-      out.push({name:name,url:m[1],hls:isHls?m[1]:'',mp4:isHls?'':m[1]}); }
+    let u=m&&m[1]?String(m[1]).trim():'';
+    if(u.indexOf('//')===0) u='https:'+u;
+    if(u&&!seen.has(u)){ seen.add(u);
+      out.push({name:name,url:u,hls:isHls?u:'',mp4:isHls?'':u}); }
   };
+  // 默认流畅优先（2026-12-27 Mason 反馈老卡）：标清 mp4 直链排第一，
+  // HLS 主清单常被播放器选到高码率档、海外 CDN 又慢，降为备选，高清最后。
+  grab(/setVideoUrlLow\s*\(\s*'([^']+)'/i,'流畅',false);
   grab(/setVideoHLS\s*\(\s*'([^']+)'/i,'HLS',true);
   grab(/setVideoUrlHigh\s*\(\s*'([^']+)'/i,'高清',false);
-  grab(/setVideoUrlLow\s*\(\s*'([^']+)'/i,'标清',false);
   if(!out.length){
     const re=/(https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?)/gi; let mm;
     while((mm=re.exec(h))&&out.length<4){
@@ -12429,6 +12433,13 @@ async function xnxxDetail(v){
   try{
     const r=await adult4Fetch(s,href,true);
     const info=adult4DetailInfo(v,r.html,'XNXX',r.base||'https://www.xnxx.com');
+    if(!info.pic){
+      const _h=String(r.html||'').replace(/\\\//g,'/');
+      const _tm=_h.match(/setThumbUrl169\s*\(\s*'([^']+)'/i)||_h.match(/setThumbUrl\s*\(\s*'([^']+)'/i)
+        ||_h.match(/"thumbnailUrl"\s*:\s*"([^"]+)"/i)
+        ||_h.match(/name=["']twitter:image["']\s+content=["']([^"']+)["']/i);
+      if(_tm&&_tm[1]) info.pic=adult4Abs(r.base||'https://www.xnxx.com',_tm[1]);
+    }
     return {info:info,pans:adult4Pans(v,'xnxx','XNXX','_xnxx',href,xnxxExtractVideos(r.html))};
   }catch(e){
     return {info:{title:(v&&v.title)||'',pic:(v&&v.pic)||'',desc:String(e&&e.message||e||''),siteName:'XNXX'},
@@ -14342,6 +14353,12 @@ async function _loadDetailContent(v){
         const enc=pickAttachedPoster(v, true) || v._sitePic || v.pic || null;
         if(!enc) return null;
         if(/^blob:|^data:/i.test(enc)) return enc;
+        // XNXX/Jable/123AV/Pornhub/xHamster 海报在海外 CDN：详情 hero 以前直连
+        // 原图（还被黄果解密流程 fetch 一遍），国内出不来；与列表封面一样走代理。
+        if(v._jable||v._av123||v._pornhub||v._xnxx||v._xhamster){
+          const _ref=v._jable?'https://jable.tv/':v._av123?'https://123av.com/':v._pornhub?'https://www.pornhub.com/':v._xhamster?'https://xhamster.com/':'https://www.xnxx.com/';
+          try{ return (typeof adult4GateUrl==='function'?adult4GateUrl(enc,_ref):enc)||enc; }catch(eG){ return enc; }
+        }
         try{
           const dec=await hgDecryptPoster(enc);
           if(dec){ v.pic=dec; v._decPic=dec; return dec; }
@@ -14441,7 +14458,12 @@ async function _loadDetailContent(v){
     // 全屏背景：等 TMDB 高清图就绪后直接铺上；拉不到才兜底站源图，不先铺模糊站源图
     const altHost=(u)=> u.indexOf('://image.tmdb.org')!==-1 ? u.replace('://image.tmdb.org','://images.tmdb.org')
                       : u.indexOf('://images.tmdb.org')!==-1 ? u.replace('://images.tmdb.org','://image.tmdb.org') : u;
-    const sitePic=pickAttachedPoster(v,true)||v.pic||info.pic||'';
+    let sitePic=pickAttachedPoster(v,true)||v.pic||info.pic||'';
+    // adult4 详情海报兜底图同样走代理（与 heroPromise 同口径）
+    if(sitePic && !/^blob:|^data:/i.test(sitePic) && (v._jable||v._av123||v._pornhub||v._xnxx||v._xhamster)){
+      const _sref=v._jable?'https://jable.tv/':v._av123?'https://123av.com/':v._pornhub?'https://www.pornhub.com/':v._xhamster?'https://xhamster.com/':'https://www.xnxx.com/';
+      try{ sitePic=(typeof adult4GateUrl==='function'?adult4GateUrl(sitePic,_sref):sitePic)||sitePic; }catch(eG){}
+    }
     const applyHeroUrl=(url)=>{
       if(!url) return;
       // 51吃瓜封面 CDN 返回 binary/octet-stream，CSS background 同样拒显 → 先水合为 blob: 再铺
@@ -14464,6 +14486,7 @@ async function _loadDetailContent(v){
         return;
       }
       const img=new Image();
+      img.referrerPolicy='no-referrer';
       img.onload=function(){
         if(_currentDetailItem!==v) return;
         other.style.backgroundImage=next;
