@@ -3848,3 +3848,15 @@ html.nav-mode-top #content{padding-bottom:calc(var(--safe-bottom,0px) + 24px)!im
 #catPanel .cp-sub{height:44px;min-height:44px;padding:6px 4px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.055);color:rgba(255,255,255,.88);font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #catPanel .cp-sub.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;font-weight:800}
 #catPanel .cp-back{display:block;width:100%;height:48px;margin:6px 0 2px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* 左侧面板+底部扩展坞字体橙黄（2026-12-27 Mason 定版，全站其他字体不动） */
+#catPanelBtn{color:#ffb020}
+#catPanel{color:#ffb020}
+#catPanel .cp-title,#catPanel .cp-close,#catPanel .cp-sec,#catPanel .cp-sec-count,
+#catPanel .cp-site,#catPanel .cp-sub,#catPanel .cp-back,#catPanel .cp-empty,
+#catPanel .cp-site-use{color:#ffb020}
+#catPanel .cp-site.on,#catPanel .cp-sub.on{color:#ffd166;border-color:rgba(255,176,32,.55)}
+.bottom-dock{color:#ffb020}
+.bottom-dock .src-tab,.bottom-dock .search-pill,.bottom-dock .settings-pill,
+.bottom-dock .history-pill,.bottom-dock .src-search-inner input{color:#ffb020}
+.bottom-dock .src-search-inner input::placeholder{color:rgba(255,176,32,.55)}
+.bottom-dock .src-tab.on,.bottom-dock .history-pill.on{color:#ffd166}
