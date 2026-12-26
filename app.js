@@ -10634,6 +10634,9 @@ function adult4Pans(v,siteId,siteName,flag,href,vids){
     p[flag]=true;
     return p;
   });
+  // HLS 档本身无 mp4：把首个 mp4 档填进 _mp4，播放器 HLS fatal/起播超时自动降级到它
+  const _firstMp4=(pans.find(function(p){return p._mp4;})||{})._mp4||'';
+  pans.forEach(function(p){ if(p._hls&&!p._mp4) p._mp4=_firstMp4; });
   // 全部档位挂到每条，播放器内可切档（此前没挂，UI 只见一个默认档）
   pans.forEach(function(p){ p._allEpisodes=pans; });
   return pans;
@@ -11220,8 +11223,12 @@ function xvExtractVideos(html){
     if(u.indexOf('//')===0) u='https:'+u;
     if(u&&!seen.has(u)){ seen.add(u); out.push({name:name,url:u,hls:isHls?u:'',mp4:isHls?'':u}); }
   };
-  grab(/setVideoUrlLow\s*\(\s*'([^']+)'/i,'流畅',false);
-  grab(/setVideoHLS\s*\(\s*'([^']+)'/i,'HLS',true);
+  // 默认流畅=HLS 低档起播（2026-12-27 实测：低/高 mp4 同为 mp4_sd 480p，
+  // Mason 手机 mp4-cdn77 直链连接超时；真正低档只有 HLS 360p≈475kbps）。
+  // HLS 排第一标 _hlsLowStart，原低 mp4 改名「标清」备选，高清第三（与低同址会被去重）。
+  grab(/setVideoHLS\s*\(\s*'([^']+)'/i,'流畅',true);
+  if(out.length) out[0]._hlsLowStart=true;
+  grab(/setVideoUrlLow\s*\(\s*'([^']+)'/i,'标清',false);
   grab(/setVideoUrlHigh\s*\(\s*'([^']+)'/i,'高清',false);
   return out;
 }
@@ -14883,6 +14890,12 @@ function openBrowserHlsPlayer(title, epList, headers, startIndex){
       };
       hls.loadSource(url);
       hls.attachMedia(video);
+      // 起播超时自动切下一档：CDN 连接超时不触发 fatal 时靠这个兜底
+      if(fallbackUrl&&fallbackUrl!==url){
+        setTimeout(function(){
+          if(_alive()&&!fellBack&&video.readyState<3&&video.currentTime<0.5) doFallback();
+        },15000);
+      }
       hls.on(Hls.Events.MANIFEST_PARSED,function(){
         if(!_alive()){ try{hls.destroy()}catch(e){} return; }
         renderQuality(hls);
