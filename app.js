@@ -1267,32 +1267,57 @@ async function switchSiteFromPanel(targetId){
   // 面板已在点选时收起；这里只刷新面板内容，下次打开即是新站分类
   renderCatPanel();
 }
+let _cpDrill=false; // 点开二级分类后隐藏所有站点，只留分类；返回恢复
 function renderCatPanel(){
   try{
     const s=site(); if(!s) return;
     const t=document.getElementById('catPanelTitle');
-    if(t) t.textContent='站点';
     const list=document.getElementById('catPanelList');
     if(!list) return;
-    const usage=_cpSiteUsage();
-    const visSites=_panelVisSites();
-    const sitesHtml=visSites.map(x=>{
-      const used=Number(usage[x.id]&&usage[x.id].n)||0;
-      return '<button type="button" class="cp-item cp-site'+(x.id===activeSite?' on':'')+(used?' used':'')+'" data-site="'+esc(x.id)+'" aria-pressed="'+(x.id===activeSite?'true':'false')+'"><span class="cp-site-name">'+esc(x.name||x.id)+'</span>'+(used?'<span class="cp-site-use" aria-label="常用">★</span>':'')+'</button>';
-    }).join('');
-    // 站点：两列大卡片网格，常用在前（分类在顶部 chips，不进侧栏）
-    list.innerHTML='<div class="cp-sec">常用在前<span class="cp-sec-count">'+visSites.length+'</span></div>'
-      +'<div class="cp-sites">'+(sitesHtml||'<div class="cp-empty">没有站点</div>')+'</div>';
+    const cats=(typeof effCats==='function')?effCats(s):[];
+    const grp=(typeof catGroupOf==='function')?catGroupOf(s,activeCat):'';
+    const subs=(s.catGroups&&grp)?(s.catGroups[grp]||[]):[];
+    const subCatsHtml=subs.length?('<div class="cp-sec">二级分类<span class="cp-sec-count">'+subs.length+'</span></div>'
+      +'<div class="cp-subs">'+subs.map(c=>'<button type="button" class="cp-sub'+(activeCat===c[0]?' on':'')+'" data-subcat="'+esc(c[0])+'">'+esc(c[1])+'</button>').join('')+'</div>'):'';
+    if(_cpDrill && subs.length){
+      // 钻取态：隐藏所有站点，只留返回+二级分类
+      if(t) t.textContent=(s.name||s.id)+' · 分类';
+      list.innerHTML='<button type="button" class="cp-back" id="cpBack">‹ 返回站点</button>'+subCatsHtml;
+    }else{
+      _cpDrill=false;
+      if(t) t.textContent='站点';
+      const usage=_cpSiteUsage();
+      const visSites=_panelVisSites();
+      const sitesHtml=visSites.map(x=>{
+        const used=Number(usage[x.id]&&usage[x.id].n)||0;
+        return '<button type="button" class="cp-item cp-site'+(x.id===activeSite?' on':'')+(used?' used':'')+'" data-site="'+esc(x.id)+'" aria-pressed="'+(x.id===activeSite?'true':'false')+'"><span class="cp-site-name">'+esc(x.name||x.id)+'</span>'+(used?'<span class="cp-site-use" aria-label="常用">★</span>':'')+'</button>';
+      }).join('');
+      let html='<div class="cp-sec">常用在前<span class="cp-sec-count">'+visSites.length+'</span></div>'
+        +'<div class="cp-sites">'+(sitesHtml||'<div class="cp-empty">没有站点</div>')+'</div>';
+      // 有二级的站：左侧也显示二级站点+二级分类（色色等）
+      if(s.catGroups && Object.keys(s.catGroups).length && cats.length){
+        html+='<div class="cp-sec">'+esc(s.name||s.id)+' · 二级站点<span class="cp-sec-count">'+cats.length+'</span></div>'
+          +'<div class="cp-subs">'+cats.map(c=>'<button type="button" class="cp-sub'+((grp===c[0]||activeCat===c[0])?' on':'')+'" data-subsite="'+esc(c[0])+'">'+esc(c[1])+'</button>').join('')+'</div>'
+          +subCatsHtml;
+      }
+      list.innerHTML=html;
+    }
     list.querySelectorAll('.cp-site').forEach(b=>{
-      b.onclick=(e)=>{
-        e.stopPropagation();
-        switchSiteFromPanel(b.dataset.site);
-      };
+      b.onclick=(e)=>{ e.stopPropagation(); _cpDrill=false; switchSiteFromPanel(b.dataset.site); };
     });
+    list.querySelectorAll('[data-subsite]').forEach(b=>{
+      b.onclick=(e)=>{ e.stopPropagation(); activateCategory(b.dataset.subsite); renderCatPanel(); };
+    });
+    list.querySelectorAll('[data-subcat]').forEach(b=>{
+      b.onclick=(e)=>{ e.stopPropagation(); _cpDrill=true; activateCategory(b.dataset.subcat); renderCatPanel(); };
+    });
+    const back=list.querySelector('#cpBack');
+    if(back) back.onclick=(e)=>{ e.stopPropagation(); _cpDrill=false; renderCatPanel(); };
   }catch(e){}
 }
 let _cpCloseTimer=null;
 function openCatPanel(){
+  _cpDrill=false; // 重新打开面板时站点自动显示回来
   try{
     if(_cpCloseTimer){ clearTimeout(_cpCloseTimer); _cpCloseTimer=null; }
     renderCatPanel();
@@ -11408,8 +11433,6 @@ const SESE_TRIAL={
   tnaflix:{name:'TNAFlix',base:'https://www.tnaflix.com',hrefRe:/href="(https?:\/\/www\.tnaflix\.com\/[^"]*video\d+[^"]*)"/gi,
     cats:[['','热门'],['featured','精选'],['amateur','素人'],['mature','熟女'],['asian','亚洲']],
     search:'/search.php?what={kw}'},
-  beeg:{name:'Beeg',base:'https://beeg.com',hrefRe:/href="(\/-?\d+[^"]*)"/gi,
-    cats:[['','热门'],['new','最新']],search:'/?q={kw}'},
   supjav:{name:'SupJav',base:'https://www.supjav.com',hrefRe:/href="(https?:\/\/www\.supjav\.com\/\d+\.html)"/gi,
     cats:[['','最新'],['category/uncensored','无码'],['category/censored','有码'],['category/chinese-subtitles','中文字幕']],
     search:'/?s={kw}'},

@@ -3743,14 +3743,14 @@ body.sheet-open #backTop{opacity:0!important;pointer-events:none!important}
   position:fixed; left:0; top:50%; transform:translateY(-50%);
   z-index:120;
   display:flex; align-items:center; justify-content:center;
-  width:28px; height:60px; padding:0;
+  width:36px; height:76px; padding:0;
   border:none; border-radius:0 11px 11px 0;
   background:rgba(255,255,255,.10);
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   color:rgba(255,255,255,.72);
   cursor:pointer;
 }
-#catPanelBtn svg{ width:12px; height:12px; }
+#catPanelBtn svg{ width:16px; height:16px; }
 #catPanelBtn:active{ opacity:.55 }
 /* 详情页（sheet）打开时隐藏浮动按钮，避免压在详情上 */
 .sheet.active ~ #catPanelBtn{ display:none !important; }
@@ -3762,7 +3762,7 @@ body.sheet-open #backTop{opacity:0!important;pointer-events:none!important}
 #catPanelMask.open{ opacity:1; }
 #catPanel{
   position:fixed; left:0; top:0; bottom:0; z-index:140;
-  width:min(260px,78vw);
+  width:min(304px,84vw);
   display:flex; flex-direction:column;
   background:#131317;
   border-right:1px solid rgba(255,255,255,.08);
@@ -3806,7 +3806,7 @@ body.sheet-open #backTop{opacity:0!important;pointer-events:none!important}
 }
 #catPanel .cp-site{
   position:relative;
-  height:48px; min-height:48px; padding:8px 8px;
+  height:56px; min-height:56px; padding:10px 8px;
   display:flex; align-items:center; justify-content:center; gap:5px;
   border:1px solid rgba(255,255,255,.09); border-radius:14px;
   background:rgba(255,255,255,.055); color:rgba(255,255,255,.88);
@@ -3825,21 +3825,26 @@ body.sheet-open #backTop{opacity:0!important;pointer-events:none!important}
 }
 #catPanel .cp-sites .cp-empty{ grid-column:1 / -1; text-align:center; white-space:normal; }
 
-/* 底坞缩小约30%（2026-12-16）：62->44px，图标27->19px */
-.bottom-dock{height:44px!important;min-height:44px!important;padding:0 4px!important}
-.bottom-dock .search-pill{width:46px!important;height:44px!important}
-.bottom-dock .settings-pill,.bottom-dock .history-pill{width:44px!important;height:44px!important}
+/* 底坞调大回原来尺寸（2026-12-27 Mason 定版，撤销2026-12-16紧凑）：62px，图标27px */
+.bottom-dock{height:62px!important;min-height:62px!important;padding:0 6px!important}
+.bottom-dock .search-pill{width:56px!important;height:62px!important}
+.bottom-dock .settings-pill,.bottom-dock .history-pill{width:54px!important;height:62px!important}
 .bottom-dock.expanded .search-pill,.bottom-dock.expanded .settings-pill,.bottom-dock.expanded .history-pill{width:0!important;max-width:0!important;padding:0!important}
-.bottom-dock .search-pill-icon svg,.bottom-dock .settings-pill-icon svg,.bottom-dock .history-pill-icon svg{width:19px!important;height:19px!important}
-.bottom-dock .dock-sep{height:13px!important}
+.bottom-dock .search-pill-icon svg,.bottom-dock .settings-pill-icon svg,.bottom-dock .history-pill-icon svg{width:27px!important;height:27px!important}
+.bottom-dock .dock-sep{height:20px!important}
 .bottom-dock.expanded .dock-sep{width:0!important;max-width:0!important}
-.bottom-dock .src-row{height:44px!important;max-width:140px!important}
-.bottom-dock .src-row.expanded{max-width:calc(100vw - 56px)!important;padding:0 7px!important;gap:4px!important}
-.bottom-dock .src-tab.on{height:44px!important;padding:0 12px!important}
-.bottom-dock .src-tab.on::before{width:19px!important;height:19px!important}
-.bottom-dock .src-row.expanded .src-tab{height:30px!important;min-height:30px!important;max-height:30px!important;padding:0 11px!important;font-size:12px!important}
-.bottom-dock .src-search-inner{height:32px!important;padding:0 8px 0 12px!important}
-.bottom-dock .src-search-inner input{font-size:13px!important}
-#content{padding-bottom:calc(var(--safe-bottom,0px) + 68px)!important}
+.bottom-dock .src-row{height:62px!important;max-width:170px!important}
+.bottom-dock .src-row.expanded{max-width:calc(100vw - 56px)!important;padding:0 8px!important;gap:5px!important}
+.bottom-dock .src-tab.on{height:62px!important;padding:0 14px!important;font-size:14px!important}
+.bottom-dock .src-tab.on::before{width:27px!important;height:27px!important}
+.bottom-dock .src-row.expanded .src-tab{height:38px!important;min-height:38px!important;max-height:38px!important;padding:0 13px!important;font-size:13px!important}
+.bottom-dock .src-search-inner{height:40px!important;padding:0 10px 0 14px!important}
+.bottom-dock .src-search-inner input{font-size:14px!important}
+#content{padding-bottom:calc(var(--safe-bottom,0px) + 88px)!important}
 html.nav-mode-top #content{padding-bottom:calc(var(--safe-bottom,0px) + 24px)!important}
-@supports (-webkit-touch-callout: none){html.is-ios #content{padding-bottom:calc(var(--ios-dock-gap,8px) + 52px)!important}html.is-ios.nav-mode-top #content{padding-bottom:calc(min(env(safe-area-inset-bottom,0px),12px) + 20px)!important}html.is-ios #backTop{bottom:calc(var(--ios-dock-gap,8px) + 60px)!important}}
+@supports (-webkit-touch-callout: none){html.is-ios #content{padding-bottom:calc(var(--ios-dock-gap,8px) + 72px)!important}html.is-ios.nav-mode-top #content{padding-bottom:calc(min(env(safe-area-inset-bottom,0px),12px) + 20px)!important}html.is-ios #backTop{bottom:calc(var(--ios-dock-gap,8px) + 80px)!important}}
+/* 左侧面板二级站点/分类 + 钻取返回（2026-12-27） */
+#catPanel .cp-subs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#catPanel .cp-sub{height:44px;min-height:44px;padding:6px 4px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.055);color:rgba(255,255,255,.88);font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#catPanel .cp-sub.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;font-weight:800}
+#catPanel .cp-back{display:block;width:100%;height:48px;margin:6px 0 2px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
