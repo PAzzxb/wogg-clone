@@ -191,8 +191,8 @@ window.addEventListener('resize',function(){
   _detOrientTimer=setTimeout(function(){
     var v=_currentDetailItem;
     if(!v)return;
-    // 黄豆/黄果/吃瓜/麻豆：禁止 TMDB 封面海报
-    if(v._noTmdb || v.siteId==='huangguoai' || v.siteId==='flickreels' || v.siteId==='cg57' || v.siteId==='huangdou' || v.siteId==='flickreels' || v.siteId==='jinguo' || v.siteId==='madou' || v.siteId==='badnews') return;
+    // 吃瓜/麻豆：禁止 TMDB 封面海报
+    if(v._noTmdb || v.siteId==='flickreels' || v.siteId==='cg57' || v.siteId==='flickreels' || v.siteId==='madou' || v.siteId==='badnews') return;
     // 重新取 hero 图（横竖屏取不同方向无字图）
     tmdbDetailHeroCached(v.title||'',extractYearStrict(v)||extractYear(v)||'',extractRegionHint(v)).then(function(url){
       if(_currentDetailItem!==v||!url)return;
@@ -340,7 +340,7 @@ let searchKwHistory = (()=>{try{return JSON.parse(localStorage.getItem(STORAGE_K
 if(!window.fm&&window.fongmiBridge)window.fm=window.fongmiBridge;
 if(window.fongmiBridge||window.fm)document.documentElement.classList.add('fm-native');
 const SITES=[{id:'nostr',name:'Nostr',domains:[],noAutoCats:true,noTmdb:true,listSelector:'.nostr-item',searchListSelector:'.nostr-item',detailPanSelector:'',cats:[['all','推荐'],['movie','电影'],['tv','电视剧'],['variety','综艺'],['short','短剧']],catGroups:{movie:[['movie:all','全部'],['movie:hot','热门'],['movie:new','最新'],['movie:top','高分'],['movie:cn','华语'],['movie:us','欧美'],['movie:jpkr','日韩'],['movie:comedy','喜剧'],['movie:action','动作'],['movie:scifi','科幻'],['movie:love','爱情'],['movie:anim','动画']],tv:[['tv:cn','国产'],['tv:new','最新'],['tv:hot','热门'],['tv:all','全部'],['tv:top','高分'],['tv:us','欧美'],['tv:jpkr','日韩'],['tv:anim','动画']],variety:[['variety:hot','热门'],['variety:new','最新'],['variety:cn','国内'],['variety:global','国外']],short:[['short:hot','热门'],['short:new','最新']]}},{id:'duoduo',name:'多多',domains:['https://tv.yydsys.cc','https://yydsys.de5.net','https://tv.214521.xyz'],listSelector:'.module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/index.php/vod/show/id/{categoryId}/page/{page}.html',searchUrl:'/index.php/vod/search/page/{page}/wd/{keyword}.html',cats:[['1','电影'],['2','剧集'],['3','综艺'],['4','动漫'],['5','短剧'],['20','纪录']]},{id:'zhainan',name:'至臻',domains:['https://v.time1080.xyz'],listSelector:'a.card,.grid .card',searchListSelector:'a.card,.grid .card',detailPanSelector:'.res-list a,.weui-cells a,a[href]',categoryUrl:'/c/{categoryId}.html',searchUrl:'/s.php?wd={keyword}',cats:[['history','最近'],['电影','电影'],['电视剧','电视剧'],['动漫','动漫'],['综艺','综艺'],['短剧','短剧']]},{id:'huajuan',name:'花卷',domains:['https://www.hjzhencai.top'],listSelector:'.module-item',searchListSelector:'.module-card-item',detailPanSelector:'a.down-card-url',searchUrl:'/index.php/vod/search/page/{page}/wd/{keyword}.html',cats:[['22','高帧'],['1','电影'],['2','剧集'],['3','动漫'],['23','AI短剧'],['21','综艺']]},{id:'dyyjv',name:'云集',type:'flarum',domains:['https://bbs.dyyjv.com'],pageSize:20,categoryUrl:'/api/discussions?filter%5Btag%5D={categoryId}&page%5Blimit%5D=20&page%5Boffset%5D={offset}&include=firstPost',searchUrl:'/?q={keyword}',cats:[['Movie','电影'],['TVplay','剧集'],['dongman','动漫'],['Variety','综艺'],['duanju','短剧']]},{id:'fangkong',name:'放空',hidden:true,domains:['https://fangkong.cc'],listSelector:'.list a.item',searchListSelector:'.list a.item',detailPanSelector:'a[href*="pan.quark"],a[href*="pan.baidu"],a[href*="pan.xunlei"],a[href*="aliyundrive"],a[href*="115.com"],a[href*="quark.cn"],a[href*="caiyun"]',categoryUrl:'/',searchUrl:'/s/{keyword}.html',listStyle:'list',cats:[['home','最近']]}, 
-{id:'xb6v',name:'星河',panBlockRE:'6v123\\.com|6v520\\.tv|xb6v\\.com|66ss\\.org|hao6v\\.org',domains:['https://www.xb6v.com','https://www.66ss.org','https://www.hao6v.org'],listSelector:'li.post',searchListSelector:'li.post',titleSelector:'.article_container h1',noAutoCats:true,searchMethod:'post',searchUrl:'/e/search/so.php',searchBody:'show=title&tempid=1&tbname=article&mid=1&dopost=search&keyboard={keyword}',categoryUrl:'/{categoryId}/index_{page}.html',cats:[['movie','电影'],['dianshiju','剧集'],['donghuapian','动画'],['jilupian','纪录'],['ZongYi','综艺']],catGroups:{movie:[['xijupian','喜剧'],['dongzuopian','动作'],['aiqingpian','爱情'],['kehuanpian','科幻'],['kongbupian','恐怖'],['juqingpian','剧情'],['zhanzhengpian','战争']],dianshiju:[['dianshiju/guoju','国剧'],['dianshiju/rihanju','日韩'],['dianshiju/oumeiju','欧美'],['dianshiju/duanju','短剧']]}},{id:'jinpai',name:'金牌',type:'jinpai',hidden:true,onlineOnly:true,domains:['https://ghw9zwp5.com'],apiBase:'https://ghw9zwp5.com/api/mw-movie',apiHosts:['https://ghw9zwp5.com/api/mw-movie','https://ghw9zwp5.com/mw-movie','https://ady.wxojcopfw.com/mw-movie'],noAutoCats:true,listSelector:'a.content-card',categoryUrl:'/vod/show/id/{categoryId}/page/{page}',cats:[['1','电影'],['2','电视剧'],['3','综艺'],['4','动漫'],['88','短剧']]},{id:'gz360',name:'瓜子',type:'gz360',hidden:true,onlineOnly:true,domains:['https://gz360.tv'],apiBase:'https://api.gudvxty.com',noAutoCats:true,cats:[['p1','热门'],['p5','动漫'],['p62344',''],['p3','电影'],['p4','国产剧'],['p16','短剧'],['p6','综艺'],['p23656','海外剧'],['p26916','儿童']],catGroups:{'p5':[['p5','全部'],['g50','冒险'],['g51','热血'],['g52','搞笑'],['g53','爱情'],['g54','推理'],['g55','竞技'],['g56','益智'],['g57','童话'],['g58','经典'],['g60','奇幻'],['g61','校园'],['g62','励志'],['g63','剧情'],['g64','后宫'],['g65','青春'],['g94','动作'],['g95','喜剧'],['g96','科幻'],['g97','悬疑'],['g98','动画']],'p3':[['p3','全部'],['g1','惊悚'],['g2','悬疑'],['g3','科幻'],['g4','罪案'],['g5','灾难'],['g6','动画'],['g7','古装'],['g8','青春'],['g9','恐怖'],['g10','文艺'],['g11','生活'],['g12','历史'],['g13','励志'],['g66','喜剧'],['g68','冒险'],['g69','纪录片'],['g71','爱情'],['g77','犯罪'],['g82','剧情'],['g83','家庭'],['g84','动作'],['g86','奇幻'],['g87','战争'],['g88','同性'],['g93','武侠']],'p4':[['p4','全部'],['g15','爱情'],['g16','都市'],['g17','家庭'],['g18','生活'],['g19','偶像'],['g20','喜剧'],['g21','历史'],['g22','古装'],['g23','武侠'],['g24','刑侦'],['g25','战争'],['g26','神话'],['g27','谍战'],['g28','宫斗'],['g29','剧情'],['g30','奇幻'],['g31','科幻'],['g32','悬疑'],['g36','犯罪'],['g37','动作']],'p6':[['p6','全部'],['g39','脱口秀'],['g40','真人秀'],['g41','选秀'],['g42','情感'],['g43','访谈'],['g44','时尚'],['g45','晚会'],['g47','益智'],['g48','音乐'],['g49','游戏'],['g75','职场']],'p23656':[['p23656','全部'],['g15','爱情'],['g16','都市'],['g17','家庭'],['g19','偶像'],['g20','喜剧'],['g29','剧情'],['g30','奇幻'],['g31','科幻'],['g32','悬疑'],['g36','犯罪'],['g37','动作']],'p26916':[['p26916','全部'],['g50','冒险'],['g51','热血'],['g52','搞笑'],['g57','童话'],['g58','经典'],['g60','奇幻'],['g61','校园']]}},{id:'huangdou',name:'黄豆',noTmdb:true,type:'huangdou',hidden:true,onlineOnly:true,hideDomain:true,domains:['https://hd.920410.xyz'],apiBase:'https://hd.920410.xyz',noAutoCats:true,cats:[['all','全部'],['yuandou','黄豆原创'],['mod','魔改短剧'],['caibian','擦边短剧'],['zhenren','真人短剧'],['erciyuan','二次元']]},{id:'huangguoai',name:'黄果',noTmdb:true,type:'huangguoai',hidden:true,onlineOnly:true,domains:['https://huangguoai.com'],apiBase:'https://huangguoai.com',noAutoCats:true,cats:[['hot','热门'],['new','最新'],['rank','排行榜'],['ai-duanju','AI成人漫剧短剧'],['ai-manju','AI成人漫剧'],['ai-huanlian','AI换脸'],['ai-mogai','AI魔改'],['tag:dushi','都市'],['tag:xiandai','现代'],['tag:xiaoyuan','校园'],['tag:shunv','熟女'],['tag:haomen','豪门'],['tag:hougong','后宫'],['tag:luanlun','乱伦'],['tag:gufeng','古风'],['tag:qihuan','奇幻'],['tag:zhichang','职场'],['tag:yulequan','娱乐圈'],['tag:tianchong','甜宠'],['tag:nianxia','年下']]},{id:'flickreels',name:'黄雀',type:'flickreels',hidden:true,onlineOnly:true,noTmdb:true,domains:['https://www.flickreels.net'],apiBase:'https://www.flickreels.net',noAutoCats:true,cats:[['home','热门'],['tag:甜宠','甜宠'],['tag:霸总','霸总'],['tag:重生','重生'],['tag:穿越','穿越'],['tag:复仇','复仇'],['tag:都市','都市'],['tag:古装','古装'],['tag:爽剧','爽剧'],['tag:浪漫','浪漫'],['tag:大女主','大女主'],['tag:豪门','豪门']]},{id:'cg57',name:'吃瓜',noTmdb:true,type:'chigua57',hidden:true,onlineOnly:true,domains:['https://57cg4.com'],noAutoCats:true,cats:[['hot','热门'],['aichengduanju','成人AI短剧'],['jrcg','今日吃瓜'],['mrds','每日大赛'],['wanghong','网红黑料'],['video','网黄合集'],['cheating','出轨劈腿'],['live','直播擦边']]},{id:'cg51',name:'51吃瓜',noTmdb:true,type:'chigua51',hidden:true,onlineOnly:true,domains:['https://at.kcqjomih.cc','https://at.xcoswrmx.cc','https://at.aygsjxzi.cc','https://amazing.kcqjomih.cc','https://amazing.mmxpvspw.cc','https://51cg1.com','https://benefit.jcqlbbes.cc','https://benefit.vxufzzcl.cc'],noAutoCats:true,cats:[['wpcz','今日吃瓜'],['cbdj','AI成人短剧'],['xsxy','学生校园'],['whhl','网红黑料'],['rdsj','热门大瓜'],['mrdg','吃瓜榜单'],['bkdg','必看大瓜'],['ysyl','成人视频'],['mrds','每日大赛'],['lldd','伦理道德'],['gcjq','国产视频'],['thjx','探花精选'],['whhj','网黄合集'],['snsn','骚男骚女'],['whmx','明星爆料'],['hwcg','海外吃瓜'],['rrcg','人人吃瓜'],['ldcg','领导干部'],['jpll','软萌甜妹'],['sjb','竞技吃瓜'],['qubk','吃瓜看戏'],['dcbq','擦边撩骚'],['zzs','性爱技巧'],['cgxw','吃瓜新闻'],['51djc','51剧场'],['yczq','原创博主'],['51hd','往期活动']]},{id:'madou',name:'Av',noTmdb:true,onlineOnly:true,type:'adultx',domains:['https://madou.club','https://257915.xyz','https://missav.ws','https://missav.ai','https://missav.live','https://134x.com'],listSelector:'article.excerpt',searchListSelector:'article.excerpt',titleSelector:'h1.article-title,h1',detailPanSelector:'a[href]',noAutoCats:true,categoryUrl:'/category/{categoryId}/page/{page}',searchUrl:'/?s={keyword}',cats:[['md','麻豆传媒'],['miss','MissAV'],['av321','321AV'],['liss','LissAV'],['av18','18AV'],['x134','134X']],catGroups:{'md':[['md:麻豆传媒','麻豆传媒'],['md:hongkongdoll','HongKongDoll'],['md:果冻传媒','果冻传媒'],['md:蜜桃影像','蜜桃影像'],['md:天美传媒','天美传媒'],['md:精东影业','精东影业'],['md:91制片厂','91制片厂'],['md:皇家华人','皇家华人'],['md:兔子先生','兔子先生'],['md:星空无限传媒','星空无限'],['md:爱豆','爱豆'],['md:麻豆导演系列','导演系列'],['md:大象传媒','大象传媒'],['md:猫爪影像','猫爪影像'],['md:杏吧','杏吧'],['md:乐播传媒','乐播传媒'],['md:psychoporntw','PsychoPorn'],['md:麻豆番外篇','番外篇'],['md:麻豆花絮','花絮']],'miss':[['miss:new','最新'],['miss:release','新作'],['miss:uncensored-leak','无码流出'],['miss:chinese-subtitle','中文字幕'],['miss:today-hot','今日热门'],['miss:weekly-hot','本周热门'],['miss:monthly-hot','本月热门'],['miss:search/HEYZO','HEYZO'],['miss:search/Caribbeancom','Caribbeancom'],['miss:search/XXX-AV','XXX-AV']],'av321':[['av321:20','有码'],['av321:21','无码'],['av321:22','中字']],'liss':[['liss:videos/new-releases','最新'],['liss:videos/recent','最近'],['liss:videos/hot/today','今日热'],['liss:videos/hot/week','本周热'],['liss:videos/hot/month','本月热'],['liss:videos/tag/中文字幕','中文字幕'],['liss:videos/tag/无码流出','无码流出']],'av18':[['av18:chinese_random','中文字幕'],['av18:censored_random','有码'],['av18:uncensored_random','无码'],['av18:amateurjav_random','素人'],['av18:reducing-mosaic_random','无码破解'],['av18:dt_random','国产自拍']],'x134':[['x134:popular','热门'],['x134:featured','精选']]}},{id:'badnews',name:'坏新闻',noTmdb:true,hidden:true,onlineOnly:true,domains:['https://bad.news'],listSelector:'.twi.hasMedia.link,.link.show',searchListSelector:'.twi.hasMedia.link,.link.show',titleSelector:'h3 a.title,a.title',detailPanSelector:'video[data-source],a[href]',noAutoCats:true,categoryUrl:'/{categoryId}',searchUrl:'/search/q-{keyword}/type-all',cats:[['sort-hot','热门'],['sort-new','最新'],['sort-score','高分'],['sort-better','精选'],['tag/porn','视频'],['tag/long-porn','长视频']]},{id:'okxxx',name:'91Porn',noTmdb:true,hidden:true,onlineOnly:true,type:'91porn',domains:['https://91porn.com','https://www.91porn.com'],noAutoCats:true,_land:true,cats:[['hot','热门'],['rf','精华'],['ori','原创'],['top','本月'],['mf','收藏'],['long','10分钟+'],['longer','20分钟+']]},{id:'lifan',name:'里番',noTmdb:true,onlineOnly:true,type:'lifan',domains:['https://www.hanime102.com','https://www.cartoonporno.cc','https://18av02.com'],noAutoCats:true,cats:[['hanime','Hanime'],['cartoon','Cartoon'],['av18','18AV']],catGroups:{'hanime':[['hanime:最新上市','最新'],['hanime:裏番','裏番'],['hanime:泡麵番','泡麵番'],['hanime:Motion Anime','Motion'],['hanime:3DCG','3DCG'],['hanime:2D動畫','2D']],'cartoon':[['cartoon:new','最新'],['cartoon:hentai','Hentai'],['cartoon:anime','Anime']],'av18':[['av18:animation_random','H动画'],['av18:CensoredAnimation_random','H有码动画'],['av18:UncensoredAnimation_random','H无码动画'],['av18:tdAnimation_random','H_3D']]}},{id:'hsex',name:'肉视频',noTmdb:true,hidden:true,onlineOnly:true,type:'rouvid',domains:['https://rou.video'],noAutoCats:true,_land:true,cats:[['watching','热播'],['home','首页'],['t:自拍流出','自拍流出'],['t:日本','日本'],['t:國產AV','国产AV'],['t:探花','探花'],['t:OnlyFans','OnlyFans'],['t:麻豆傳媒','麻豆']]},{id:'av591',name:'591AV',noTmdb:true,hidden:true,onlineOnly:true,type:'av591',domains:['https://591av.net'],noAutoCats:true,cats:[['pp1/','最新'],['pp1/hot/','热门'],['new/','新作'],['categories/released/','已发布'],['categories/taiwan/','台湾'],['categories/korea/','韩国'],['categories/hongkong/','香港'],['categories/91-tanhua/','91探花'],['categories/first-person-pov/','第一人称']],_land:true},{id:'xsite',name:'XXX',noTmdb:true,onlineOnly:true,type:'xsite',domains:['https://bad.news','https://57cg4.com','https://rou.video','https://591av.net','https://91porn.com'],noAutoCats:true,cats:[['av591','591AV'],['bn','坏新闻'],['cg','吃瓜'],['cg51','51吃瓜']],catGroups:{'av591':[['av591:pp1/','最新'],['av591:pp1/hot/','热门'],['av591:new/','新作'],['av591:categories/released/','已发布'],['av591:categories/taiwan/','台湾'],['av591:categories/korea/','韩国'],['av591:categories/hongkong/','香港'],['av591:categories/91-tanhua/','91探花'],['av591:categories/first-person-pov/','第一人称']],'bn':[['bn:sort-hot','热门'],['bn:sort-new','最新'],['bn:sort-score','高分'],['bn:sort-better','精选'],['bn:tag/porn','视频'],['bn:tag/long-porn','长视频']],'cg':[['cg:hot','热门'],['cg:aichengduanju','成人AI短剧'],['cg:jrcg','今日吃瓜'],['cg:mrds','每日大赛'],['cg:wanghong','网红黑料'],['cg:video','网黄合集'],['cg:cheating','出轨劈腿'],['cg:live','直播擦边']],'cg51':[['cg51:wpcz','今日吃瓜'],['cg51:cbdj','AI成人短剧'],['cg51:xsxy','学生校园'],['cg51:whhl','网红黑料'],['cg51:rdsj','热门大瓜'],['cg51:mrdg','吃瓜榜单'],['cg51:bkdg','必看大瓜'],['cg51:ysyl','成人视频'],['cg51:mrds','每日大赛'],['cg51:lldd','伦理道德'],['cg51:gcjq','国产视频'],['cg51:thjx','探花精选'],['cg51:whhj','网黄合集'],['cg51:snsn','骚男骚女'],['cg51:whmx','明星爆料'],['cg51:hwcg','海外吃瓜'],['cg51:rrcg','人人吃瓜'],['cg51:ldcg','领导干部'],['cg51:jpll','软萌甜妹'],['cg51:sjb','竞技吃瓜'],['cg51:qubk','吃瓜看戏'],['cg51:dcbq','擦边撩骚'],['cg51:zzs','性爱技巧'],['cg51:cgxw','吃瓜新闻'],['cg51:51djc','51剧场'],['cg51:yczq','原创博主'],['cg51:51hd','往期活动']]}},{id:'sese',name:'色色',noTmdb:true,onlineOnly:true,type:'sese',_land:true,domains:['https://www.xnxx.com'],noAutoCats:true,cats:[],catGroups:{}},{id:'wanou',name:'玩偶',domains:['https://woggpan.333232.xyz','https://woggpan.888484.xyz','https://www.wogg.net','https://woggpan.xxooo.cf','https://wogg.xxooo.cf'],listSelector:'.module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/vodshow/{categoryId}--------{page}---.html',searchUrl:'/vodsearch/-------------.html?wd={keyword}&page={page}',cats:[['history','最近'],['44','臻彩'],['1','电影'],['2','电视剧'],['3','动漫'],['4','综艺'],['5','音乐'],['6','短剧'],['46','纪录片']],catGroups:{'1':[['1','全部'],['1---喜剧','喜剧'],['1---爱情','爱情'],['1---动作','动作'],['1---科幻','科幻'],['1---剧情','剧情'],['1---恐怖','恐怖'],['1---悬疑','悬疑'],['1---犯罪','犯罪'],['1---惊悚','惊悚'],['1---战争','战争'],['1---古装','古装'],['1---奇幻','奇幻']],'2':[['2','全部'],['2---古装','古装'],['2---都市','都市'],['2---家庭','家庭'],['2---喜剧','喜剧'],['2---悬疑','悬疑'],['2---犯罪','犯罪'],['2---青春偶像','青春偶像'],['2---剧情','剧情'],['2---动作','动作']],'3':[['3','全部'],['3---热血','热血'],['3---搞笑','搞笑'],['3---校园','校园'],['3---冒险','冒险'],['3---科幻','科幻'],['3---推理','推理'],['3---情感','情感'],['3---动作','动作']],'4':[['4','全部'],['4---选秀','选秀'],['4---综艺','综艺'],['4---音乐','音乐'],['4---美食','美食'],['4---游戏','游戏']]}}
+{id:'xb6v',name:'星河',panBlockRE:'6v123\\.com|6v520\\.tv|xb6v\\.com|66ss\\.org|hao6v\\.org',domains:['https://www.xb6v.com','https://www.66ss.org','https://www.hao6v.org'],listSelector:'li.post',searchListSelector:'li.post',titleSelector:'.article_container h1',noAutoCats:true,searchMethod:'post',searchUrl:'/e/search/so.php',searchBody:'show=title&tempid=1&tbname=article&mid=1&dopost=search&keyboard={keyword}',categoryUrl:'/{categoryId}/index_{page}.html',cats:[['movie','电影'],['dianshiju','剧集'],['donghuapian','动画'],['jilupian','纪录'],['ZongYi','综艺']],catGroups:{movie:[['xijupian','喜剧'],['dongzuopian','动作'],['aiqingpian','爱情'],['kehuanpian','科幻'],['kongbupian','恐怖'],['juqingpian','剧情'],['zhanzhengpian','战争']],dianshiju:[['dianshiju/guoju','国剧'],['dianshiju/rihanju','日韩'],['dianshiju/oumeiju','欧美'],['dianshiju/duanju','短剧']]}},{id:'jinpai',name:'金牌',type:'jinpai',hidden:true,onlineOnly:true,domains:['https://ghw9zwp5.com'],apiBase:'https://ghw9zwp5.com/api/mw-movie',apiHosts:['https://ghw9zwp5.com/api/mw-movie','https://ghw9zwp5.com/mw-movie','https://ady.wxojcopfw.com/mw-movie'],noAutoCats:true,listSelector:'a.content-card',categoryUrl:'/vod/show/id/{categoryId}/page/{page}',cats:[['1','电影'],['2','电视剧'],['3','综艺'],['4','动漫'],['88','短剧']]},{id:'gz360',name:'瓜子',type:'gz360',hidden:true,onlineOnly:true,domains:['https://gz360.tv'],apiBase:'https://api.gudvxty.com',noAutoCats:true,cats:[['p1','热门'],['p5','动漫'],['p62344',''],['p3','电影'],['p4','国产剧'],['p16','短剧'],['p6','综艺'],['p23656','海外剧'],['p26916','儿童']],catGroups:{'p5':[['p5','全部'],['g50','冒险'],['g51','热血'],['g52','搞笑'],['g53','爱情'],['g54','推理'],['g55','竞技'],['g56','益智'],['g57','童话'],['g58','经典'],['g60','奇幻'],['g61','校园'],['g62','励志'],['g63','剧情'],['g64','后宫'],['g65','青春'],['g94','动作'],['g95','喜剧'],['g96','科幻'],['g97','悬疑'],['g98','动画']],'p3':[['p3','全部'],['g1','惊悚'],['g2','悬疑'],['g3','科幻'],['g4','罪案'],['g5','灾难'],['g6','动画'],['g7','古装'],['g8','青春'],['g9','恐怖'],['g10','文艺'],['g11','生活'],['g12','历史'],['g13','励志'],['g66','喜剧'],['g68','冒险'],['g69','纪录片'],['g71','爱情'],['g77','犯罪'],['g82','剧情'],['g83','家庭'],['g84','动作'],['g86','奇幻'],['g87','战争'],['g88','同性'],['g93','武侠']],'p4':[['p4','全部'],['g15','爱情'],['g16','都市'],['g17','家庭'],['g18','生活'],['g19','偶像'],['g20','喜剧'],['g21','历史'],['g22','古装'],['g23','武侠'],['g24','刑侦'],['g25','战争'],['g26','神话'],['g27','谍战'],['g28','宫斗'],['g29','剧情'],['g30','奇幻'],['g31','科幻'],['g32','悬疑'],['g36','犯罪'],['g37','动作']],'p6':[['p6','全部'],['g39','脱口秀'],['g40','真人秀'],['g41','选秀'],['g42','情感'],['g43','访谈'],['g44','时尚'],['g45','晚会'],['g47','益智'],['g48','音乐'],['g49','游戏'],['g75','职场']],'p23656':[['p23656','全部'],['g15','爱情'],['g16','都市'],['g17','家庭'],['g19','偶像'],['g20','喜剧'],['g29','剧情'],['g30','奇幻'],['g31','科幻'],['g32','悬疑'],['g36','犯罪'],['g37','动作']],'p26916':[['p26916','全部'],['g50','冒险'],['g51','热血'],['g52','搞笑'],['g57','童话'],['g58','经典'],['g60','奇幻'],['g61','校园']]}},{id:'flickreels',name:'黄雀',type:'flickreels',hidden:true,onlineOnly:true,noTmdb:true,domains:['https://www.flickreels.net'],apiBase:'https://www.flickreels.net',noAutoCats:true,cats:[['home','热门'],['tag:甜宠','甜宠'],['tag:霸总','霸总'],['tag:重生','重生'],['tag:穿越','穿越'],['tag:复仇','复仇'],['tag:都市','都市'],['tag:古装','古装'],['tag:爽剧','爽剧'],['tag:浪漫','浪漫'],['tag:大女主','大女主'],['tag:豪门','豪门']]},{id:'cg57',name:'吃瓜',noTmdb:true,type:'chigua57',hidden:true,onlineOnly:true,domains:['https://57cg4.com'],noAutoCats:true,cats:[['hot','热门'],['aichengduanju','成人AI短剧'],['jrcg','今日吃瓜'],['mrds','每日大赛'],['wanghong','网红黑料'],['video','网黄合集'],['cheating','出轨劈腿'],['live','直播擦边']]},{id:'cg51',name:'51吃瓜',noTmdb:true,type:'chigua51',hidden:true,onlineOnly:true,domains:['https://at.kcqjomih.cc','https://at.xcoswrmx.cc','https://at.aygsjxzi.cc','https://amazing.kcqjomih.cc','https://amazing.mmxpvspw.cc','https://51cg1.com','https://benefit.jcqlbbes.cc','https://benefit.vxufzzcl.cc'],noAutoCats:true,cats:[['wpcz','今日吃瓜'],['cbdj','AI成人短剧'],['xsxy','学生校园'],['whhl','网红黑料'],['rdsj','热门大瓜'],['mrdg','吃瓜榜单'],['bkdg','必看大瓜'],['ysyl','成人视频'],['mrds','每日大赛'],['lldd','伦理道德'],['gcjq','国产视频'],['thjx','探花精选'],['whhj','网黄合集'],['snsn','骚男骚女'],['whmx','明星爆料'],['hwcg','海外吃瓜'],['rrcg','人人吃瓜'],['ldcg','领导干部'],['jpll','软萌甜妹'],['sjb','竞技吃瓜'],['qubk','吃瓜看戏'],['dcbq','擦边撩骚'],['zzs','性爱技巧'],['cgxw','吃瓜新闻'],['51djc','51剧场'],['yczq','原创博主'],['51hd','往期活动']]},{id:'madou',name:'Av',noTmdb:true,onlineOnly:true,type:'adultx',domains:['https://madou.club','https://257915.xyz','https://missav.ws','https://missav.ai','https://missav.live','https://134x.com'],listSelector:'article.excerpt',searchListSelector:'article.excerpt',titleSelector:'h1.article-title,h1',detailPanSelector:'a[href]',noAutoCats:true,categoryUrl:'/category/{categoryId}/page/{page}',searchUrl:'/?s={keyword}',cats:[['md','麻豆传媒'],['miss','MissAV'],['av321','321AV'],['liss','LissAV'],['av18','18AV'],['x134','134X']],catGroups:{'md':[['md:麻豆传媒','麻豆传媒'],['md:hongkongdoll','HongKongDoll'],['md:果冻传媒','果冻传媒'],['md:蜜桃影像','蜜桃影像'],['md:天美传媒','天美传媒'],['md:精东影业','精东影业'],['md:91制片厂','91制片厂'],['md:皇家华人','皇家华人'],['md:兔子先生','兔子先生'],['md:星空无限传媒','星空无限'],['md:爱豆','爱豆'],['md:麻豆导演系列','导演系列'],['md:大象传媒','大象传媒'],['md:猫爪影像','猫爪影像'],['md:杏吧','杏吧'],['md:乐播传媒','乐播传媒'],['md:psychoporntw','PsychoPorn'],['md:麻豆番外篇','番外篇'],['md:麻豆花絮','花絮']],'miss':[['miss:new','最新'],['miss:release','新作'],['miss:uncensored-leak','无码流出'],['miss:chinese-subtitle','中文字幕'],['miss:today-hot','今日热门'],['miss:weekly-hot','本周热门'],['miss:monthly-hot','本月热门'],['miss:search/HEYZO','HEYZO'],['miss:search/Caribbeancom','Caribbeancom'],['miss:search/XXX-AV','XXX-AV']],'av321':[['av321:20','有码'],['av321:21','无码'],['av321:22','中字']],'liss':[['liss:videos/new-releases','最新'],['liss:videos/recent','最近'],['liss:videos/hot/today','今日热'],['liss:videos/hot/week','本周热'],['liss:videos/hot/month','本月热'],['liss:videos/tag/中文字幕','中文字幕'],['liss:videos/tag/无码流出','无码流出']],'av18':[['av18:chinese_random','中文字幕'],['av18:censored_random','有码'],['av18:uncensored_random','无码'],['av18:amateurjav_random','素人'],['av18:reducing-mosaic_random','无码破解'],['av18:dt_random','国产自拍']],'x134':[['x134:popular','热门'],['x134:featured','精选']]}},{id:'badnews',name:'坏新闻',noTmdb:true,hidden:true,onlineOnly:true,domains:['https://bad.news'],listSelector:'.twi.hasMedia.link,.link.show',searchListSelector:'.twi.hasMedia.link,.link.show',titleSelector:'h3 a.title,a.title',detailPanSelector:'video[data-source],a[href]',noAutoCats:true,categoryUrl:'/{categoryId}',searchUrl:'/search/q-{keyword}/type-all',cats:[['sort-hot','热门'],['sort-new','最新'],['sort-score','高分'],['sort-better','精选'],['tag/porn','视频'],['tag/long-porn','长视频']]},{id:'okxxx',name:'91Porn',noTmdb:true,hidden:true,onlineOnly:true,type:'91porn',domains:['https://91porn.com','https://www.91porn.com'],noAutoCats:true,_land:true,cats:[['hot','热门'],['rf','精华'],['ori','原创'],['top','本月'],['mf','收藏'],['long','10分钟+'],['longer','20分钟+']]},{id:'lifan',name:'里番',noTmdb:true,onlineOnly:true,type:'lifan',domains:['https://www.hanime102.com','https://www.cartoonporno.cc','https://18av02.com'],noAutoCats:true,cats:[['hanime','Hanime'],['cartoon','Cartoon'],['av18','18AV']],catGroups:{'hanime':[['hanime:最新上市','最新'],['hanime:裏番','裏番'],['hanime:泡麵番','泡麵番'],['hanime:Motion Anime','Motion'],['hanime:3DCG','3DCG'],['hanime:2D動畫','2D']],'cartoon':[['cartoon:new','最新'],['cartoon:hentai','Hentai'],['cartoon:anime','Anime']],'av18':[['av18:animation_random','H动画'],['av18:CensoredAnimation_random','H有码动画'],['av18:UncensoredAnimation_random','H无码动画'],['av18:tdAnimation_random','H_3D']]}},{id:'hsex',name:'肉视频',noTmdb:true,hidden:true,onlineOnly:true,type:'rouvid',domains:['https://rou.video'],noAutoCats:true,_land:true,cats:[['watching','热播'],['home','首页'],['t:自拍流出','自拍流出'],['t:日本','日本'],['t:國產AV','国产AV'],['t:探花','探花'],['t:OnlyFans','OnlyFans'],['t:麻豆傳媒','麻豆']]},{id:'av591',name:'591AV',noTmdb:true,hidden:true,onlineOnly:true,type:'av591',domains:['https://591av.net'],noAutoCats:true,cats:[['pp1/','最新'],['pp1/hot/','热门'],['new/','新作'],['categories/released/','已发布'],['categories/taiwan/','台湾'],['categories/korea/','韩国'],['categories/hongkong/','香港'],['categories/91-tanhua/','91探花'],['categories/first-person-pov/','第一人称']],_land:true},{id:'xsite',name:'XXX',noTmdb:true,onlineOnly:true,type:'xsite',domains:['https://bad.news','https://57cg4.com','https://rou.video','https://591av.net','https://91porn.com'],noAutoCats:true,cats:[['av591','591AV'],['bn','坏新闻'],['cg','吃瓜'],['cg51','51吃瓜']],catGroups:{'av591':[['av591:pp1/','最新'],['av591:pp1/hot/','热门'],['av591:new/','新作'],['av591:categories/released/','已发布'],['av591:categories/taiwan/','台湾'],['av591:categories/korea/','韩国'],['av591:categories/hongkong/','香港'],['av591:categories/91-tanhua/','91探花'],['av591:categories/first-person-pov/','第一人称']],'bn':[['bn:sort-hot','热门'],['bn:sort-new','最新'],['bn:sort-score','高分'],['bn:sort-better','精选'],['bn:tag/porn','视频'],['bn:tag/long-porn','长视频']],'cg':[['cg:hot','热门'],['cg:aichengduanju','成人AI短剧'],['cg:jrcg','今日吃瓜'],['cg:mrds','每日大赛'],['cg:wanghong','网红黑料'],['cg:video','网黄合集'],['cg:cheating','出轨劈腿'],['cg:live','直播擦边']],'cg51':[['cg51:wpcz','今日吃瓜'],['cg51:cbdj','AI成人短剧'],['cg51:xsxy','学生校园'],['cg51:whhl','网红黑料'],['cg51:rdsj','热门大瓜'],['cg51:mrdg','吃瓜榜单'],['cg51:bkdg','必看大瓜'],['cg51:ysyl','成人视频'],['cg51:mrds','每日大赛'],['cg51:lldd','伦理道德'],['cg51:gcjq','国产视频'],['cg51:thjx','探花精选'],['cg51:whhj','网黄合集'],['cg51:snsn','骚男骚女'],['cg51:whmx','明星爆料'],['cg51:hwcg','海外吃瓜'],['cg51:rrcg','人人吃瓜'],['cg51:ldcg','领导干部'],['cg51:jpll','软萌甜妹'],['cg51:sjb','竞技吃瓜'],['cg51:qubk','吃瓜看戏'],['cg51:dcbq','擦边撩骚'],['cg51:zzs','性爱技巧'],['cg51:cgxw','吃瓜新闻'],['cg51:51djc','51剧场'],['cg51:yczq','原创博主'],['cg51:51hd','往期活动']]}},{id:'sese',name:'色色',noTmdb:true,onlineOnly:true,type:'sese',_land:true,domains:['https://www.xnxx.com'],noAutoCats:true,cats:[],catGroups:{}},{id:'wanou',name:'玩偶',domains:['https://woggpan.333232.xyz','https://woggpan.888484.xyz','https://www.wogg.net','https://woggpan.xxooo.cf','https://wogg.xxooo.cf'],listSelector:'.module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/vodshow/{categoryId}--------{page}---.html',searchUrl:'/vodsearch/-------------.html?wd={keyword}&page={page}',cats:[['history','最近'],['44','臻彩'],['1','电影'],['2','电视剧'],['3','动漫'],['4','综艺'],['5','音乐'],['6','短剧'],['46','纪录片']],catGroups:{'1':[['1','全部'],['1---喜剧','喜剧'],['1---爱情','爱情'],['1---动作','动作'],['1---科幻','科幻'],['1---剧情','剧情'],['1---恐怖','恐怖'],['1---悬疑','悬疑'],['1---犯罪','犯罪'],['1---惊悚','惊悚'],['1---战争','战争'],['1---古装','古装'],['1---奇幻','奇幻']],'2':[['2','全部'],['2---古装','古装'],['2---都市','都市'],['2---家庭','家庭'],['2---喜剧','喜剧'],['2---悬疑','悬疑'],['2---犯罪','犯罪'],['2---青春偶像','青春偶像'],['2---剧情','剧情'],['2---动作','动作']],'3':[['3','全部'],['3---热血','热血'],['3---搞笑','搞笑'],['3---校园','校园'],['3---冒险','冒险'],['3---科幻','科幻'],['3---推理','推理'],['3---情感','情感'],['3---动作','动作']],'4':[['4','全部'],['4---选秀','选秀'],['4---综艺','综艺'],['4---音乐','音乐'],['4---美食','美食'],['4---游戏','游戏']]}}
 ,{id:'jable',name:'Jable',noTmdb:true,onlineOnly:true,type:'jable',_land:true,domains:['https://jable.tv'],noAutoCats:true,searchUrl:'/search/{keyword}/',cats:[['latest-updates','最新'],['new-release','新片上架'],['hot','热门'],['hot:t=today','今日热门'],['hot:t=week','本周热门'],['hot:t=month','本月热门'],['categories/chinese-subtitle','中文字幕'],['categories/roleplay','角色剧情'],['tags/creampie','中出'],['tags/mature-woman','熟女'],['tags/big-tits','巨乳'],['tags/pantyhose','丝袜']]},{id:'av123',name:'123AV',noTmdb:true,onlineOnly:true,type:'av123',_land:true,domains:['https://123av.com'],noAutoCats:true,searchUrl:'/cn/search?keyword={keyword}',cats:[['new','最新'],['hot','热门'],['censored','有码'],['uncensored','无码'],['uncensored-leaked','无码流出']]},{id:'pornhub',name:'Pornhub',noTmdb:true,onlineOnly:true,type:'pornhub',_land:true,domains:['https://www.pornhub.com','https://cn.pornhub.com','https://www.pornhub.org'],noAutoCats:true,searchUrl:'/video/search?search={keyword}',cats:[['o:ht','热门'],['o:mv','最多观看'],['o:cm','最新'],['o:tr','高分'],['c:28','熟女'],['c:29','辣妈'],['c:27','女同'],['c:111','日本'],['c:35','肛交'],['c:65','3P']]},{id:'xnxx',name:'XNXX',noTmdb:true,onlineOnly:true,type:'xnxx',_land:true,domains:['https://www.xnxx.com'],noAutoCats:true,searchUrl:'/search/{keyword}',cats:[['best','热门'],['hits','最多观看'],['c:Amateur-65','素人'],['c:Mature-38','成熟'],['c:Milf-19','辣妈'],['c:Asian_Woman-32','亚洲'],['c:Lesbian-26','女同'],['c:Anal-12','肛交'],['c:Big_Tits-23','巨乳'],['c:Creampie-40','中出']]},{id:'xhamster',name:'xHamster',noTmdb:true,onlineOnly:true,type:'xhamster',_land:true,domains:['https://xhamster.com'],noAutoCats:true,searchUrl:'/search/{keyword}',cats:[['best','热门'],['newest','最新'],['c:asian','亚洲'],['c:mature','成熟'],['c:milf','辣妈'],['c:lesbian','女同'],['c:anal','肛交'],['c:big-tits','巨乳'],['c:creampie','中出'],['c:amateur','素人']]},{id:'muou',name:'木偶',domains:['https://www.muou.site','https://www.muou.asia','https://666.666291.xyz','https://123.666291.xyz'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',cats:[['25','臻选'],['1','电影'],['2','电视剧'],['3','动漫'],['4','纪录片'],['29','综艺'],['30','原盘']]},{id:'shandian',name:'闪电',domains:['http://sd.sduc.site','http://shandian.blog'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',categoryUrl:'/index.php/vod/show/id/{categoryId}/page/{page}.html',searchUrl:'/index.php/vod/search/page/{page}/wd/{keyword}.html',cats:[['1','电影'],['2','剧集'],['3','综艺'],['4','动漫'],['30','短剧']]},{id:'ouge',name:'讴歌',domains:['https://woog.nxog.eu.org','https://woog.430520.xyz','https://woog.nxog.fun'],listSelector:'#main .module-item',searchListSelector:'.module-search-item',detailPanSelector:'.module-row-info p',cats:[['1','电影'],['2','电视剧'],['3','动漫'],['4','综艺'],['5','短剧'],['21','综合']]}];
 /* ===== 通用 MacCMS V10 provide/vod 采集源（TVBox 同款接口，m3u8 在线播放）=====
    这些源站用 MacCMS 标准采集接口（/api.php/provide/vod/）返回 JSON，TVBox 直接拉取；
@@ -375,7 +375,7 @@ const SITE_DOMAINS_DEFAULT={};
 SITES.forEach(s=>{ SITE_DOMAINS_DEFAULT[s.id]=(s.domains||[]).slice(); });
 const SITE_DOMAIN_OVERRIDES=(()=>{try{return JSON.parse(localStorage.getItem('wo_site_domains')||'{}')}catch(e){return {}}})();
 /* 可选站源开关：麻豆默认关闭，通用设置里打开后显示在站源列表 */
-/* 瓜子 / 麻豆 / 里番 / XXX / 短剧：仅在「非大陆 IP」或「疑似 VPN/代理」时显示；短剧内黄豆/黄果/黄雀/禁果均随 IP 显隐；吃瓜已并入 XXX */
+/* 瓜子 / 麻豆 / 里番 / XXX / 短剧：仅在「非大陆 IP」或「疑似 VPN/代理」时显示；短剧内黄雀均随 IP 显隐；吃瓜已并入 XXX */
 const OVERSEAS_SITE_IDS=['gz360','duanju','sese']; // 2026-12-27 色色类全挪入 sese 二级入口，旧入口强制隐藏（见下）
 // 实时网络探测结果（不落盘缓存，每次启动重新检测）
 let _netAccessShow=false;   // 默认隐藏，探测完成后再决定
@@ -395,9 +395,9 @@ function applySiteEnables(){
       s.hidden = !show;
     }
   });
-  // 内部站源：坏新闻/吃瓜/HSEX/591AV/OKXXX 仅供 XXX 一级菜单；黄豆/黄果/黄雀/禁果 仅供「短剧」一级菜单
+  // 内部站源：坏新闻/吃瓜/HSEX/591AV/OKXXX 仅供 XXX 一级菜单；黄雀 仅供「短剧」一级菜单
   SITES.forEach(s=>{
-    if(s.id==='badnews'||s.id==='cg57'||s.id==='cg51'||s.id==='hsex'||s.id==='av591'||s.id==='okxxx'||s.id==='huangdou'||s.id==='huangguoai'||s.id==='flickreels'||s.id==='jinguo') s.hidden=true;
+    if(s.id==='badnews'||s.id==='cg57'||s.id==='cg51'||s.id==='hsex'||s.id==='av591'||s.id==='okxxx'||s.id==='flickreels'||s.id==='__none__') s.hidden=true;
     // 旧色色入口已挪入「色色」二级入口，坞里不再单独出现（定义保留供子站函数/详情复用）
     if(s.id==='madou'||s.id==='lifan'||s.id==='xsite'||s.id==='jable'||s.id==='av123'||s.id==='pornhub'||s.id==='xnxx'||s.id==='xhamster') s.hidden=true;
   });
@@ -413,16 +413,16 @@ function _switchAwayIfHiddenSite(){
       if(first){ activeSite=first.id; switched=true; }
     }
   }catch(e){}
-  // 短剧内：非海外时若停在黄豆/黄果/黄雀/禁果，切回
+  // 短剧内：非海外时若停在黄雀，切回
   try{
     const cur=SITES.find(x=>x.id===activeSite);
     if(cur&&(cur.id==='duanju'||cur.type==='duanju')&&typeof _netShouldShowOverseas==='function'&&!_netShouldShowOverseas()){
       const c=String(activeCat||'');
       const grp=(typeof catGroupOf==='function')?catGroupOf(cur,c):'';
-      const overseasTab=(c==='hd'||c==='hga'||c==='hq'||c==='jg'||grp==='hd'||grp==='hga'||grp==='hq'||grp==='jg'||c.indexOf('hd:')===0||c.indexOf('hga:')===0||c.indexOf('hq:')===0||c.indexOf('jg:')===0);
+      const overseasTab=(c==='hq'||grp==='hq'||c.indexOf('hq:')===0);
       if(overseasTab){
         // 非海外时整站将隐藏，此处仅作兜底切走
-        activeCat=(typeof resolveCat==='function')?resolveCat(cur,'jg'):'jg:heat';
+        activeCat=(typeof resolveCat==='function')?resolveCat(cur,'hq'):'hq:home';
         catSwitched=true;
       }
     }
@@ -437,7 +437,7 @@ function _switchAwayIfHiddenSite(){
       if(typeof loadCategory==='function') loadCategory();
     }catch(e){}
   }else{
-    // 探测结果变化时刷新短剧一级 tab（黄豆等显隐）
+    // 探测结果变化时刷新短剧一级 tab（黄雀显隐）
     try{
       const cur=SITES.find(x=>x.id===activeSite);
       if(cur&&(cur.id==='duanju'||cur.type==='duanju')&&typeof renderChips==='function') renderChips();
@@ -831,8 +831,7 @@ function openSiteDomainConfig(){
     }
     const s=site();
     if(titleEl) titleEl.textContent='设置';
-    // 黄豆域名内置隐藏，不在设置中展示/修改
-    const domainLocked = !!(s && (s.id==='huangdou' || s.hideDomain));
+    const domainLocked = !!(s && s.hideDomain);
     const domainHint = document.querySelector('#siteDomainMask [data-page-node-id="FaIjtHmIDnALv1YxzTTEAX"]') || input.previousElementSibling;
     if(domainLocked){
       input.value = '';
@@ -882,8 +881,6 @@ function openSiteDomainConfig(){
       if(netRefreshBtn) netRefreshBtn.onclick=null;
       input.onkeydown=null;
       if(ok){
-        // 黄豆域名不写入覆盖
-        if(s&&s.id==='huangdou'){ resolve(true); return; }
         let list;
         if(reset){
           list=(SITE_DOMAINS_DEFAULT[s.id]||[]).slice();
@@ -1547,7 +1544,7 @@ function getHistoryProgress(item){
 }
 // 删除浏览历史条目（长按触发，直删不提示）：按 href+siteId 精准定位，避免跨站同链接误删
 
-/** 在线短剧共用：从 URL 取 vid（黄豆 token 会变，不能整串比 URL） */
+/** 在线短剧共用：从 URL 取 vid（token 会变，不能整串比 URL） */
 function _woEpVid(x){
   try{
     const s=String(x||'').split('@')[0];
@@ -2482,9 +2479,9 @@ function effCats(s){
     // 底坞：各站分类栏去掉 history，统一放到底坞底部「最近观看」pill（汇总全站记录）
     cats=cats.filter(c=>!isHist(c));
   }
-  // 短剧：整站随 IP 显隐；黄豆/黄果/黄雀/禁果均仅海外 IP 或 VPN 时显示
+  // 短剧：整站随 IP 显隐；黄雀均仅海外 IP 或 VPN 时显示
   if(s&&(s.id==='duanju'||s.type==='duanju')&&typeof _netShouldShowOverseas==='function'&&!_netShouldShowOverseas()){
-    cats=cats.filter(c=>c&&c[0]!=='hd'&&c[0]!=='hga'&&c[0]!=='hq'&&c[0]!=='jg');
+    cats=cats.filter(c=>c&&c[0]!=='hq');
   }
   return cats;
 }
@@ -3058,12 +3055,6 @@ function card(v,i){
 <article class="card" data-i="${i}" data-href="${esc(v.href)}">
   <div class="poster">
     ${(function(){
-      const isHg=!!(v._hgEncCover||v.siteId==='huangguoai'||(v.href&&String(v.href).indexOf('huangguoai://')===0));
-      const enc=v._sitePic||v._hgPosterEnc||v.pic||'';
-      if(isHg&&enc&&!/^blob:/i.test(enc)&&!/^data:/i.test(enc)){
-        // 先不挂加密地址（会裂图），等解密后由 huangguoaiHydrateCovers 写入
-        return '<img loading="lazy" referrerpolicy="no-referrer" data-hg-poster="'+esc(enc)+'" style="opacity:0" onload="window._posterOk&&window._posterOk(this)" onerror="window._posterFail&&window._posterFail(this)">';
-      }
       if(v.pic){
         const needGate=!!(v.siteId==='cg57'||v._chigua57Id||/chigua\.media/i.test(String(v.pic||'')));
         if(needGate){
@@ -3307,14 +3298,12 @@ function _infLoad(){
     if(gen!==I.gen) return;                            // 期间切了分类/重渲染 → 作废
     if(activeCat!==catAtStart||activeSite!==siteAtStart){ page=curPage; I.loading=false; return; }
     if(!newList||!newList.length){ I.loading=false; I.finished=true; _infHint('end'); return; }
-    // 去重：href + 站内 id（黄果/吃瓜等同站翻页偶发重复）
+    // 去重：href + 站内 id（吃瓜等同站翻页偶发重复）
     const seen=new Set();
     function _itemKey(x){
       if(!x) return '';
-      if(x._huangguoaiId) return 'hg:'+x._huangguoaiId;
       if(x._chigua57Id) return 'cg:'+x._chigua57Id;
       if(x._chigua51Id) return 'cg51:'+x._chigua51Id;
-      if(x._huangdouVodId) return 'hd:'+x._huangdouVodId;
       return x.href||'';
     }
     last.forEach(x=>{ const k=_itemKey(x); if(k) seen.add(k); if(x&&x.href) seen.add(x.href); });
@@ -3340,12 +3329,6 @@ function _infLoad(){
         Array.from(grid.children).slice(startIdx).forEach(c=>{ const img=c.querySelector('img'); if(img) _markImgLoaded(img); });
       }catch(e){}
       _infEnhance(fresh,startIdx);
-      // 黄果加密封面：翻页追加后必须再解密，否则第2页起只有占位无图
-      try{
-        if(fresh.some(function(v){return v&&(v._hgEncCover||v.siteId==='huangguoai');})){
-          if(typeof huangguoaiHydrateCovers==='function') huangguoaiHydrateCovers(fresh, startIdx);
-        }
-      }catch(eHg){}
       try{ if(typeof chigua57HydrateCovers==='function') setTimeout(function(){ chigua57HydrateCovers(content); }, 40); }catch(eH){}
       try{ if(typeof chigua51HydrateAll==='function') setTimeout(function(){ chigua51HydrateAll(content); }, 45); }catch(eH3){}
     }else{
@@ -3504,12 +3487,6 @@ function renderGrid(list,pager,aggSearch){
   else teardownInfiniteScroll();
   // 封面：先显示站源原图，再用 TMDB（api.tmdb.org 国内直连）匹配到的海报静默替换
   if(list.length)enhanceGridPosters(list);
-  // 黄果：站源封面为 AES 加密图，需解密后再显示
-  try{
-    if(list.length && list.some(function(v){return v&&v._hgEncCover;})){
-      huangguoaiHydrateCovers(list, 0);
-    }
-  }catch(eHg){}
 }
 /* 搜索结果增量更新：只追加新卡，不整屏 innerHTML 重绘，避免结果陆续到达时一闪一闪 */
 function updateSearchGrid(list,aggSearch){
@@ -3556,7 +3533,6 @@ function updateSearchGrid(list,aggSearch){
   // 只增强新追加卡片的海报，不打断已显示卡片
   const added=list.slice(prev);
   if(added.length) enhanceGridPosters(added, prev);
-  try{ if(added.length && added.some(function(v){return v&&v._hgEncCover;})) huangguoaiHydrateCovers(added, prev); }catch(eHg2){}
 }
 function catUrl(s,c,p){
   // 中文分类 id（如宅男 /c/电影.html）需要 URL 编码；玩偶二级「1---喜剧」只编码中文段
@@ -3797,904 +3773,6 @@ function gzToCard(it,s){
     _gzVodId:String(id),
     year:(String(it.vod_year||'').match(/(?:19|20)\d{2}/)||[])[0]||''
   };
-}
-
-/* ===== 短剧（https://hg.920410.xyz）===== */
-const HUANGDOU_API_DEFAULT='https://hd.920410.xyz';
-const HUANGDOU_TOKEN_DEFAULT='hd8f3a2c91b7e04d6a';
-function huangdouToken(){
-  try{ const t=localStorage.getItem('wo_huangdou_token'); if(t&&t.trim()) return t.trim(); }catch(e){}
-  return HUANGDOU_TOKEN_DEFAULT;
-}
-function huangdouApiBase(s){
-  return ((s&&s.apiBase)||HUANGDOU_API_DEFAULT).replace(/\/+$/,'');
-}
-async function huangdouReq(s, path, params){
-  const base=huangdouApiBase(s);
-  const q=Object.assign({}, params||{});
-  if(!q.token) q.token=huangdouToken();
-  const qs=Object.keys(q).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(q[k]==null?'':q[k])).join('&');
-  const url=base+path+(qs?('?'+qs):'');
-  const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
-  const timer=setTimeout(function(){ try{ ctrl&&ctrl.abort(); }catch(e){} }, 15000);
-  try{
-    const r=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',signal:ctrl?ctrl.signal:undefined});
-    clearTimeout(timer);
-    if(!r.ok) throw new Error('http '+r.status);
-    return await r.json();
-  }catch(e){
-    clearTimeout(timer);
-    throw e;
-  }
-}
-function huangdouToCard(it,s){
-  const id=String((it&&it.vod_id)||'').trim();
-  return {
-    title:clean((it&&it.vod_name)||''),
-    name:clean((it&&it.vod_name)||''),
-    pic:String((it&&it.vod_pic)||'').trim(),
-    remark:clean((it&&it.vod_remarks)||''),
-    href:'huangdou://'+id,
-    siteId:(s&&s.id)||'huangdou',
-    siteName:(s&&s.name)||'黄豆',
-    _huangdouVodId:id,
-    _online:true,
-    _noTmdb:true
-  };
-}
-async function huangdouList(s,cat,pg){
-  const page=Math.max(1,pg|0);
-  const tid=String(cat||'all');
-  if(!tid||tid==='all'||tid==='home'){
-    const r=await huangdouReq(s,'/api/home',{});
-    return ((r&&r.data&&r.data.list)||[]).map(it=>huangdouToCard(it,s)).filter(x=>x.title&&x._huangdouVodId);
-  }
-  const r=await huangdouReq(s,'/api/category',{tid,page});
-  return ((r&&r.data&&r.data.list)||[]).map(it=>huangdouToCard(it,s)).filter(x=>x.title&&x._huangdouVodId);
-}
-async function huangdouSearch(s,q){
-  const kw=String(q||'').trim();
-  if(!kw) return [];
-  const r=await huangdouReq(s,'/api/search',{wd:kw,page:1});
-  return ((r&&r.data&&r.data.list)||[]).map(it=>huangdouToCard(it,s)).filter(x=>x.title&&x._huangdouVodId).slice(0,40);
-}
-function huangdouParsePlayUrls(playUrl, playFrom, siteName){
-  const groups=String(playUrl||'').split('$$$');
-  const flags=String(playFrom||'').split('$$$');
-  const pans=[];
-  groups.forEach((g,gi)=>{
-    const flag=(flags[gi]||flags[0]||'黄豆超清').trim()||'黄豆超清';
-    if(gi>0 && pans.length) return;
-    String(g||'').split('#').forEach((ep,ei)=>{
-      const i=ep.indexOf('$');
-      if(i<0) return;
-      const name=clean(ep.slice(0,i))||('第'+(ei+1)+'集');
-      let url=ep.slice(i+1).trim();
-      if(!url) return;
-      try{
-        if(/^\/api\/play/i.test(url)){
-          url=huangdouApiBase(null)+url;
-        }
-        if(/hd\.920410\.xyz\/api\/play/i.test(url)||/\/api\/play\?/i.test(url)){
-          const u=new URL(url, huangdouApiBase(null));
-          u.searchParams.set('token', huangdouToken());
-          url=u.toString();
-        }
-      }catch(e){}
-      pans.push({
-        name:name, title:name, url:url, type:'最高画质', flag:flag,
-        siteName:siteName||'黄豆', _online:true, _huangdou:true
-      });
-    });
-  });
-  if(pans.length) pans.forEach(p=>{ p._allEpisodes=pans; });
-  return pans;
-}
-const _huangdouWarmSet=new Set();
-function huangdouWarmPlay(url, opts){
-  try{
-    url=String(url||'').trim();
-    if(!url||!/\/api\/play/i.test(url)) return;
-    if(_huangdouWarmSet.has(url)) return;
-    _huangdouWarmSet.add(url);
-    if(_huangdouWarmSet.size>80){
-      const first=_huangdouWarmSet.values().next().value;
-      _huangdouWarmSet.delete(first);
-    }
-    const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
-    const timer=setTimeout(function(){ try{ ctrl&&ctrl.abort(); }catch(e){} }, (opts&&opts.ms)||20000);
-    fetch(url,{method:'GET',mode:'cors',credentials:'omit',redirect:'follow',signal:ctrl?ctrl.signal:undefined})
-      .then(function(r){ try{ if(r&&r.body&&r.body.cancel) r.body.cancel(); }catch(e){} })
-      .catch(function(){})
-      .finally(function(){ clearTimeout(timer); });
-  }catch(e){}
-}
-function huangdouWarmPans(pans, n){
-  try{
-    (pans||[]).filter(p=>p&&p.url).slice(0, Math.max(1, n||2)).forEach(function(p,i){
-      setTimeout(function(){ huangdouWarmPlay(p.url); }, i*120);
-    });
-  }catch(e){}
-}
-async function huangdouDetail(v){
-  const vodId=String((v&&(v._huangdouVodId||(String(v.href||'').replace(/^huangdou:\/\//,''))))||'').trim();
-  if(!vodId) return {info:{title:v&&v.title||'',pic:v&&v.pic||'',desc:'',siteName:'黄豆'},pans:[]};
-  const s=SITES.find(x=>x.id==='huangdou')||{apiBase:HUANGDOU_API_DEFAULT,name:'黄豆'};
-  let info={title:v.title||'',pic:v.pic||'',desc:'',siteName:s.name||'黄豆'};
-  let pans=[];
-  try{
-    const r=await huangdouReq(s,'/api/detail',{id:vodId});
-    const vi=((r&&r.data&&r.data.list&&r.data.list[0])||(r&&r.data)||{});
-    info={
-      title:clean(vi.vod_name||v.title||''),
-      pic:String(vi.vod_pic||v.pic||'').trim(),
-      desc:clean(vi.vod_content||vi.vod_blurb||''),
-      siteName:s.name||'黄豆',
-      actor:clean(vi.vod_actor||''),
-      director:clean(vi.vod_director||''),
-      year:String(vi.vod_year||'').replace(/[^0-9]/g,'').slice(0,4),
-      area:clean(vi.vod_area||''),
-      remarks:clean(vi.vod_remarks||''),
-      typeName:'短剧',
-      cls:'短剧'
-    };
-    pans=huangdouParsePlayUrls(vi.vod_play_url||'', vi.vod_play_from||'', info.siteName);
-    huangdouWarmPans(pans, 2);
-  }catch(e){
-    console&&console.warn&&console.warn('[huangdou detail]',e);
-  }
-  return {info,pans,filmTitle:info.title};
-}
-
-const HUANGGUOAI_API_DEFAULT='https://huangguoai.com';
-/* 黄果封面 CDN 图 AES-CBC 加密，key/iv 与站源 py 一致 */
-var HG_AES_KEY = "f5d965df75336270";
-var HG_AES_IV = "97b60394abc2fbe1";
-var _hgPosterCache = {};
-
-/* 纯 JS AES-128-CBC（WebView 无 crypto.subtle / 非安全上下文时也能解封面） */
-var _hgAesSbox = [99,124,119,123,242,107,111,197,48,1,103,43,254,215,171,118,202,130,201,125,250,89,71,240,173,212,162,175,156,164,114,192,183,253,147,38,54,63,247,204,52,165,229,241,113,216,49,21,4,199,35,195,24,150,5,154,7,18,128,226,235,39,178,117,9,131,44,26,27,110,90,160,82,59,214,179,41,227,47,132,83,209,0,237,32,252,177,91,106,203,190,57,74,76,88,207,208,239,170,251,67,77,51,133,69,249,2,127,80,60,159,168,81,163,64,143,146,157,56,245,188,182,218,33,16,255,243,210,205,12,19,236,95,151,68,23,196,167,126,61,100,93,25,115,96,129,79,220,34,42,144,136,70,238,184,20,222,94,11,219,224,50,58,10,73,6,36,92,194,211,172,98,145,149,228,121,231,200,55,109,141,213,78,169,108,86,244,234,101,122,174,8,186,120,37,46,28,166,180,198,232,221,116,31,75,189,139,138,112,62,181,102,72,3,246,14,97,53,87,185,134,193,29,158,225,248,152,17,105,217,142,148,155,30,135,233,206,85,40,223,140,161,137,13,191,230,66,104,65,153,45,15,176,84,187,22];
-var _hgAesRcon = [0,1,2,4,8,16,32,64,128,27,54];
-function _hgAesSubWord(w) {
-  return (_hgAesSbox[(w >>> 24) & 255] << 24) | (_hgAesSbox[(w >>> 16) & 255] << 16) | (_hgAesSbox[(w >>> 8) & 255] << 8) | _hgAesSbox[w & 255];
-}
-function _hgAesRotWord(w) { return ((w << 8) | (w >>> 24)) >>> 0; }
-function _hgAesKeyExpand(keyBytes) {
-  var w = new Array(44), i, t;
-  for (i = 0; i < 4; i++) w[i] = ((keyBytes[4*i] << 24) | (keyBytes[4*i+1] << 16) | (keyBytes[4*i+2] << 8) | keyBytes[4*i+3]) >>> 0;
-  for (i = 4; i < 44; i++) {
-    t = w[i-1];
-    if (i % 4 === 0) t = (_hgAesSubWord(_hgAesRotWord(t)) ^ (_hgAesRcon[i/4] << 24)) >>> 0;
-    w[i] = (w[i-4] ^ t) >>> 0;
-  }
-  return w;
-}
-function _hgAesInvSub(b) {
-  // inverse sbox via table build once
-  if (!_hgAesInvSbox) {
-    _hgAesInvSbox = new Array(256);
-    for (var i = 0; i < 256; i++) _hgAesInvSbox[_hgAesSbox[i]] = i;
-  }
-  return _hgAesInvSbox[b];
-}
-var _hgAesInvSbox = null;
-function _hgAesMul(a, b) {
-  var p = 0, i;
-  for (i = 0; i < 8; i++) {
-    if (b & 1) p ^= a;
-    var hi = a & 0x80;
-    a = (a << 1) & 0xff;
-    if (hi) a ^= 0x1b;
-    b >>= 1;
-  }
-  return p & 0xff;
-}
-function _hgAesDecryptBlock(input, w) {
-  var s = new Array(16), i, r, c, t;
-  for (i = 0; i < 16; i++) s[i] = input[i];
-  // AddRoundKey 10
-  for (i = 0; i < 4; i++) {
-    var ww = w[40 + i];
-    s[4*i] ^= (ww >>> 24) & 255;
-    s[4*i+1] ^= (ww >>> 16) & 255;
-    s[4*i+2] ^= (ww >>> 8) & 255;
-    s[4*i+3] ^= ww & 255;
-  }
-  for (r = 9; r >= 0; r--) {
-    // InvShiftRows
-    t = [s[0],s[1],s[2],s[3], s[4],s[5],s[6],s[7], s[8],s[9],s[10],s[11], s[12],s[13],s[14],s[15]];
-    s[0]=t[0]; s[1]=t[13]; s[2]=t[10]; s[3]=t[7];
-    s[4]=t[4]; s[5]=t[1]; s[6]=t[14]; s[7]=t[11];
-    s[8]=t[8]; s[9]=t[5]; s[10]=t[2]; s[11]=t[15];
-    s[12]=t[12]; s[13]=t[9]; s[14]=t[6]; s[15]=t[3];
-    // InvSubBytes
-    for (i = 0; i < 16; i++) s[i] = _hgAesInvSub(s[i]);
-    // AddRoundKey
-    for (i = 0; i < 4; i++) {
-      ww = w[r*4 + i];
-      s[4*i] ^= (ww >>> 24) & 255;
-      s[4*i+1] ^= (ww >>> 16) & 255;
-      s[4*i+2] ^= (ww >>> 8) & 255;
-      s[4*i+3] ^= ww & 255;
-    }
-    if (r > 0) {
-      // InvMixColumns
-      for (c = 0; c < 4; c++) {
-        var a0 = s[4*c], a1 = s[4*c+1], a2 = s[4*c+2], a3 = s[4*c+3];
-        s[4*c]   = (_hgAesMul(a0,14) ^ _hgAesMul(a1,11) ^ _hgAesMul(a2,13) ^ _hgAesMul(a3,9)) & 255;
-        s[4*c+1] = (_hgAesMul(a0,9)  ^ _hgAesMul(a1,14) ^ _hgAesMul(a2,11) ^ _hgAesMul(a3,13)) & 255;
-        s[4*c+2] = (_hgAesMul(a0,13) ^ _hgAesMul(a1,9)  ^ _hgAesMul(a2,14) ^ _hgAesMul(a3,11)) & 255;
-        s[4*c+3] = (_hgAesMul(a0,11) ^ _hgAesMul(a1,13) ^ _hgAesMul(a2,9)  ^ _hgAesMul(a3,14)) & 255;
-      }
-    }
-  }
-  return s;
-}
-function hgAesCbcDecrypt(u8, keyStr, ivStr) {
-  var key = new Uint8Array(16), iv = new Uint8Array(16), i;
-  for (i = 0; i < 16; i++) {
-    key[i] = keyStr.charCodeAt(i) & 255;
-    iv[i] = ivStr.charCodeAt(i) & 255;
-  }
-  var w = _hgAesKeyExpand(key);
-  var out = new Uint8Array(u8.length);
-  var prev = iv;
-  for (var off = 0; off + 16 <= u8.length; off += 16) {
-    var block = u8.subarray(off, off + 16);
-    var dec = _hgAesDecryptBlock(block, w);
-    for (i = 0; i < 16; i++) out[off + i] = (dec[i] ^ prev[i]) & 255;
-    prev = block;
-  }
-  return hgPkcs7Unpad(out);
-}
-
-function hgHttpBytes(url) {
-  var headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "image/*,*/*;q=0.8"
-  };
-  // CDN 允许 CORS *，优先用浏览器原生拉二进制（比 fm.req 更稳）
-  function viaFetch() {
-    return fetch(url, { method: "GET", mode: "cors", credentials: "omit", headers: headers }).then(function (r) {
-      if (!r.ok) throw new Error("fetch HTTP " + r.status);
-      return r.arrayBuffer();
-    });
-  }
-  function viaXhr() {
-    return new Promise(function (resolve, reject) {
-      try {
-        var xhr = new XMLHttpRequest();
-        xhr.open("GET", url, true);
-        xhr.responseType = "arraybuffer";
-        xhr.timeout = 60000;
-        try { xhr.setRequestHeader("Accept", "image/*,*/*"); } catch (eH) {}
-        xhr.onload = function () {
-          if (xhr.status >= 200 && xhr.status < 300 && xhr.response) resolve(xhr.response);
-          else reject(new Error("xhr HTTP " + xhr.status));
-        };
-        xhr.onerror = function () { reject(new Error("xhr network")); };
-        xhr.ontimeout = function () { reject(new Error("xhr timeout")); };
-        xhr.send();
-      } catch (e) { reject(e); }
-    });
-  }
-  function viaFm(rt) {
-    if (!(window.fm && fm.req)) return Promise.reject(new Error("no fm"));
-    return fm.req(url, { method: "GET", responseType: rt || "arraybuffer", timeout: 60, headers: {
-      "User-Agent": headers["User-Agent"],
-      "Accept": headers["Accept"],
-      "Referer": huangguoaiApiBase(null) + "/"
-    }}).then(function (r) {
-      if (!r || !r.ok) throw new Error("fm HTTP " + (r && r.status));
-      var b = r.body != null ? r.body : r.data;
-      if (b == null) throw new Error("fm empty body");
-      return b;
-    });
-  }
-  function viaFmRes() {
-    if (!(window.fm && fm.res && fm.req)) return Promise.reject(new Error("no fm.res"));
-    var gate = fm.res(url, { headers: { "Referer": huangguoaiApiBase(null) + "/", "Accept": "image/*" } });
-    return fm.req(gate, { method: "GET", responseType: "arraybuffer", timeout: 60 }).then(function (r) {
-      if (!r || !r.ok) throw new Error("fm.res HTTP " + (r && r.status));
-      return r.body != null ? r.body : r.data;
-    });
-  }
-  return viaFetch()
-    .catch(function () { return viaXhr(); })
-    .catch(function () { return viaFm("arraybuffer"); })
-    .catch(function () { return viaFm("blob"); })
-    .catch(function () { return viaFmRes(); });
-}
-function hgPkcs7Unpad(buf) {
-  var u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  if (!u8.length) return u8;
-  var pad = u8[u8.length - 1];
-  if (pad >= 1 && pad <= 16) {
-    var ok = true, i;
-    for (i = 0; i < pad; i++) if (u8[u8.length - 1 - i] !== pad) { ok = false; break; }
-    if (ok) return u8.subarray(0, u8.length - pad);
-  }
-  var end = u8.length;
-  while (end > 0 && u8[end - 1] === 0) end--;
-  return u8.subarray(0, end);
-}
-function hgDetectMime(u8) {
-  if (u8.length >= 3 && u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff) return "image/jpeg";
-  if (u8.length >= 8 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4e && u8[3] === 0x47) return "image/png";
-  if (u8.length >= 6 && u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46) return "image/gif";
-  if (u8.length >= 12 && u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46) return "image/webp";
-  return "image/jpeg";
-}
-function hgIsPlainImage(u8) {
-  if (!u8 || u8.length < 8) return false;
-  return (u8[0] === 0xff && u8[1] === 0xd8) ||
-    (u8[0] === 0x89 && u8[1] === 0x50) ||
-    (u8[0] === 0x47 && u8[1] === 0x49) ||
-    (u8[0] === 0x52 && u8[1] === 0x49);
-}
-function hgToU8(buf) {
-  if (!buf) return new Uint8Array(0);
-  if (buf instanceof ArrayBuffer) return new Uint8Array(buf);
-  if (buf instanceof Uint8Array) return buf;
-  if (typeof Blob !== "undefined" && buf instanceof Blob) {
-    // 调用方需先 arrayBuffer；这里返回空提示走异步
-    return new Uint8Array(0);
-  }
-  if (typeof buf === "object" && buf.data != null) return hgToU8(buf.data);
-  if (buf.buffer && typeof buf.byteLength === "number") {
-    return new Uint8Array(buf.buffer, buf.byteOffset || 0, buf.byteLength);
-  }
-  if (typeof buf === "string") {
-    try {
-      var s = buf.replace(/^data:[^;]+;base64,/, "");
-      if (/^[A-Za-z0-9+/=\s]+$/.test(s) && s.length > 64) {
-        var bin = atob(s.replace(/\s/g, ""));
-        var out = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-        return out;
-      }
-    } catch (e) {}
-    return new Uint8Array(0);
-  }
-  if (typeof buf.length === "number" && typeof buf !== "string") {
-    try { return new Uint8Array(buf); } catch (e2) {}
-  }
-  return new Uint8Array(0);
-}
-function hgBufToU8Async(buf) {
-  if (!buf) return Promise.resolve(new Uint8Array(0));
-  if (typeof Blob !== "undefined" && buf instanceof Blob && buf.arrayBuffer) {
-    return buf.arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
-  }
-  return Promise.resolve(hgToU8(buf));
-}
-var _hgDecQueue = [];
-var _hgDecActive = 0;
-var HG_DEC_MAX = 2;
-function hgRunDecQueue() {
-  while (_hgDecActive < HG_DEC_MAX && _hgDecQueue.length) {
-    var job = _hgDecQueue.shift();
-    _hgDecActive++;
-    job.fn().then(function (v) {
-      _hgDecActive--;
-      try { job.resolve(v); } catch (e) {}
-      hgRunDecQueue();
-    }, function (err) {
-      _hgDecActive--;
-      try { job.resolve(""); } catch (e2) {}
-      hgRunDecQueue();
-    });
-  }
-}
-function hgDecryptPoster(encUrl) {
-  encUrl = String(encUrl || "").trim();
-  if (!encUrl) return Promise.resolve("");
-  if (/^blob:/i.test(encUrl)) return Promise.resolve(encUrl);
-  if (_hgPosterCache[encUrl]) return Promise.resolve(_hgPosterCache[encUrl]);
-  return new Promise(function (resolve) {
-    _hgDecQueue.push({
-      resolve: resolve,
-      fn: function () {
-        return hgHttpBytes(encUrl).then(function (buf) {
-          return hgBufToU8Async(buf).then(function (raw) {
-            if (!raw.length) throw new Error("empty image body");
-            if (hgIsPlainImage(raw)) {
-              var url0 = URL.createObjectURL(new Blob([raw], { type: hgDetectMime(raw) }));
-              _hgPosterCache[encUrl] = url0;
-              return url0;
-            }
-            function finish(plain) {
-              var unpadded = hgPkcs7Unpad(plain);
-              if (!hgIsPlainImage(unpadded) && hgIsPlainImage(plain)) unpadded = plain;
-              if (!hgIsPlainImage(unpadded)) throw new Error("decrypt not image");
-              var url = URL.createObjectURL(new Blob([unpadded], { type: hgDetectMime(unpadded) }));
-              _hgPosterCache[encUrl] = url;
-              return url;
-            }
-            // 1) 原生 subtle（快，约几十 ms） 2) 纯 JS（慢，大图数秒）
-            function viaSubtle() {
-              if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject(new Error("no subtle"));
-              var keyBytes = new TextEncoder().encode(HG_AES_KEY);
-              var ivBytes = new TextEncoder().encode(HG_AES_IV);
-              return crypto.subtle.importKey("raw", keyBytes, { name: "AES-CBC" }, false, ["decrypt"])
-                .then(function (key) {
-                  return crypto.subtle.decrypt({ name: "AES-CBC", iv: ivBytes }, key, raw);
-                })
-                .then(function (plainBuf) { return finish(new Uint8Array(plainBuf)); });
-            }
-            function viaPure() {
-              return new Promise(function (resolve, reject) {
-                // 大图放到下一帧，避免卡死 UI
-                setTimeout(function () {
-                  try {
-                    var pure = hgAesCbcDecrypt(raw, HG_AES_KEY, HG_AES_IV);
-                    resolve(finish(pure instanceof Uint8Array ? pure : new Uint8Array(pure)));
-                  } catch (e) { reject(e); }
-                }, 0);
-              });
-            }
-            return viaSubtle().catch(function () { return viaPure(); });
-          });
-        });
-      }
-    });
-    hgRunDecQueue();
-  });
-}
-
-function hgApplyPosterToDom(enc, url) {
-  if (!enc || !url) return;
-  try {
-    var nodes = document.querySelectorAll("img[data-hg-poster]");
-    for (var i = 0; i < nodes.length; i++) {
-      var img = nodes[i];
-      if (img.getAttribute("data-hg-poster") !== enc) continue;
-      img.style.opacity = "1";
-      img.style.display = "block";
-      img.onload = function () {
-        try {
-          img.classList.add("is-ready");
-          var ph = img.parentNode && img.parentNode.querySelector(".ph");
-          if (ph && ph.parentNode) ph.parentNode.removeChild(ph);
-        } catch (e0) {}
-      };
-      img.src = url;
-      img.setAttribute("data-hg-done", "1");
-    }
-  } catch (e) {}
-}
-function hgPrefetchPosters(list) {
-  (list || []).forEach(function (it, idx) {
-    var enc = (it && (it._hgPosterEnc || (it._hg && it.poster))) || "";
-    if (!enc || /^blob:/i.test(enc) || /^data:/i.test(enc)) return;
-    // 明文 CDN 不必预解密，卡片会直接用 hgCoverImgSrc 显示
-    if (typeof hgLooksPlainCover === "function" && hgLooksPlainCover(enc)) return;
-    setTimeout(function () {
-      hgDecryptPoster(enc).then(function (url) {
-        if (!url) return;
-        it.poster = url;
-        it._hgPosterEnc = enc;
-        hgApplyPosterToDom(enc, url);
-      }, function () {});
-    }, idx * 60);
-  });
-}
-
-/* 黄果封面是否为明文 CDN（jpg/png + auth_key），可直接 <img> 显示，不必走 AES 解密队列 */
-function hgLooksPlainCover(u) {
-  u = String(u || "").trim();
-  if (!u || /^blob:/i.test(u) || /^data:/i.test(u)) return /^blob:|^data:/i.test(u);
-  if (!/^https?:\/\//i.test(u)) return false;
-  if (/auth_key=/i.test(u)) return true;
-  if (/pic\.tkzdds\.cn|tkzdds/i.test(u)) return true;
-  if (/\.(jpe?g|png|webp|gif)(\?|#|$)/i.test(u)) return true;
-  return false;
-}
-function hgCoverImgSrc(url) {
-  url = String(url || "").trim();
-  if (!url) return "";
-  if (/^blob:|^data:/i.test(url)) return url;
-  if (window.fm && fm.res) {
-    try { return fm.res(url, { headers: { "Referer": huangguoaiApiBase(null) + "/", "Accept": "image/*" } }); } catch (e) {}
-  }
-  return url;
-}
-
-
-function huangguoaiDecryptCover(url){
-  return hgDecryptPoster(String(url||'').trim());
-}
-function huangguoaiHydrateCovers(list, startOffset){
-  if(!list||!list.length) return;
-  const base=startOffset|0;
-  (list||[]).forEach(function(v, local){
-    if(!v) return;
-    const isHg=!!(v._hgEncCover||v.siteId==='huangguoai'||(v.href&&String(v.href).indexOf('huangguoai://')===0));
-    if(!isHg) return;
-    const enc=v._sitePic||v._hgPosterEnc||'';
-    if(!enc||/^blob:/i.test(enc)||/^data:/i.test(enc)) return;
-    const i=base+local;
-    const cardEl=typeof content!=='undefined'&&content?content.querySelector('.card[data-i="'+i+'"]'):null;
-    const img=cardEl&&cardEl.querySelector('.poster img');
-    if(img){
-      img.setAttribute('data-hg-poster', enc);
-      img.style.opacity='0';
-    }
-    function show(url){
-      if(!url) return;
-      v.pic=url; v._decPic=url; v._hgPosterEnc=enc;
-      try{ hgApplyPosterToDom(enc, url); }catch(e){}
-      if(img){
-        img.setAttribute('data-hg-done','1');
-        img.style.opacity='1';
-        img.style.display='block';
-        img.onerror=null;
-        img.src=url;
-        img.removeAttribute('data-failed');
-        const poster=cardEl&&cardEl.querySelector('.poster');
-        const ph=poster&&poster.querySelector('.noimg');
-        if(ph) ph.remove();
-        try{ window._posterOk&&window._posterOk(img); }catch(e){}
-      }
-    }
-    if(typeof _hgPosterCache!=='undefined' && _hgPosterCache[enc]){
-      show(_hgPosterCache[enc]);
-      return;
-    }
-    setTimeout(function(){
-      hgDecryptPoster(enc).then(function(url){
-        if(url) show(url);
-      }, function(){});
-    }, local*40);
-  });
-}
-
-function huangguoaiApiBase(s){
-  return ((s&&s.apiBase)||HUANGGUOAI_API_DEFAULT).replace(/\/+$/,'');
-}
-function huangguoaiAbs(u, s){
-  u=String(u||'').trim();
-  if(!u) return '';
-  if(/^https?:\/\//i.test(u)) return u;
-  const base=huangguoaiApiBase(s);
-  if(u.startsWith('//')) return 'https:'+u;
-  if(u.startsWith('/')) return base+u;
-  return base+'/'+u;
-}
-
-function huangguoaiToCard(it,s){
-  if(!it) return null;
-  const id=String((it.id!=null?it.id:it.vod_id)||'').trim();
-  if(!id) return null;
-  const title=(typeof clean==='function'?clean:function(x){return String(x||'').trim()})(it.title||it.vod_name||it.name||'');
-  if(!title) return null;
-  const rawCover=(it.cover||it.vod_pic||it.pic||it.poster||it.thumb||'');
-  const pic=huangguoaiAbs(rawCover, s);
-  const ep=it.episode_count||it.total_episodes||'';
-  let remark='';
-  if(it.is_finished) remark='全'+(ep||'')+'集';
-  else if(ep) remark='更新至'+ep+'集';
-  else if(it.score) remark='评分'+it.score;
-  else if(it.remark) remark=String(it.remark);
-  const tags=Array.isArray(it.tags)?it.tags.map(function(t){return String(t||'').trim()}).filter(Boolean):(it.tag?[String(it.tag)]:[]);
-  return {
-    title:title,
-    name:title,
-    pic:pic,
-    _sitePic:pic,
-    _noTmdb:true,
-    _hgEncCover:!!pic,
-    remark:remark,
-    href:'huangguoai://'+id,
-    siteId:(s&&s.id)||'huangguoai',
-    siteName:(s&&s.name)||'黄果',
-    _huangguoaiId:id,
-    _online:true,
-    _tags:tags
-  };
-}
-async function huangguoaiReq(s, path, params){
-  const base=huangguoaiApiBase(s);
-  const q=params||{};
-  const qs=Object.keys(q).filter(k=>q[k]!=null&&q[k]!=='').map(k=>encodeURIComponent(k)+'='+encodeURIComponent(q[k])).join('&');
-  const url=base+path+(qs?('?'+qs):'');
-  try{
-    const fm=await fmReady();
-    if(fm&&fm.req){
-      const r=await fm.req(url,{method:'GET',headers:{'Accept':'application/json','Referer':base+'/'},responseType:'json',timeout:15});
-      if(!r.ok) throw new Error(r.error||('HTTP '+r.status));
-      return typeof r.body==='string'?JSON.parse(r.body):r.body;
-    }
-  }catch(eFm){}
-  const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
-  const timer=setTimeout(function(){ try{ ctrl&&ctrl.abort(); }catch(e){} }, 15000);
-  try{
-    const r=await fetch(url,{
-      method:'GET', mode:'cors', credentials:'omit',
-      headers:{'Accept':'application/json','Referer':base+'/'},
-      signal:ctrl?ctrl.signal:undefined
-    });
-    clearTimeout(timer);
-    if(!r.ok) throw new Error('http '+r.status);
-    return await r.json();
-  }catch(e){
-    clearTimeout(timer);
-    throw e;
-  }
-}
-/* 拉取官网 HTML 列表（分类页 SSR，与官网一致） */
-async function huangguoaiFetchHtml(s, path){
-  const base=huangguoaiApiBase(s);
-  const url=base+path;
-  let html='';
-  // 1) 原生 fetch（官网 CORS 开放）
-  try{
-    const resp=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',headers:{
-      'Accept':'text/html,application/xhtml+xml',
-      'Referer':base+'/'
-    }});
-    if(resp.ok){
-      html=await resp.text();
-      if(html&&html.length>500) return html;
-    }
-  }catch(e1){}
-  // 2) fm.req
-  try{
-    const fm=await fmReady();
-    if(fm&&fm.req){
-      const r=await fm.req(url,{method:'GET',headers:{'Accept':'text/html','Referer':base+'/'},responseType:'text',timeout:20});
-      if(r&&r.ok){
-        html=typeof r.body==='string'?r.body:String(r.body||'');
-        if(html&&html.length>500) return html;
-      }
-    }
-  }catch(e2){}
-  // 3) XHR
-  try{
-    html=await new Promise(function(resolve,reject){
-      try{
-        const xhr=new XMLHttpRequest();
-        xhr.open('GET',url,true);
-        xhr.timeout=20000;
-        try{xhr.setRequestHeader('Accept','text/html');}catch(e){}
-        xhr.onload=function(){ resolve(xhr.status>=200&&xhr.status<300?(xhr.responseText||''):''); };
-        xhr.onerror=function(){ resolve(''); };
-        xhr.ontimeout=function(){ resolve(''); };
-        xhr.send();
-      }catch(e){ resolve(''); }
-    });
-    if(html&&html.length>500) return html;
-  }catch(e3){}
-  return html||'';
-}
-function huangguoaiParseHtmlCards(html,s){
-  /* 优先解析官网 JSON-LD ItemList（与频道页真实列表一致，不含顶部公共热门条） */
-  const out=[]; const seen=new Set();
-  const covers={};
-  try{
-    const reCover1=/href="(?:https?:\/\/[^"]*)?\/detail\/(\d+)\/?"[\s\S]{0,600}?data-src="(https:\/\/pic[^"]+)"/gi;
-    let m;
-    while((m=reCover1.exec(html))){ if(!covers[m[1]]) covers[m[1]]=m[2]; }
-    const reCover2=/data-src="(https:\/\/pic[^"]+)"[\s\S]{0,400}?href="(?:https?:\/\/[^"]*)?\/detail\/(\d+)\/?"/gi;
-    while((m=reCover2.exec(html))){ if(!covers[m[2]]) covers[m[2]]=m[1]; }
-  }catch(eC){}
-  try{
-    const reLd=/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-    let lm;
-    while((lm=reLd.exec(html))){
-      let data=null;
-      try{ data=JSON.parse(lm[1].trim()); }catch(eJ){ continue; }
-      const nodes=[];
-      if(data && Array.isArray(data['@graph'])) nodes.push.apply(nodes, data['@graph']);
-      else if(data) nodes.push(data);
-      for(let ni=0; ni<nodes.length; ni++){
-        const node=nodes[ni];
-        if(!node || node['@type']!=='ItemList') continue;
-        const arr=node.itemListElement||[];
-        for(let i=0;i<arr.length;i++){
-          const it=arr[i]||{};
-          const name=clean(it.name||'');
-          const url=String(it.url||'');
-          const mid=url.match(/\/detail\/(\d+)/);
-          if(!mid || !name) continue;
-          const id=mid[1];
-          if(seen.has(id)) continue;
-          seen.add(id);
-          const card=huangguoaiToCard({id:id, title:name, cover:covers[id]||'', tags:[]}, s);
-          if(card) out.push(card);
-        }
-      }
-    }
-  }catch(eLd){}
-  if(out.length>=6) return out;
-  /* 回退：HTML 卡片正则（可能含顶部公共热门，仍比空列表好） */
-  try{
-    const re=/href="(?:https?:\/\/[^"]*)?\/detail\/(\d+)\/?"[\s\S]{0,500}?data-src="(https:\/\/pic[^"]+)"[\s\S]{0,300}?alt="([^"]*)"/gi;
-    let m;
-    while((m=re.exec(html))){
-      const id=m[1], cover=m[2], title=clean(m[3]||'');
-      if(!id||seen.has(id)||!title) continue;
-      seen.add(id);
-      const card=huangguoaiToCard({id:id, title:title, cover:cover, tags:[]}, s);
-      if(card) out.push(card);
-    }
-  }catch(e2){}
-  if(out.length>=3) return out;
-  /* 再兜底：title 链接 */
-  try{
-    const re3=/href="(?:https?:\/\/[^"]*)?\/detail\/(\d+)\/?"[^>]*>([^<]{2,40})/g;
-    let m;
-    while((m=re3.exec(html))){
-      const id=m[1], title=clean(m[2]||'');
-      if(!id||seen.has(id)||!title||title.length<2) continue;
-      if(/^(首页|详情|更多|查看)/.test(title)) continue;
-      seen.add(id);
-      const card=huangguoaiToCard({id:id, title:title, cover:covers[id]||'', tags:[]}, s);
-      if(card) out.push(card);
-    }
-  }catch(e3){}
-  return out;
-}
-function huangguoaiTagMatch(it, tagName){
-  const want=String(tagName||'').trim();
-  if(!want) return true;
-  const tags=Array.isArray(it&&it.tags)?it.tags:[];
-  if(tags.some(t=>String(t).trim()===want)) return true;
-  const SLUG2CN={dushi:'都市',xiandai:'现代',xiaoyuan:'校园',shunv:'熟女',haomen:'豪门',hougong:'后宫',luanlun:'乱伦',gufeng:'古风',qihuan:'奇幻',zhichang:'职场',yulequan:'娱乐圈',tianchong:'甜宠',nianxia:'年下',jiedi:'姐弟',dananzhu:'大男主',xuanhuan:'玄幻',lingyi:'灵异',wanghong:'网红',sm:'sm',chaonengli:'超能力',xingzhuan:'性转',chongsheng:'重生',xitong:'系统',chuanyue:'穿越'};
-  const cn=SLUG2CN[want]||want;
-  if(cn!==want && tags.some(t=>String(t).trim()===cn)) return true;
-  return false;
-}
-/* 频道 HTML 路径映射（与官网主导航一致） */
-const HUANGGUOAI_HTML_PATH={
-  'ai-duanju':'/ai-duanju/',
-  'ai-manju':'/ai-manju/',
-  'ai-huanlian':'/ai-huanlian/',
-  'ai-mogai':'/ai-mogai/',
-  'rank':'/ranks/hot/',
-  'ranks':'/ranks/hot/',
-  'ranks/hot':'/ranks/hot/'
-};
-
-function huangguoaiDedupeCards(list){
-  if(!list||!list.length) return list||[];
-  const seen=new Set();
-  const out=[];
-  for(let i=0;i<list.length;i++){
-    const x=list[i];
-    if(!x) continue;
-    const id=String(x._huangguoaiId||(String(x.href||'').replace(/^huangguoai:\/\//,''))||x.href||'');
-    if(!id||seen.has(id)) continue;
-    seen.add(id);
-    out.push(x);
-  }
-  return out;
-}
-async function huangguoaiListByHtml(s, path){
-  const html=await huangguoaiFetchHtml(s, path);
-  return huangguoaiParseHtmlCards(html, s);
-}
-async function huangguoaiList(s,cat,pg){
-  const page=Math.max(1,pg|0);
-  const tid=String(cat||'hot').trim();
-  async function apiVideos(sort, p, pageSize){
-    try{
-      const r=await huangguoaiReq(s,'/api/videos',{page:p||page, page_size:pageSize||24, sort:sort||'hot'});
-      return ((r&&r.data&&r.data.items)||[]).map(function(it){return huangguoaiToCard(it,s)}).filter(function(x){return x&&x.title});
-    }catch(e){ return []; }
-  }
-  async function apiRank(p){
-    try{
-      const r=await huangguoaiReq(s,'/api/ranks/hot',{page:p||page});
-      return ((r&&r.data&&r.data.items)||[]).map(function(it){return huangguoaiToCard(it,s)}).filter(function(x){return x&&x.title});
-    }catch(e){ return []; }
-  }
-  // 排行榜
-  if(tid==='rank'||tid==='ranks'||tid==='ranks/hot'){
-    let items=await apiRank(page);
-    if(items.length) return items;
-    try{
-      const cards=await huangguoaiListByHtml(s,'/ranks/hot/'+(page>1?('?page='+page):''));
-      if(cards&&cards.length) return cards;
-    }catch(e){}
-    return await apiVideos('hot', page);
-  }
-  // 官网频道：优先 HTML（内容与官网一致），失败则 API 兜底（保证有内容）
-  if(typeof HUANGGUOAI_HTML_PATH!=='undefined' && HUANGGUOAI_HTML_PATH[tid]){
-    try{
-      const path=HUANGGUOAI_HTML_PATH[tid]+(page>1?('?page='+page):'');
-      const cards=await huangguoaiListByHtml(s, path);
-      if(cards&&cards.length) return cards;
-    }catch(e){ try{ console.warn('[huangguoai html]',tid,e); }catch(e2){} }
-    // 换脸/魔改：标题过滤
-    if(tid==='ai-huanlian'||tid==='ai-mogai'){
-      const prefix=tid==='ai-huanlian'?'AI换脸':'AI魔改';
-      const raw=[]; const seen={};
-      for(let p=1; p<=10 && raw.length<page*24; p++){
-        let batch=[];
-        try{
-          const r=await huangguoaiReq(s,'/api/videos',{page:p, page_size:40, sort:p%2?'new':'hot'});
-          batch=(r&&r.data&&r.data.items)||[];
-        }catch(e){ break; }
-        for(let i=0;i<batch.length;i++){
-          const it=batch[i]; const id=String(it.id||'');
-          if(!id||seen[id]) continue;
-          if(String(it.title||'').indexOf(prefix)<0) continue;
-          seen[id]=1; raw.push(it);
-        }
-      }
-      const mapped=raw.slice((page-1)*24, page*24).map(function(it){return huangguoaiToCard(it,s)}).filter(function(x){return x&&x.title});
-      if(mapped.length) return mapped;
-    }
-    // 最终兜底：热门（总比空白强）
-    return await apiVideos(tid==='ai-manju'?'new':'hot', page);
-  }
-  // 标签
-  let tagSlug='';
-  if(tid.indexOf('tag:')===0) tagSlug=tid.slice(4);
-  else if(tid.indexOf('tag/')===0) tagSlug=tid.slice(4);
-  if(tagSlug){
-    try{
-      const path='/tag/'+encodeURIComponent(tagSlug)+'/'+(page>1?('?page='+page):'');
-      const cards=await huangguoaiListByHtml(s, path);
-      if(cards&&cards.length>=4) return cards;
-    }catch(e){}
-    const SLUG2CN={dushi:'都市',xiandai:'现代',xiaoyuan:'校园',shunv:'熟女',haomen:'豪门',hougong:'后宫',luanlun:'乱伦',gufeng:'古风',qihuan:'奇幻',zhichang:'职场',yulequan:'娱乐圈',tianchong:'甜宠',nianxia:'年下',jiedi:'姐弟',dananzhu:'大男主',xuanhuan:'玄幻',lingyi:'灵异',wanghong:'网红',sm:'sm'};
-    const cn=SLUG2CN[tagSlug]||tagSlug;
-    const need=page*24;
-    const raw=[]; const seen={};
-    for(let p=1; p<=Math.min(12, page+6) && raw.length<need+4; p++){
-      let items=[];
-      try{
-        const r=await huangguoaiReq(s,'/api/videos',{page:p, page_size:40, sort:p%2===0?'new':'hot'});
-        items=((r&&r.data&&r.data.items)||[]);
-      }catch(e){ break; }
-      for(let i=0;i<items.length;i++){
-        const it=items[i]; const id=String((it&&it.id)||'');
-        if(!id||seen[id]) continue;
-        if(typeof huangguoaiTagMatch==='function'){
-          if(!huangguoaiTagMatch(it, cn) && !huangguoaiTagMatch(it, tagSlug)) continue;
-        }
-        seen[id]=1; raw.push(it);
-      }
-    }
-    const mapped=raw.slice((page-1)*24, page*24).map(function(it){return huangguoaiToCard(it,s)}).filter(function(x){return x&&x.title});
-    if(mapped.length) return mapped;
-    return await apiVideos('hot', page);
-  }
-  // 热门 / 最新
-  const sort=(tid==='new'||tid==='latest')?'new':'hot';
-  let items=await apiVideos(sort, page);
-  if(items.length) return items;
-  // API 全挂时试首页 HTML
-  try{
-    const cards=await huangguoaiListByHtml(s, '/');
-    if(cards&&cards.length) return cards;
-  }catch(e){}
-  return [];
-}
-async function huangguoaiSearch(s,q){
-  const kw=String(q||'').trim();
-  if(!kw) return [];
-  const out=[]; const seen=new Set();
-  for(let page=1; page<=6 && out.length<40; page++){
-    for(const sort of (page===1?['hot','new']:['hot'])){
-      let items=[];
-      try{
-        const r=await huangguoaiReq(s,'/api/videos',{page:page, page_size:40, sort:sort});
-        items=((r&&r.data&&r.data.items)||[]);
-      }catch(e){ continue; }
-      for(const it of items){
-        const title=String(it.title||'');
-        const desc=String(it.description||'');
-        const tags=(Array.isArray(it.tags)?it.tags:[]).join(' ');
-        if(title.indexOf(kw)<0 && desc.indexOf(kw)<0 && tags.indexOf(kw)<0) continue;
-        const c=huangguoaiToCard(it,s);
-        if(c&&c._huangguoaiId&&!seen.has(c._huangguoaiId)){ seen.add(c._huangguoaiId); out.push(c); }
-      }
-    }
-  }
-  return out.slice(0,40);
 }
 
 /* ===== 黄雀 FlickReels（www.flickreels.net）短剧：HTML/JSON-LD 解析，在线 m3u8 ===== */
@@ -5013,7 +4091,7 @@ async function flickreelsDetail(v){
       _flickEp:i
     });
   }
-  // 全集挂到每条资源，播放页才能整表推送（对齐黄果）
+  // 全集挂到每条资源，播放页才能整表推送（对齐短剧）
   if(pans.length) pans.forEach(p=>{ p._allEpisodes=pans; });
   // 进详情：只等第 1 集真实 m3u8（秒开推送），其余全集后台高并发补
   async function flickResolveOne(e){
@@ -5046,341 +4124,6 @@ async function flickreelsDetail(v){
     })();
   }
   return {info, pans, filmTitle:info.title};
-}
-
-
-/* ===== 禁果短剧（jinguoduanju.app）===== */
-const JINGUO_API_DEFAULT='https://jinguoduanju.app';
-var _jgToken='';
-var _jgDevice='';
-function jinguoBase(s){
-  return String((s&&s.apiBase)||JINGUO_API_DEFAULT).replace(/\/+$/,'');
-}
-function jinguoUa(){
-  return 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-}
-function jinguoDeviceId(){
-  if(_jgDevice) return _jgDevice;
-  try{ _jgDevice=localStorage.getItem('wo_jg_device')||''; }catch(e){}
-  if(!_jgDevice){
-    _jgDevice='wo'+Math.random().toString(36).slice(2,10);
-    try{ localStorage.setItem('wo_jg_device',_jgDevice); }catch(e2){}
-  }
-  return _jgDevice;
-}
-async function jinguoEnsureToken(s){
-  if(_jgToken) return _jgToken;
-  try{ _jgToken=localStorage.getItem('wo_jg_token')||''; }catch(e){}
-  if(_jgToken) return _jgToken;
-  const base=jinguoBase(s);
-  const r=await req(base+'/api/v1/auth/device',16,false,{
-    method:'POST',
-    headers:{
-      'Content-Type':'application/json',
-      'User-Agent':jinguoUa(),
-      'Origin':base,
-      'Referer':base+'/',
-      'Accept':'application/json'
-    },
-    body:JSON.stringify({deviceId:'h5:'+jinguoDeviceId(),platform:'h5'})
-  });
-  let body=r;
-  try{ if(typeof r==='string') body=JSON.parse(r); }catch(e){}
-  _jgToken=(body&&body.token)||'';
-  if(!_jgToken) throw new Error('禁果无 token');
-  try{ localStorage.setItem('wo_jg_token',_jgToken); }catch(e2){}
-  return _jgToken;
-}
-async function jinguoApiGet(s, path, query){
-  const base=jinguoBase(s);
-  let qs='';
-  if(query){
-    const parts=[];
-    Object.keys(query).forEach(function(k){
-      if(query[k]==null||query[k]==='') return;
-      parts.push(encodeURIComponent(k)+'='+encodeURIComponent(String(query[k])));
-    });
-    if(parts.length) qs='?'+parts.join('&');
-  }
-  async function once(tok){
-    const r=await req(base+'/api/v1'+path+qs,16,false,{
-      headers:{
-        'User-Agent':jinguoUa(),
-        'Origin':base,
-        'Referer':base+'/',
-        'Accept':'application/json',
-        'Authorization':'Bearer '+tok
-      }
-    });
-    try{ return typeof r==='string'?JSON.parse(r):r; }catch(e){ return r; }
-  }
-  let tok=await jinguoEnsureToken(s);
-  try{
-    return await once(tok);
-  }catch(e){
-    // token 失效时清缓存重取一次
-    const msg=String((e&&e.message)||e||'');
-    if(/401|403|token|授权|未登录/i.test(msg)){
-      _jgToken='';
-      try{ localStorage.removeItem('wo_jg_token'); }catch(e2){}
-      tok=await jinguoEnsureToken(s);
-      return await once(tok);
-    }
-    throw e;
-  }
-}
-function jinguoAbs(s,u){
-  u=String(u||'').trim();
-  if(!u) return '';
-  if(/^https?:\/\//i.test(u)) return u;
-  const base=jinguoBase(s);
-  if(u.charAt(0)==='/') return base+u;
-  return base+'/'+u;
-}
-function jinguoToCard(it,s){
-  if(!it) return null;
-  const id=String(it.id||'');
-  if(!id) return null;
-  const ep=it.episodeCount||it.freeEpisodeCount||'';
-  return {
-    title:clean(it.title||id),
-    href:'jinguo://'+id,
-    pic:jinguoAbs(s, it.coverUrl||it.cover||''),
-    remark:ep?('更新至'+ep+'集'):'禁果',
-    siteId:(s&&s.id)||'jinguo',
-    siteName:(s&&s.name)||'禁果',
-    _jinguoId:id,
-    _jg:true,
-    _online:true,
-    _noTmdb:true
-  };
-}
-function jinguoCatQuery(cat){
-  const c=String(cat||'heat');
-  const q={page:1,pageSize:24};
-  if(c==='heat'||c==='热度') q.sort='heat';
-  else if(c==='latest'||c==='最新') q.sort='latest';
-  else if(c==='landing'||c==='首页推荐') return {landing:true};
-  else if(c==='nav_all'||c==='全部') q.navigationId=2;
-  else if(c==='nav_original'||c==='原创精品') q.navigationId=7;
-  else if(c==='nav_single'||c==='单体作品') q.navigationId=3;
-  else if(c==='nav_anime'||c==='动漫改编') q.navigationId=6;
-  else if(c==='nav_movie'||c==='影视改编') q.navigationId=5;
-  else if(c==='len_multi'||c==='多集') q.length='multi';
-  else if(c==='len_single'||c==='单集') q.length='single';
-  else q.sort='heat';
-  return q;
-}
-async function jinguoList(s,cat,pg){
-  const page=Math.max(1,pg|0);
-  const meta=jinguoCatQuery(cat);
-  if(meta.landing){
-    const data=await jinguoApiGet(s,'/landing',{});
-    let list=(data&&data.dramas)||[];
-    if(!Array.isArray(list)) list=[];
-    const size=24;
-    return list.slice((page-1)*size, page*size).map(it=>jinguoToCard(it,s)).filter(Boolean);
-  }
-  const q=Object.assign({}, meta, {page:page, pageSize:24});
-  const data=await jinguoApiGet(s,'/dramas',q);
-  let list=Array.isArray(data)?data:((data&&(data.list||data.dramas||data.items))||[]);
-  if(!Array.isArray(list)) list=[];
-  // API 有时一次吐全量（>pageSize），本地按页切片；若已是分页结果则不再二次切片
-  const size=24;
-  if(list.length>size){
-    list=list.slice((page-1)*size, page*size);
-  }
-  return list.map(it=>jinguoToCard(it,s)).filter(Boolean);
-}
-async function jinguoSearch(s,q){
-  const kw=String(q||'').trim();
-  if(!kw) return [];
-  try{
-    const data=await jinguoApiGet(s,'/dramas',{page:1,pageSize:40,sort:'heat',q:kw});
-    let list=Array.isArray(data)?data:((data&&(data.list||data.dramas))||[]);
-    if(!Array.isArray(list)) list=[];
-    // 无搜索接口时本地过滤热度列表
-    list=list.filter(function(it){ return String(it.title||'').indexOf(kw)>=0; }).slice(0,40);
-    return list.map(it=>jinguoToCard(it,s)).filter(Boolean);
-  }catch(e){ return []; }
-}
-async function jinguoFetchPlay(s, episodeId){
-  episodeId=String(episodeId||'').trim();
-  if(!episodeId) return '';
-  const play=await jinguoApiGet(s,'/episodes/'+encodeURIComponent(episodeId)+'/play');
-  return String((play&&(play.videoUrl||play.url))||'').trim();
-}
-async function jinguoDetail(v){
-  const id=String((v&&(v._jinguoId||v._jgId||String(v.href||'').replace(/^jinguo:\/\//,'')))||'').trim();
-  const s=SITES.find(x=>x.id==='jinguo')||{apiBase:JINGUO_API_DEFAULT,name:'禁果'};
-  let info={title:(v&&v.title)||'',pic:(v&&v.pic)||'',desc:'',siteName:s.name||'禁果',typeName:'短剧',cls:'短剧'};
-  let pans=[];
-  if(!id) return {info,pans,filmTitle:info.title};
-  try{
-    const data=await jinguoApiGet(s,'/dramas/'+encodeURIComponent(id));
-    const drama=(data&&data.drama)||{};
-    const eps=(data&&data.episodes)||[];
-    info={
-      title:clean(drama.title||v.title||id),
-      pic:jinguoAbs(s, drama.coverUrl||v.pic||''),
-      desc:clean((data&&data.description)||''),
-      siteName:s.name||'禁果',
-      typeName:'短剧',
-      cls:'短剧',
-      remarks:drama.episodeCount?('全'+drama.episodeCount+'集'):''
-    };
-    for(let i=0;i<eps.length;i++){
-      const ep=eps[i];
-      const n=ep.number||(i+1);
-      pans.push({
-        name:clean(ep.title||('第'+n+'集')),
-        title:clean(ep.title||('第'+n+'集')),
-        url:'jinguo-play://'+id+'/'+String(ep.id||''),
-        type:'在线',
-        flag:'禁果',
-        siteName:'禁果',
-        _online:true,
-        _jg:true,
-        _jinguo:true,
-        _jinguoId:id,
-        _jgEpId:String(ep.id||''),
-        _jgEp:n
-      });
-    }
-    if(!pans.length){
-      pans.push({
-        name:'第1集',title:'第1集',url:'jinguo-play://'+id+'/',
-        type:'在线',flag:'禁果',siteName:'禁果',
-        _online:true,_jg:true,_jinguo:true,_jinguoId:id,_jgEpId:'',_jgEp:1
-      });
-    }
-    if(pans.length) pans.forEach(p=>{ p._allEpisodes=pans; });
-    // 进详情预解析：先等第 1 集，其余后台
-    async function resolveOne(e){
-      try{
-        if(!e||/^https?:\/\//i.test(String(e.url||''))) return;
-        if(!e._jgEpId) return;
-        const real=await jinguoFetchPlay(s, e._jgEpId);
-        if(real){ e.url=real; e._online=true; }
-      }catch(e1){}
-    }
-    if(pans[0]) await resolveOne(pans[0]);
-    const pending=pans.filter(e=>e&&!/^https?:\/\//i.test(String(e.url||'')));
-    if(pending.length){
-      (async function(){
-        try{
-          const queue=pending.slice();
-          const workers=Array.from({length:Math.min(8,queue.length)}, async function(){
-            while(queue.length){
-              const e=queue.shift();
-              if(e) await resolveOne(e);
-            }
-          });
-          await Promise.all(workers);
-        }catch(e2){}
-      })();
-    }
-  }catch(e){
-    console&&console.warn&&console.warn('[jinguo detail]',e);
-  }
-  return {info,pans,filmTitle:info.title};
-}
-
-
-async function huangguoaiPlayUrl(s, vid, ep){
-  const epn=ep||1;
-  // 源站 play 接口通常只给一条 HLS；尝试带清晰度参数，有则取更优
-  const attempts=[
-    {ep:epn, quality:'1080'},
-    {ep:epn, quality:'hd'},
-    {ep:epn, definition:'high'},
-    {ep:epn}
-  ];
-  let best='';
-  for(let i=0;i<attempts.length;i++){
-    try{
-      const r=await huangguoaiReq(s,'/api/videos/'+encodeURIComponent(vid)+'/play', attempts[i]);
-      const d=(r&&r.data)||{};
-      const u=String(d.video_url||d.play_url||d.url||'').trim();
-      if(!u) continue;
-      // 优先带 1080/hd 字样或更长 auth 链（多为高码）
-      if(!best) best=u;
-      if(/1080|2160|hd|high/i.test(u) || u.length>best.length){ best=u; break; }
-      // 第一次非空已够用时，若无清晰度参数命中则继续试
-      if(i>=attempts.length-2 && best) break;
-    }catch(e){}
-  }
-  return best;
-}
-async function huangguoaiDetail(v){
-  const vodId=String((v&&(v._huangguoaiId||(String(v.href||'').replace(/^huangguoai:\/\//,''))))||'').trim();
-  if(!vodId) return {info:{title:v&&v.title||'',pic:v&&v.pic||'',desc:'',siteName:'黄果'},pans:[]};
-  const s=SITES.find(x=>x.id==='huangguoai')||{apiBase:HUANGGUOAI_API_DEFAULT,name:'黄果'};
-  let info={title:v.title||'',pic:v.pic||v._sitePic||'',desc:'',siteName:s.name||'黄果'};
-  let pans=[];
-  try{
-    const r=await huangguoaiReq(s,'/api/videos/'+encodeURIComponent(vodId));
-    const d=(r&&r.data)||{};
-    const cover=huangguoaiAbs(d.cover||v.pic||v._sitePic||'', s);
-    info={
-      title:clean(d.title||v.title||''),
-      pic:cover,
-      desc:clean(d.description||''),
-      siteName:s.name||'黄果',
-      actor:'',
-      director:'',
-      year:'',
-      area:'',
-      remarks:d.is_finished?('全'+(d.total_episodes||d.episode_count||'')+'集'):('更新至'+(d.episode_count||'')+'集'),
-      typeName:(d.breadcrumb&&d.breadcrumb[0]&&d.breadcrumb[0].name)||'短剧',
-      cls:(d.breadcrumb&&d.breadcrumb[0]&&d.breadcrumb[0].name)||'短剧',
-      score:d.score||''
-    };
-    try{
-      if(cover){
-        v.pic=cover; v._sitePic=cover; v._noTmdb=true; v._hgEncCover=true;
-        if(v._tmdbFull) delete v._tmdbFull;
-        if(v._tmdbPoster) delete v._tmdbPoster;
-        // 预解密详情封面
-        huangguoaiDecryptCover(cover).then(u=>{
-          if(u&&_currentDetailItem===v){
-            v._decPic=u; v.pic=u;
-            try{
-              const bg=document.getElementById('detHeroBgA');
-              if(bg) bg.style.backgroundImage='url("'+u+'")';
-              const img=document.getElementById('detHeroImg');
-              if(img){ img.src=u; img.classList.add('loaded'); }
-            }catch(e){}
-          }
-        }).catch(()=>{});
-      }
-    }catch(eSync){}
-    const eps=Array.isArray(d.episodes)?d.episodes:[];
-    if(eps.length){
-      for(const ep of eps){
-        const n=ep.ep_num||ep.episode||1;
-        const name=clean(ep.title||('第'+n+'集'))||('第'+n+'集');
-        pans.push({
-          name:name, title:name,
-          url:'huangguoai-play://'+vodId+'/'+n,
-          type:'最高画质', flag:'黄果', siteName:info.siteName,
-          _online:true, _huangguoai:true, _huangguoaiId:vodId, _huangguoaiEp:n
-        });
-      }
-    }else{
-      const u=String(d.video_url||'').trim();
-      if(u){
-        pans.push({
-          name:'第1集', title:'第1集', url:u, type:'最高画质', flag:'黄果',
-          siteName:info.siteName, _online:true, _huangguoai:true, _huangguoaiId:vodId, _huangguoaiEp:1
-        });
-      }
-    }
-    if(pans.length>1) pans.forEach(p=>{ p._allEpisodes=pans; });
-  }catch(e){
-    console&&console.warn&&console.warn('[huangguoai detail]',e);
-  }
-  return {info,pans,filmTitle:info.title};
 }
 
 
@@ -7310,47 +6053,6 @@ function rouvidParseEpisodes(html){
   return null;
 }
 
-async function rouvidPlayViaHuangguo(refOrUrl, ep){
-  // ref: https://huangguoai.com/video/10710/
-  try{
-    const m=String(refOrUrl||'').match(/huangguoai\.com\/video\/(\d+)/i);
-    if(!m) return null;
-    const vid=m[1];
-    const s=SITES.find(x=>x.id==='huangguoai')||{apiBase:'https://huangguoai.com',name:'黄果'};
-    if(typeof huangguoaiPlayUrl==='function'){
-      const u=await huangguoaiPlayUrl(s, vid, ep||1);
-      if(u) return u;
-    }
-    // 直请求兜底
-    const base=(s.apiBase||'https://huangguoai.com').replace(/\/+$/,'');
-    const r=await get({id:'huangguoai',domains:[base]}, base+'/api/videos/'+vid+'/play?ep='+(ep||1), 12, true, {headers:{'Accept':'application/json','Referer':base+'/'}});
-    let d=null;
-    try{ d=JSON.parse(r.html||'{}'); }catch(e){ d={}; }
-    const data=(d&&d.data)||d||{};
-    return String(data.video_url||data.play_url||data.url||'').trim()||null;
-  }catch(e){ return null; }
-}
-async function rouvidHuangguoEpisodes(refOrUrl){
-  try{
-    const m=String(refOrUrl||'').match(/huangguoai\.com\/video\/(\d+)/i);
-    if(!m) return [];
-    const vid=m[1];
-    const base='https://huangguoai.com';
-    const r=await get({id:'huangguoai',domains:[base]}, base+'/api/videos/'+vid, 12, true, {headers:{'Accept':'application/json','Referer':base+'/'}});
-    let d=null;
-    try{ d=JSON.parse(r.html||'{}'); }catch(e){ d={}; }
-    const data=(d&&d.data)||{};
-    const eps=data.episodes||[];
-    return (eps||[]).map(function(ep){
-      return {
-        episode:ep.ep_num||ep.episode||0,
-        title:ep.title||('第'+(ep.ep_num||'')+'集'),
-        duration:ep.duration||0,
-        huangguoVid:vid
-      };
-    }).filter(x=>x.episode>0);
-  }catch(e){ return []; }
-}
 async function hsexList(s, cat, pg){
   pg=Math.max(1, parseInt(pg,10)||1);
   let c=String(cat||'watching').replace(/^hsex:/,'').replace(/^rouvid:/,'');
@@ -7520,106 +6222,31 @@ function av591ExtractPlay(html){
 }
 
 
-/* ===== 短剧：黄豆 / 黄果 / 黄雀 / 禁果 合并（一级源、二级各自分类）===== */
+/* ===== 短剧：黄雀 FlickReels（一级源、二级分类）=====
+ * 黄豆/黄果/禁果 2026-12-27 Mason 定版全站删除。 */
 function _duanjuParseCat(cat){
   const c=String(cat||'').trim();
-  if(c.indexOf('hd:')===0) return {src:'hd', id:c.slice(3)||'all'};
-  if(c.indexOf('hga:')===0) return {src:'hga', id:c.slice(4)||'hot'};
   if(c.indexOf('hq:')===0) return {src:'hq', id:c.slice(3)||'home'};
-  if(c.indexOf('jg:')===0) return {src:'jg', id:c.slice(3)||'heat'};
-  if(c==='hd') return {src:'hd', id:'all'};
-  if(c==='hga') return {src:'hga', id:'hot'};
   if(c==='hq') return {src:'hq', id:'home'};
-  if(c==='jg') return {src:'jg', id:'heat'};
-  return {src:'hd', id:c||'all'};
+  return {src:'hq', id:c||'home'};
 }
 async function duanjuList(s, cat, pg){
   const parsed=_duanjuParseCat(cat);
-  if((parsed.src==='hd'||parsed.src==='hga'||parsed.src==='hq')&&typeof _netShouldShowOverseas==='function'&&!_netShouldShowOverseas()){
-    return [];
-  }
-  if(parsed.src==='hd'){
-    const sub=SITES.find(x=>x.id==='huangdou')||{id:'huangdou',type:'huangdou',apiBase:'https://hd.920410.xyz',name:'黄豆'};
-    try{
-      const list=await huangdouList(sub, parsed.id, pg)||[];
-      return list.map(c=>{ c.siteId=c.siteId||'huangdou'; c.siteName=c.siteName||'黄豆'; c._noTmdb=true; return c; });
-    }catch(e){ return []; }
-  }
-  if(parsed.src==='hga'){
-    const sub=SITES.find(x=>x.id==='huangguoai')||{id:'huangguoai',type:'huangguoai',apiBase:'https://huangguoai.com',name:'黄果'};
-    try{
-      let list=await huangguoaiList(sub, parsed.id, pg)||[];
-      if(typeof huangguoaiDedupeCards==='function') list=huangguoaiDedupeCards(list);
-      return list.map(c=>{ c.siteId=c.siteId||'huangguoai'; c.siteName=c.siteName||'黄果'; c._noTmdb=true; return c; });
-    }catch(e){ return []; }
-  }
-  if(parsed.src==='hq'){
-    const sub=SITES.find(x=>x.id==='flickreels')||{id:'flickreels',type:'flickreels',apiBase:'https://www.flickreels.net',name:'黄雀'};
-    try{
-      const list=await flickreelsList(sub, parsed.id, pg)||[];
-      return list.map(c=>{ c.siteId=c.siteId||'flickreels'; c.siteName=c.siteName||'黄雀'; c._noTmdb=true; return c; });
-    }catch(e){ return []; }
-  }
-  if(parsed.src==='jg'){
-    const sub=SITES.find(x=>x.id==='jinguo')||{id:'jinguo',type:'jinguo',apiBase:'https://jinguoduanju.app',name:'禁果'};
-    try{
-      const list=await jinguoList(sub, parsed.id, pg)||[];
-      return list.map(c=>{ c.siteId=c.siteId||'jinguo'; c.siteName=c.siteName||'禁果'; c._noTmdb=true; return c; });
-    }catch(e){ return []; }
-  }
-  return [];
+  if(typeof _netShouldShowOverseas==='function'&&!_netShouldShowOverseas()) return [];
+  const sub=SITES.find(x=>x.id==='flickreels')||{id:'flickreels',type:'flickreels',apiBase:'https://www.flickreels.net',name:'黄雀'};
+  try{
+    const list=await flickreelsList(sub, parsed.id, pg)||[];
+    return list.map(c=>{ c.siteId=c.siteId||'flickreels'; c.siteName=c.siteName||'黄雀'; c._noTmdb=true; return c; });
+  }catch(e){ return []; }
 }
 async function duanjuSearch(s, q){
-  const hd=SITES.find(x=>x.id==='huangdou');
-  const hga=SITES.find(x=>x.id==='huangguoai');
   const hq=SITES.find(x=>x.id==='flickreels');
-  const jg=SITES.find(x=>x.id==='jinguo');
   const allowOs=(typeof _netShouldShowOverseas==='function')?_netShouldShowOverseas():false;
-  const tasks=[];
-  if(allowOs&&hd){
-    tasks.push((async()=>{
-      try{
-        const list=await huangdouSearch(hd,q)||[];
-        return list.map(c=>{ c.siteId=c.siteId||'huangdou'; c.siteName=c.siteName||'黄豆'; c._noTmdb=true; return c; });
-      }catch(e){ return []; }
-    })());
-  }
-  if(allowOs&&hga){
-    tasks.push((async()=>{
-      try{
-        let list=await huangguoaiSearch(hga,q)||[];
-        if(typeof huangguoaiDedupeCards==='function') list=huangguoaiDedupeCards(list);
-        return list.map(c=>{ c.siteId=c.siteId||'huangguoai'; c.siteName=c.siteName||'黄果'; c._noTmdb=true; return c; });
-      }catch(e){ return []; }
-    })());
-  }
-  if(allowOs&&hq){
-    tasks.push((async()=>{
-      try{
-        const list=await flickreelsSearch(hq,q)||[];
-        return list.map(c=>{ c.siteId=c.siteId||'flickreels'; c.siteName=c.siteName||'黄雀'; c._noTmdb=true; return c; });
-      }catch(e){ return []; }
-    })());
-  }
-  if(jg){
-    tasks.push((async()=>{
-      try{
-        const list=await jinguoSearch(jg,q)||[];
-        return list.map(c=>{ c.siteId=c.siteId||'jinguo'; c.siteName=c.siteName||'禁果'; c._noTmdb=true; return c; });
-      }catch(e){ return []; }
-    })());
-  }
-  const parts=await Promise.all(tasks);
-  const out=[]; const seen=new Set();
-  for(const list of parts){
-    for(const c of (list||[])){
-      const k=c.href||c.title||'';
-      if(!k||seen.has(k)) continue;
-      seen.add(k);
-      out.push(c);
-    }
-  }
-  return out.slice(0,80);
+  if(!allowOs||!hq) return [];
+  try{
+    const list=await flickreelsSearch(hq,q)||[];
+    return list.map(c=>{ c.siteId=c.siteId||'flickreels'; c.siteName=c.siteName||'黄雀'; c._noTmdb=true; return c; }).slice(0,80);
+  }catch(e){ return []; }
 }
 
 async function fetchCatList(s,cat,pg){
@@ -7636,10 +6263,7 @@ async function fetchCatList(s,cat,pg){
   if(s.type==='gz360'||s.id==='gz360') return gz360List(s,cat,pg);
   if(s.type==='jinpai'||s.id==='jinpai') return jinpaiList(s,cat,pg);
   if(s.type==='duanju'||s.id==='duanju') return duanjuList(s,cat,pg);
-  if(s.type==='huangdou'||s.id==='huangdou') return huangdouList(s,cat,pg);
-  if(s.type==='huangguoai'||s.id==='huangguoai') return huangguoaiList(s,cat,pg).then(function(list){return typeof huangguoaiDedupeCards==='function'?huangguoaiDedupeCards(list):list;});
   if(s.type==='flickreels'||s.id==='flickreels') return flickreelsList(s,cat,pg);
-  if(s.type==='jinguo'||s.id==='jinguo') return jinguoList(s,cat,pg);
   if(s.type==='xsite'||s.id==='xsite') return xsiteList(s,cat,pg);
   if(s.type==='adultx'||(s.id==='madou'&&s.type==='adultx')) return adultxList(s,cat,pg);
   if(s.type==='chigua57'||s.id==='cg57') return chigua57List(s,cat,pg);
@@ -7749,10 +6373,7 @@ async function searchSite(s,q,timeoutSec=16){
   if(s.type==='gz360'||s.id==='gz360') return gz360Search(s,q);
   if(s.type==='jinpai'||s.id==='jinpai') return jinpaiSearch(s,q);
   if(s.type==='duanju'||s.id==='duanju') return duanjuSearch(s,q);
-  if(s.type==='huangdou'||s.id==='huangdou') return huangdouSearch(s,q);
-  if(s.type==='huangguoai'||s.id==='huangguoai') return huangguoaiSearch(s,q).then(function(list){return typeof huangguoaiDedupeCards==='function'?huangguoaiDedupeCards(list):list;});
   if(s.type==='flickreels'||s.id==='flickreels') return flickreelsSearch(s,q);
-  if(s.type==='jinguo'||s.id==='jinguo') return jinguoSearch(s,q);
   if(s.type==='xsite'||s.id==='xsite') return xsiteSearch(s,q);
   if(s.type==='adultx'||(s.id==='madou'&&s.type==='adultx')) return adultxSearch(s,q);
   if(s.type==='chigua57'||s.id==='cg57') return chigua57Search(s,q);
@@ -9523,23 +8144,11 @@ async function posterFallback(i){
   const poster=content.querySelector(`.card[data-i="${i}"] .poster`);
   if(!poster||poster.dataset.fb)return; poster.dataset.fb='1';
   const v=(last||[])[i]; if(!v||!v.title)return;
-  // 黄果：只用站源封面，失败也不用 TMDB（会货不对板）
-  if(v._noTmdb || v.siteId==='huangguoai' || v.siteId==='flickreels' || v.siteId==='jinguo' || v.siteId==='cg57' || v.siteId==='huangdou' || v.siteId==='madou' || v.siteId==='badnews' || (v.href&&(String(v.href).indexOf('huangguoai://')===0||String(v.href).indexOf('__removed_mj://')===0||String(v.href).indexOf('__removed_hg://')===0||String(v.href).indexOf('huangdou://')===0||String(v.href).indexOf('flickreels://')===0||String(v.href).indexOf('jinguo://')===0||String(v.href).indexOf('chigua57://')===0))){
-    const sitePic=(v._sitePic||v.pic||v._hgPosterEnc||'').trim();
+  // 只用站源封面的源，失败也不用 TMDB（会货不对板）
+  if(v._noTmdb || v.siteId==='flickreels' || v.siteId==='cg57' || v.siteId==='madou' || v.siteId==='badnews' || (v.href&&(String(v.href).indexOf('__removed_mj://')===0||String(v.href).indexOf('__removed_hg://')===0||String(v.href).indexOf('flickreels://')===0||String(v.href).indexOf('chigua57://')===0))){
+    const sitePic=(v._sitePic||v.pic||'').trim();
     if(sitePic && !isWeakPic(sitePic)){
-      try{
-        // 黄果封面是 AES 加密图，必须先解密再贴
-        if(v.siteId==='huangguoai'||v._hgEncCover||(v.href&&String(v.href).indexOf('huangguoai://')===0)){
-          if(typeof huangguoaiHydrateCovers==='function'){
-            huangguoaiHydrateCovers([v], i);
-          }else if(typeof huangguoaiDecryptCover==='function'){
-            const u=await huangguoaiDecryptCover(sitePic);
-            if(u) await posterTrySet(i, u, v.href);
-          }
-        }else{
-          await posterTrySet(i, sitePic, v.href);
-        }
-      }catch(e){}
+      try{ await posterTrySet(i, sitePic, v.href); }catch(e){}
     }
     return;
   }
@@ -9588,8 +8197,6 @@ window._posterOk=function(img){
 };
 window._posterFail=function(img){
   if(!img||img.dataset.failed)return;
-  // 黄果加密封面：等解密，不立刻占位/TMDB
-  if(img.getAttribute('data-hg-poster') && img.getAttribute('data-hg-done')!=='1') return;
   // 吃瓜：等 Referer 代理，禁止立刻换成「溜溜」（否则封面先出再闪掉）
   if(img.getAttribute('data-cg51-src') && img.dataset.cg51Done!=='1' && !img.getAttribute('src')) return;
   if(img.getAttribute('data-cg57-src') && img.getAttribute('data-cg57-done')!=='1'){
@@ -9639,8 +8246,8 @@ async function enhanceGridPosters(list, startOffset){
       const v=list[local];
       if(!v||!v.title)continue;
       const hasOwnPic = !!(v.pic && !isWeakPic(v.pic));
-      // 黄果等短剧站自带封面，无需也不应走 TMDB 补图（会匹配到无关影视）
-      if(v._noTmdb || ['huangguoai','cg57','huangdou','madou','badnews','xsite','bat','peach','missav'].indexOf(v.siteId)>=0 || (v.href&&(/^(huangguoai|hongguo|huangdou|manju|chigua57|madou|bat|peach|missav):\/\//i.test(String(v.href))||/57cg4\.com\/events\//i.test(String(v.href))))){
+      // 短剧站自带封面，无需也不应走 TMDB 补图（会匹配到无关影视）
+      if(v._noTmdb || ['cg57','madou','badnews','xsite','bat','peach','missav'].indexOf(v.siteId)>=0 || (v.href&&(/^(hongguo|manju|chigua57|madou|bat|peach|missav):\/\//i.test(String(v.href))||/57cg4\.com\/events\//i.test(String(v.href))))){
         continue;
       }
       // 无论有没有站源图，都解析一次 TMDB 并挂到条目上，供详情页直接复用
@@ -9938,7 +8545,7 @@ async function playPan(p){
     addHistory(_currentDetailItem);
     // 在线分集：记下看到第几集（瓜子/金牌/有 _allEpisodes 的源）
     try{
-      const online=!!(p&&(p._online||p._hongguo||p._huangdou||p._huangguoai||p._manju||p._jinpai||p._jg||p._jinguo||p._allEpisodes||p.type==='最高画质'||p.type==='在线'));
+      const online=!!(p&&(p._online||p._hongguo||p._manju||p._jinpai||p._allEpisodes||p.type==='最高画质'||p.type==='在线'));
       if(online) markHistoryProgress(_currentDetailItem, p);
     }catch(e){}
   }
@@ -9973,34 +8580,7 @@ async function playPan(p){
   // 网盘类型绝不走在线分支
   const _isPanType=/夸克|阿里|百度|迅雷|UC|天翼|移动|115|123|pikpak|磁[力链]|quark|aliyun|baidu|xunlei|magnet/i.test(String(p.type||p._plat||''));
   // 在线直链（麻豆 / 瓜子 / 金牌 m3u8）：参考原版，用 vodInline 推海报/片名/线路到原生播放页
-  if(!_isPanType && (p._online || p._hongguo || p._huangdou || p._huangguoai || p._manju || p._jinpai || p._flickreels || p.type==='在线' || p.type==='最高画质' || /\.m3u8(\?|$)/i.test(String(u)) || /hg\.920410\.xyz\/api\/play/i.test(String(u)) || /mjapi\.uou\.qzz\.io\/api\/play/i.test(String(u)) || /hd\.920410\.xyz\/api\/play/i.test(String(u)) || /^huangguoai-play:\/\//i.test(String(u)) || /^flickreels-play:\/\//i.test(String(u)))){
-    // 黄果：占位链换成即时 m3u8（带时效签名）；有全集则并行解析
-    if(p._huangguoai || /^huangguoai-play:\/\//i.test(String(u||''))){
-      try{
-        const sHg=SITES.find(x=>x.id==='huangguoai')||{apiBase:HUANGGUOAI_API_DEFAULT,name:'黄果'};
-        let vid=p._huangguoaiId, ep=p._huangguoaiEp||1;
-        const m=String(u||'').match(/^huangguoai-play:\/\/([^\/]+)\/(\d+)/i);
-        if(m){ vid=m[1]; ep=parseInt(m[2],10)||1; }
-        const all=(p._allEpisodes||[]).filter(e=>e&&(e._huangguoai||/^huangguoai-play:\/\//i.test(String(e.url||''))));
-        if(vid && all.length>1){
-          await Promise.all(all.map(async function(e){
-            try{
-              const n=e._huangguoaiEp||((String(e.url||'').match(/\/(\d+)$/)||[])[1])||1;
-              const real=await huangguoaiPlayUrl(sHg, e._huangguoaiId||vid, n);
-              if(real){ e.url=real; }
-            }catch(e1){}
-          }));
-          if(p.url && all.indexOf(p)>=0) u=p.url;
-          else {
-            const real=await huangguoaiPlayUrl(sHg, vid, ep);
-            if(real){ u=real; p.url=real; }
-          }
-        }else if(vid){
-          const real=await huangguoaiPlayUrl(sHg, vid, ep);
-          if(real){ u=real; p.url=real; }
-        }
-      }catch(eHg){ console&&console.warn&&console.warn('[huangguoai play]',eHg); }
-    }
+  if(!_isPanType && (p._online || p._hongguo || p._manju || p._jinpai || p._flickreels || p.type==='在线' || p.type==='最高画质' || /\.m3u8(\?|$)/i.test(String(u)) || /hg\.920410\.xyz\/api\/play/i.test(String(u)) || /mjapi\.uou\.qzz\.io\/api\/play/i.test(String(u))  || /^flickreels-play:\/\//i.test(String(u)))){
     if(p._shareUrl){
       try{
         const fresh=await madouResolveShare(p._shareUrl);
@@ -10069,7 +8649,7 @@ async function playPan(p){
       // 永不打开网页
     }catch(eR){ try{console.warn('[rou07 play]',eR)}catch(e2){} }
   }
-  if(p&&(p._hsex||p._rouvid||p.siteId==='hsex'||p.siteName==='肉视频')&&!p._huangguoai&&!p._huangdou&&!/^huangguoai-play:\/\//i.test(String(u||''))){
+  if(p&&(p._hsex||p._rouvid||p.siteId==='hsex'||p.siteName==='肉视频')){
     try{
       // 官网兜底 pan（详情页解析真实 m3u8 失败时产生）：url 是网页不是视频流，
       // 绝不能当在线视频推给原生播放器（会「点播放没反应」）。对齐 18AV/里番：直接开网页。
@@ -10182,7 +8762,7 @@ async function playPan(p){
       }
     }catch(eLf){ try{console.warn('[lifan play]',eLf)}catch(e2){} }
   }
-  // 黄雀 FlickReels：占位链换成真实 m3u8；有全集则并行解析后整表推送（对齐黄果）
+  // 黄雀 FlickReels：占位链换成真实 m3u8；有全集则并行解析后整表推送（对齐短剧）
   if(p&&(p._flickreels||p.siteName==='黄雀'||String(p.url||'').indexOf('flickreels-play://')===0||String(pageUrl||'').indexOf('flickreels://')===0)){
     try{
       const sFl=SITES.find(x=>x.id==='flickreels')||{name:'黄雀'};
@@ -10240,55 +8820,6 @@ async function playPan(p){
     }catch(e){ try{console.warn('[flickreels play]',e)}catch(e2){} }
   }
 
-  // 禁果短剧：占位链换真实地址，全集推送
-  if(p&&(p._jg||p._jinguo||p.siteName==='禁果'||String(p.url||'').indexOf('jinguo-play://')===0||String(pageUrl||'').indexOf('jinguo://')===0||item.siteId==='jinguo')){
-    try{
-      const sJg=SITES.find(x=>x.id==='jinguo')||{apiBase:JINGUO_API_DEFAULT,name:'禁果'};
-      const all=(p._allEpisodes||[]).filter(e=>e&&(e._jg||e._jinguo||e._jgEpId));
-      async function jgResolveOne(e){
-        try{
-          if(!e) return;
-          if(/^https?:\/\//i.test(String(e.url||''))) return;
-          const eid=e._jgEpId||'';
-          if(!eid) return;
-          const real=await jinguoFetchPlay(sJg, eid);
-          if(real){ e.url=real; e._online=true; e._jg=true; }
-        }catch(e1){}
-      }
-      if(!/^https?:\/\//i.test(String(p.url||''))){
-        await jgResolveOne(p);
-        if(p.url) u=p.url;
-      }else{
-        u=p.url;
-      }
-      if(all.length>1){
-        all.forEach(function(e){
-          if(e&&p&&String(e._jgEpId||'')===String(p._jgEpId||'') && /^https?:\/\//i.test(String(p.url||''))) e.url=p.url;
-        });
-        const queue=all.filter(e=>e&&!/^https?:\/\//i.test(String(e.url||'')));
-        if(queue.length){
-          // 尽量补全集再推送，最多等 2.5s
-          try{
-            const workers=Array.from({length:Math.min(8,queue.length)}, async function(){
-              while(queue.length){
-                const e=queue.shift();
-                if(e) await jgResolveOne(e);
-              }
-            });
-            await Promise.race([
-              Promise.all(workers),
-              new Promise(function(res){ setTimeout(res, 2500); })
-            ]);
-          }catch(e2){}
-        }
-      }
-      if(/^https?:\/\//i.test(String(p.url||u||''))){
-        p._online=true; p._jg=true; p._jinguo=true;
-        if(p.url) u=p.url;
-      }
-    }catch(e){ try{console.warn('[jinguo play]',e)}catch(e2){} }
-  }
-
 const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai://')===0 || item.siteId==='jinpai');
     const isGz=!isJinpai && !!(p.siteName==='瓜子' || pageUrl.indexOf('gz360')>=0 || /eny7kg|decry\/vd|wjm\./i.test(u));
     const isFlick=!!(p._flickreels || p.siteName==='黄雀' || pageUrl.indexOf('flickreels')>=0 || /flickreels\.net|zshipricf\.farsunpteltd/i.test(u));
@@ -10331,7 +8862,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
       epList=[{name:String(p.name||'1').replace(/[$#\n\r]/g,' ').trim()||'1', url:u}];
     }
     try{
-      // 选集列表：完整 1→N；黄豆共用定位，禁止 slice/旋转
+      // 选集列表：完整 1→N；共用定位，禁止 slice/旋转
       const cur=String(u).split('@')[0];
       if(p&&p._allEpisodes&&p._allEpisodes.length){
         const full=p._allEpisodes.filter(e=>e&&e.url).map(e=>{
@@ -10350,7 +8881,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
     // 短剧在线源：每次点播换会话参数，避免原生播放器对「已看过的下一集」续播到中间进度（应从头播）
     try{
       // 仅 API 型短剧链需要换会话参数；黄雀 CDN m3u8 带 verify 签名，改 query 会直接播失败
-      const _isShortOnline=!!(p&&(p._hongguo||p._manju||p._huangdou||p._huangguoai||p._jinpai||p._jg||p._jinguo));
+      const _isShortOnline=!!(p&&(p._hongguo||p._manju||p._jinpai));
       if(_isShortOnline && epList && epList.length){
         const _sid=String(Date.now());
         const _curIdx=(typeof p._playIndex==='number'&&p._playIndex>=0)?p._playIndex:0;
@@ -10379,13 +8910,11 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
 
     // 站源名：优先资源/条目上的 siteName，再按 id 映射，避免播放页「站源」空白
     const isHongguo=!!(p._hongguo || p.siteName==='' || pageUrl.indexOf('__removed_hg://')===0 || item.siteId==='hongguo' || /hg\.920410\.xyz/i.test(u));
-    const isHuangdou=!!(p._huangdou || p.siteName==='黄豆' || pageUrl.indexOf('huangdou://')===0 || item.siteId==='huangdou' || /hd\.920410\.xyz/i.test(u));
-    const isHuangguoai=!!(p._huangguoai || p.siteName==='黄果' || pageUrl.indexOf('huangguoai://')===0 || item.siteId==='huangguoai' || /huangguoai\.com/i.test(u));
     const isManju=!!(p._manju || p.siteName==='' || pageUrl.indexOf('__removed_mj://')===0 || item.siteId==='manju' || /mjapi\.uou\.qzz\.io/i.test(u));
     const isBadnews=!!(p._badnews || p.siteName==='坏新闻' || item.siteId==='badnews' || /bad\.news/i.test(pageUrl) || /video\.twimg\.com/i.test(u));
     const isBat=!!(p._bat || /257915\.xyz/i.test(pageUrl) || /257915\.xyz/i.test(u));
     const isMiss=!!(p._miss || /missav\.(ws|ai|live|com)/i.test(pageUrl) || /missav\.(ws|ai|live)/i.test(u) || /surrit\./i.test(u));
-    const siteIdMap={jinpai:'金牌',gz360:'瓜子',flickreels:'黄雀',madou:'麻豆',badnews:'坏新闻',xsite:'XXX',huangdou:'黄豆',huangguoai:'黄果',cg57:'吃瓜'};
+    const siteIdMap={jinpai:'金牌',gz360:'瓜子',flickreels:'黄雀',madou:'麻豆',badnews:'坏新闻',xsite:'XXX',cg57:'吃瓜'};
     let flagName=(p.siteName||item.siteName||siteIdMap[item.siteId]||'').trim();
     if(!flagName){
       if(isJinpai) flagName='金牌';
@@ -10393,8 +8922,6 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
       else if(isFlick) flagName='黄雀';
       else if(isMadou) flagName='麻豆';
       else if(isHongguo) flagName='';
-      else if(isHuangdou) flagName='黄豆';
-      else if(isHuangguoai) flagName='黄果';
       else if(isManju) flagName='';
       else if(isBadnews) flagName='坏新闻';
       else if(isChigua57) flagName='吃瓜';
@@ -10450,8 +8977,6 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
       else if(isGz) ref='https://gz360.tv/';
       else if(isMadou) ref='https://madou.club/';
       else if(isHongguo) ref='https://hg.920410.xyz/';
-      else if(isHuangdou) ref='https://hd.920410.xyz/';
-      else if(isHuangguoai) ref='https://huangguoai.com/';
       else if(isFlick) ref='https://www.flickreels.net/';
       else if(isMaccms) ref=(p&&p._maccmsRef)||'https://www.google.com/';
       hdr={
@@ -10514,7 +9039,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
           header:hdr||undefined,
           headers:hdr||undefined,
           vod_id:(function(){
-            const base=(isJinpai?'jinpai_':(isGz?'gz360_':(isMadou?'madou_':(isHongguo?'hongguo_':(isHuangdou?'huangdou_':(isManju?'manju_':'online_'))))))+(String(item._jinpaiVodId||item._gzVodId||item._hongguoVodId||item._huangdouVodId||item._manjuId||pageUrl||playTitle||Date.now()).replace(/\W+/g,'_').slice(0,48));
+            const base=(isJinpai?'jinpai_':(isGz?'gz360_':(isMadou?'madou_':(isHongguo?'hongguo_':(isManju?'manju_':'online_')))))+(String(item._jinpaiVodId||item._gzVodId||item._hongguoVodId||item._manjuId||pageUrl||playTitle||Date.now()).replace(/\W+/g,'_').slice(0,48));
             // 每次点播新会话，避免壳子「整剧历史」强制跳到最近看过的集；列表仍是完整 1～N
             return (base+'_s'+String(Date.now()).slice(-10)).slice(0,80);
           })(),
@@ -10569,7 +9094,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
     if(u && fm && fm.play){
       try{
         // OKXXX 例外：URL 后缀是 .mp4，实质是 HLS，必须按 hls 处理（_okxHls 时不算直连 mp4）
-        const isMp4Direct=!!(isHongguo||isHuangdou||isManju||(p&&(p._lifan||p.siteId==='lifan'))||/\/api\/play/i.test(String(u))||/\.mp4(\?|$)/i.test(String(u))||/nosofiles|jmpres/i.test(String(u))) && !_okxHls;
+        const isMp4Direct=!!(isHongguo||isManju||(p&&(p._lifan||p.siteId==='lifan'))||/\/api\/play/i.test(String(u))||/\.mp4(\?|$)/i.test(String(u))||/nosofiles|jmpres/i.test(String(u))) && !_okxHls;
         const opts={pic:pic,wallPic:pic};
         if(!isMp4Direct) opts.format='hls';
         if(hdr) opts.headers=hdr;
@@ -10589,11 +9114,11 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
         if(page){ window.open(page,'_blank'); return; }
       }catch(eCg){}
     }
-    // 短剧三源（黄雀/黄豆/黄果）：浏览器直连被源站 CDN 防盗链/跨域拦截（浏览器 XHR 无法伪造 Referer，
+    // 短剧黄雀：浏览器直连被源站 CDN 防盗链/跨域拦截（浏览器 XHR 无法伪造 Referer，
     // 实测点播后播放器 0:00 缓冲报 Unable to play media）。浏览器分支把播放地址经采集代理输出；
     // App 原生分支在前面已 return，不受影响；代理失败时播放器仍有直连地址作 mp4 兜底。
     try{
-      if((isFlick||isHuangdou||isHuangguoai) && typeof _cfGateUrl==='function' && epList && epList.length){
+      if(isFlick && typeof _cfGateUrl==='function' && epList && epList.length){
         epList=epList.map(function(e){
           if(!e||!e.url) return e;
           const g=_cfGateUrl(e.url);
@@ -12012,16 +10537,18 @@ function adult4Card(siteId,siteName,flag,title,href,pic,remark){
   return c;
 }
 function adult4Pic(blk){
-  const pats=[/data-src="(https?:\/\/[^"]+)"/i,/data-image="(https?:\/\/[^"]+)"/i,/data-original="(https?:\/\/[^"]+)"/i,
-    /<img[^>]+src="(https?:\/\/[^"]+)"/i,
-    /<img[^>]+src="(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i,
-    /src="(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i];
+  const pats=[/data-src="((?:https?:)?\/\/[^"]+)"/i,/data-srcset="((?:https?:)?\/\/[^\s"]+)/i,/data-o_thumb="((?:https?:)?\/\/[^"]+)"/i,/data-poster="((?:https?:)?\/\/[^"]+)"/i,/srcset="((?:https?:)?\/\/[^\s"]+)/i,/data-image="((?:https?:)?\/\/[^"]+)"/i,/data-original="((?:https?:)?\/\/[^"]+)"/i,
+    /<img[^>]+src="((?:https?:)?\/\/[^"]+)"/i,
+    /<img[^>]+src="((?:https?:)?\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i,
+    /src="((?:https?:)?\/\/[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i];
   for(const p of pats){ const m=String(blk||'').match(p);
-    if(m&&m[1]&&!/blank\.gif|placeholder|data:image/i.test(m[1])) return m[1].replace(/&amp;/g,'&'); }
+    if(m&&m[1]&&!/blank\.gif|placeholder|data:image/i.test(m[1])){
+      let u=m[1].replace(/&amp;/g,'&'); if(u.indexOf('//')===0) u='https:'+u; return u;
+    } }
   return '';
 }
 function adult4Dur(blk){
-  const m=String(blk||'').match(/class="[^"]*(?:card__dur|duration)[^"]*"[^>]*>([^<]+)</i)
+  const m=String(blk||'').match(/class="[^"]*(?:tm_video_duration|card__dur|duration)[^"]*"[^>]*>\s*(?:<[^>]+>\s*)?([0-9]+(?::[0-9]{2}){1,2})/i)
     ||String(blk||'').match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
   return m?adult4Text(m[1]):'';
 }
@@ -12554,7 +11081,7 @@ async function xhamsterDetail(v){
  * 现有涩涩站全挪入（XNXX/Jable/123AV/Pornhub/xHamster/Av 下麻豆·MissAV·
  * 321AV·LissAV·18AV·134X/XXX 下 591AV·坏新闻·吃瓜·51吃瓜/里番/91Porn/
  * 肉视频），旧入口在 applySiteEnables 强制隐藏，定义保留复用。
- * 2026-12-27 Mason 实测后删：SpankBang/黄豆/黄果/禁果（黄豆等仍在短剧入口）。
+ * 2026-12-27 Mason 实测后删：SpankBang/黄豆/黄果/禁果（黄豆/黄果/禁果短剧入口亦全站删除）。
  * 新增：XV（直连优先）/Eporner/YouPorn + 一批试做站
  * （SESE_TRIAL，Mason 逐个测、不能用就删对应配置行）。
  * 未接入：糖心/汤头条/海角/黑料（无可核实官网域名，不编造）、杏吧（已在
@@ -12869,10 +11396,10 @@ async function youpornDetail(v){
  * search 搜索路径模板。详情通用提取 mediaDefinitions/setVideo/m3u8/mp4，
  * 默认流畅档。直播站只看不聊，HLS 直链易过期/地区封锁。 */
 const SESE_TRIAL={
-  redtube:{name:'RedTube',base:'https://www.redtube.com',hrefRe:/href="(\/\d{6,}[^"]*)"/gi,
+  redtube:{name:'RedTube',base:'https://www.redtube.com',win:[200,2800],hrefRe:/href="(\/\d{6,}[^"]*)"/gi,
     cats:[['','热门'],['newest','最新'],['redtube/amateur','素人'],['redtube/mature','熟女'],['redtube/asian','亚洲']],
     search:'/?search={kw}'},
-  tube8:{name:'Tube8',base:'https://www.tube8.com',hrefRe:/href="((?:https?:\/\/www\.tube8\.com)?\/porn-video\/[^"]+)"/gi,
+  tube8:{name:'Tube8',base:'https://www.tube8.com',picDirect:true,hrefRe:/href="((?:https?:\/\/www\.tube8\.com)?\/porn-video\/[^"]+)"/gi,
     cats:[['','热门'],['newest','最新'],['cat/amateur','素人'],['cat/mature','熟女'],['cat/asian','亚洲']],
     search:'/searches.html?q={kw}'},
   hqporner:{name:'HQPorner',base:'https://hqporner.com',hrefRe:/href="(\/hdporn\/[^"]+)"/gi,
@@ -12937,7 +11464,8 @@ function trialParseCards(key,html){
     const href=adult4Abs(t.base,m[1]);
     if(seen.has(href)) continue;
     if(/\/(login|signup|join|register|tag|category|categories|search|about|terms|privacy)\b/i.test(m[1])) continue;
-    const win=String(html).slice(Math.max(0,m.index-600),m.index+1200);
+    const _w=t.win||[600,1200];
+    const win=String(html).slice(Math.max(0,m.index-_w[0]),m.index+_w[1]);
     let title='';
     const tm=win.match(/aria-label="([^"]{2,200})"/i)||win.match(/title="([^"]{2,200})"/i)||win.match(/alt="([^"]{2,200})"/i);
     if(tm) title=adult4Text(tm[1]);
@@ -12945,7 +11473,7 @@ function trialParseCards(key,html){
     if(!title||title.length<2) continue;
     seen.add(href);
     const c=adult4Card('trial-'+key,t.name,'_trial',title,href,adult4Pic(win),adult4Dur(win));
-    c._trialKey=key; c._picReferer=t.base+'/';
+    c._trialKey=key; if(!t.picDirect) c._picReferer=t.base+'/';
     if(t.live) c.remark=(c.remark?c.remark+' · ':'')+'直播';
     out.push(c);
   }
@@ -12958,22 +11486,34 @@ function trialExtractVideos(html,hostHint){
     if(!u) return;
     u=String(u).trim(); if(u.indexOf('//')===0) u='https:'+u;
     if(seen.has(u)) return;
-    if(/preview|thumb|trailer|\.jpg|\.png|\.webp/i.test(u)) return;
+    if(/preview|thumb|trailer|mediabook|_fb\.mp4|\.(?:mp4|mov)\/plain\/|\/\/pix-[^/]+\/|\.jpg|\.png|\.webp/i.test(u)) return;
     seen.add(u);
     const isHls=/\.m3u8(\?|$)/i.test(u);
-    const q=parseInt((u.match(/(\d{3,4})p/i)||[])[1]||'0',10);
+    const q=parseInt((u.match(/(\d{3,4})p/i)||u.match(/\/(240|360|480|720|1080|2160)\.(?:mp4|m3u8)/i)||[])[1]||'0',10);
     out.push({name:name||(q?q+'P':(isHls?'HLS':'正片')),url:u,hls:isHls?u:'',mp4:isHls?'':u,q:q});
   };
   let m;
   const reMd=/"format"\s*:\s*"(hls|mp4)"[^}]*?"videoUrl"\s*:\s*"([^"]+)"/g;
-  while((m=reMd.exec(h))) push(m[2],m[1]==='hls'?'HLS':'MP4');
+  while((m=reMd.exec(h))){
+    // Aylo 同族（RedTube/YouPorn/Pornhub）：videoUrl 是 /media/hls|mp4 接口，
+    // 不是直链，必须请求接口换各清晰度真实地址（trialResolveMedia）；
+    // 直接当播放地址会解析到本站域名下播不了，页面里能抓到的绝对 mp4
+    // 只有 data-mediabook 预览片段（几秒），已在 push 过滤。
+    if(/\/media\/(hls|mp4)\/?\?/.test(m[2])){
+      if(!seen.has(m[2])){ seen.add(m[2]);
+        out.push({name:m[1]==='hls'?'HLS':'MP4',url:m[2],hls:m[1]==='hls'?m[2]:'',mp4:m[1]==='mp4'?m[2]:'',q:0,_mediaDef:true}); }
+    }else push(m[2],m[1]==='hls'?'HLS':'MP4');
+  }
   const grab=function(re,name){ const mm=h.match(re); if(mm) push(mm[1],name); };
   grab(/setVideoUrlLow\s*\(\s*'([^']+)'/i,'流畅');
   grab(/setVideoHLS\s*\(\s*'([^']+)'/i,'HLS');
   grab(/setVideoUrlHigh\s*\(\s*'([^']+)'/i,'高清');
+  const reSrc=/<source[^>]+src=["']((?:https?:)?\/\/[^"']+\.(?:m3u8|mp4)(?:\?[^"']*)?)["']/gi;
+  while((m=reSrc.exec(h))) push(m[1]);
   const reU=/(https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)(?:\?[^\s"'<>]*)?)/gi;
   while((m=reU.exec(h))&&out.length<8) push(m[1]);
   const rank=function(x){
+    if(x._mediaDef) return x.hls?-2:-1;
     if(x.name==='流畅') return 0;
     if(x.q===480) return 1; if(x.q===720) return 2; if(x.q===360) return 3;
     if(x.hls) return 4; if(x.q===1080) return 6; return 5;
@@ -13004,13 +11544,69 @@ async function trialSearch(key,q){
   const r=await trialFetch(key,path,true);
   return trialParseCards(key,r.html).slice(0,40);
 }
+async function trialResolveMedia(key,vids){
+  // 请求 /media/hls|mp4 接口换真实地址（RedTube 实测返回 JSON 数组，
+  // quality 240/480/720/1080）；默认流畅档 480 HLS 第一。
+  const t=SESE_TRIAL[key]||{};
+  const out=[];
+  const defs=(vids||[]).filter(function(x){return x&&x._mediaDef;})
+    .sort(function(a,b){return (a.hls?0:1)-(b.hls?0:1);});
+  for(const vid of defs.slice(0,2)){
+    try{
+      const r=await trialFetch(key,vid.url,true);
+      const j=JSON.parse(r.html);
+      const arr=Array.isArray(j)?j:(j.mediaDefinitions||j.videos||[]);
+      const items=(arr||[]).map(function(it){
+        const u=String(it.videoUrl||it.url||'').replace(/\\\//g,'/');
+        const q=parseInt(String(it.quality||'').match(/(\d+)/)?.[1]||'0',10);
+        const isHls=/\.m3u8(\?|$)/i.test(u)||it.format==='hls';
+        return {name:(q?q+'P':(isHls?'HLS':'正片')),url:u,hls:isHls?u:'',mp4:isHls?'':u,q:q};
+      }).filter(function(x){return x.url&&!/\/media\/(hls|mp4)\/?\?/.test(x.url)&&!/mediabook|_fb\.mp4/i.test(x.url);});
+      const rank=function(x){
+        if(x.hls&&x.q===480) return 0;
+        if(x.hls&&x.q===240) return 1;
+        if(x.hls&&x.q===720) return 2;
+        if(x.hls) return 3;
+        if(x.q===480) return 4; if(x.q===720) return 5; return 6;
+      };
+      items.sort(function(a,b){return rank(a)-rank(b);});
+      if(items.length&&items[0].hls) items[0].name='流畅';
+      out.push.apply(out,items);
+      if(out.length) break;
+    }catch(e){}
+  }
+  return out;
+}
 async function trialDetail(v){
   const key=v._trialKey; const t=SESE_TRIAL[key]||{name:'试做站',base:''};
   const href=String((v&&v.href)||'');
   try{
     const r=await trialFetch(key,href,true);
     const info=adult4DetailInfo(v,r.html,t.name,t.base);
-    const vids=trialExtractVideos(r.html);
+    let vids=trialExtractVideos(r.html);
+    const _emb=String(r.html||'').replace(/\\\//g,'/')
+      .match(/<iframe[^>]+src=["']((?:https?:)?\/\/(?:www\.)?(?:mydaddy\.cc|hqwo\.cc)\/[^"']+)["']/i);
+    if(_emb){
+      try{
+        let embUrl=_emb[1]; if(embUrl.indexOf('//')===0) embUrl='https:'+embUrl;
+        const er=await trialFetch(key,embUrl,true);
+        const ev=trialExtractVideos(String(er.html||'').replace(/&quot;/g,'"').replace(/&#39;/g,"'"))
+          .filter(function(x){return !x._mediaDef;});
+        if(ev.length){
+          ev.sort(function(a,b){
+            const r=function(x){return x.q===480?0:x.q===360?1:x.q===720?2:x.hls?3:4;};
+            return r(a)-r(b);
+          });
+          if(ev[0].q) ev[0].name='流畅';
+          vids=ev;
+        }
+      }catch(eEmb){}
+    }
+    if(vids.some(function(x){return x._mediaDef;})){
+      const resolved=await trialResolveMedia(key,vids);
+      // 接口换到正片就只用正片；换不到也别回退页面预览片段
+      vids=resolved.length?resolved:vids.filter(function(x){return !x._mediaDef;});
+    }
     vids.forEach(function(x){ x.referer=t.base+'/'; });
     const pans=adult4Pans(v,'trial-'+key,t.name,'_trial',href,vids);
     pans.forEach(function(p){ p._trialKey=key; p._hlsRewrite=true; });
@@ -14310,63 +12906,7 @@ async function parseDetail(v){
       if(refHint && refHint.indexOf('/')===0) refHint='https://rou.video'+refHint;
 
       const pans=[];
-      const hg=String(refHint||'').match(/huangguoai\.com\/video\/(\d+)/i);
-
-      // 1) 黄果短剧 ref：详情页预解析每一集真实地址
-      if(hg){
-        const hgVid=hg[1];
-        const sHg=SITES.find(x=>x.id==='huangguoai')||{apiBase:'https://huangguoai.com',name:'黄果'};
-        try{
-          const rHg=await huangguoaiReq(sHg,'/api/videos/'+encodeURIComponent(hgVid));
-          const d=(rHg&&rHg.data)||{};
-          const eps=Array.isArray(d.episodes)?d.episodes:[{ep_num:1,title:'第1集'}];
-          // 详情立即返回 scheme 地址（点播放时播放流程会解析），真实地址后台预解析补齐，不挡展示
-          eps.forEach(ep=>{
-            const n=ep.ep_num||ep.episode||1;
-            const name=String(ep.title||('第'+n+'集')).trim()||('第'+n+'集');
-            pans.push({
-              name:name, title:name,
-              url:'huangguoai-play://'+hgVid+'/'+n,
-              type:'最高画质', flag:'在线',
-              siteName:'肉视频',
-              _online:true, _huangguoai:true, _huangguoaiId:hgVid, _huangguoaiEp:n,
-              _rouvid:true, _hsex:true, _land:true, siteId:'hsex',
-              _preResolved:false
-            });
-          });
-          if(pans.length) pans.forEach(p=>{ p._allEpisodes=pans; });
-          Promise.all(eps.map(async ep=>{
-            const n=ep.ep_num||ep.episode||1;
-            try{
-              const u=await huangguoaiPlayUrl(sHg, hgVid, n);
-              if(u){ const p=pans.find(x=>x._huangguoaiEp===n); if(p){ p.url=u; p._preResolved=true; } }
-            }catch(e){}
-          })).then(()=>{
-            try{
-              pans.slice(0,2).forEach(function(p,i){
-                if(p&&p.url&&/^https?:\/\//i.test(p.url)){
-                  setTimeout(function(){
-                    try{ fetch(p.url,{method:'GET',mode:'cors',credentials:'omit'}).catch(function(){}); }catch(e){}
-                  }, i*80);
-                }
-              });
-            }catch(eW){}
-          }).catch(()=>{});
-          return {
-            info:{
-              title:d.title||v.title||'',
-              pic:v.pic||'',
-              desc:String(d.description||'').slice(0,200),
-              siteName:'肉视频',
-              remarks:d.is_finished?('全'+(d.episode_count||eps.length)+'集'):('共'+eps.length+'集'),
-              typeName:'短剧', cls:'短剧'
-            },
-            pans
-          };
-        }catch(eHg){}
-      }
-
-      // 2) 普通片：详情立即返回播放入口（点播放时播放流程会解析 ref），真实 m3u8 后台预解析补齐
+      // 普通片：详情立即返回播放入口（点播放时播放流程会解析 ref），真实 m3u8 后台预解析补齐
       if(refHint || pageHtml){
         const pan={
           name:'在线', title:v.title||'',
@@ -14455,9 +12995,6 @@ async function parseDetail(v){
   }
   if(v&&(v.siteId==='gz360'||(v.href&&String(v.href).indexOf('gz360://')===0))) return gz360Detail(v);
   if(v&&(v.siteId==='jinpai'||(v.href&&String(v.href).indexOf('jinpai://')===0))) return jinpaiDetail(v);
-  if(v&&(v.siteId==='huangdou'||(v.href&&String(v.href).indexOf('huangdou://')===0))) return huangdouDetail(v);
-  if(v&&(v.siteId==='jinguo'||v._jg||v._jinguoId||(v.href&&String(v.href).indexOf('jinguo://')===0))) return jinguoDetail(v);
-  if(v&&(v.siteId==='huangguoai'||(v.href&&String(v.href).indexOf('huangguoai://')===0))) return huangguoaiDetail(v);
   if(v&&(v.siteId==='flickreels'||(v.href&&String(v.href).indexOf('flickreels://')===0))) return flickreelsDetail(v);
   if(v&&(v.siteId==='cg57'||(v.href&&String(v.href).indexOf('chigua57://')===0)||(v.href&&/57cg4\.com\/events\//i.test(String(v.href))))) return chigua57Detail(v);
   if(v&&(v.siteId==='cg51'||v._chigua51Id||(v.href&&String(v.href).indexOf('chigua51://')===0)||(v.href&&/(?:benefit|agency|breathe|at|amazing)\.[a-z0-9.-]+\/archives\/|51cg1\.com\/archives\//i.test(String(v.href))))) return chigua51Detail(v);
@@ -14904,7 +13441,7 @@ async function _loadDetailContent(v){
   try{
     // 进详情立刻启动盘搜（与详情解析并行），尽早备好可播兜底
     // 纯在线：跳过盘搜，把带宽留给预热播放
-    const _isHongguoDetail=!!(v&&(v.siteId==='huangdou'||v.siteId==='huangguoai'||v.siteId==='flickreels'||v.siteId==='jinguo'||v.siteId==='cg57'||v.siteId==='cg51'||(v.href&&(String(v.href).indexOf('__removed_hg://')===0||String(v.href).indexOf('huangdou://')===0||String(v.href).indexOf('huangguoai://')===0||String(v.href).indexOf('__removed_mj://')===0||String(v.href).indexOf('flickreels://')===0||String(v.href).indexOf('jinguo://')===0||String(v.href).indexOf('chigua57://')===0||String(v.href).indexOf('chigua51://')===0||/57cg4\.com\/events\//i.test(String(v.href))))||v._hongguoVodId||v._huangdouVodId||v._huangguoaiId||v._jinguoId||v._jg||v._chigua57Id||v._chigua51Id));
+    const _isHongguoDetail=!!(v&&(v.siteId==='flickreels'||v.siteId==='cg57'||v.siteId==='cg51'||(v.href&&(String(v.href).indexOf('__removed_hg://')===0||String(v.href).indexOf('__removed_mj://')===0||String(v.href).indexOf('flickreels://')===0||String(v.href).indexOf('chigua57://')===0||String(v.href).indexOf('chigua51://')===0||/57cg4\.com\/events\//i.test(String(v.href))))||v._hongguoVodId||v._chigua57Id||v._chigua51Id));
     const _earlyPanKw=_isHongguoDetail?'':panKeyword(v.title||v.name||'');
     const _earlyPanPromise=_earlyPanKw
       ? panSearchWithRetry(_earlyPanKw).catch(function(){return []})
@@ -14912,17 +13449,17 @@ async function _loadDetailContent(v){
     // TMDB 高清海报与详情页解析并发拉取，不先铺站源模糊图
     const _detYear=extractYearStrict(v)||extractYear(v)||'';
     const _detRegion=extractRegionHint(v);
-    // 是否禁用 TMDB（黄果/吃瓜等源只用站源图）；详情页/轮播多处复用
-    const _tmdbOff=!!(v._noTmdb||v.siteId==='huangguoai'||v.siteId==='cg57'||v.siteId==='huangdou'||v.siteId==='flickreels'||v.siteId==='jinguo'||v.siteId==='madou'||v.siteId==='badnews'||(v.href&&(String(v.href).indexOf('huangguoai://')===0||String(v.href).indexOf('__removed_hg://')===0||String(v.href).indexOf('huangdou://')===0||String(v.href).indexOf('__removed_mj://')===0||String(v.href).indexOf('flickreels://')===0||String(v.href).indexOf('jinguo://')===0||String(v.href).indexOf('chigua57://')===0)));
+    // 是否禁用 TMDB（吃瓜等源只用站源图）；详情页/轮播多处复用
+    const _tmdbOff=!!(v._noTmdb||v.siteId==='cg57'||v.siteId==='flickreels'||v.siteId==='madou'||v.siteId==='badnews'||(v.href&&(String(v.href).indexOf('__removed_hg://')===0||String(v.href).indexOf('__removed_mj://')===0||String(v.href).indexOf('flickreels://')===0||String(v.href).indexOf('chigua57://')===0)));
     // 详情海报：优先用卡片已挂上的 TMDB 结果，再走同一套 resolve（与卡片共享缓存）
     const heroPromise=(async()=>{
-      // 黄果等：只用站源封面，禁止 TMDB
+      // 只用站源封面，禁止 TMDB
       if(_tmdbOff){
         const enc=pickAttachedPoster(v, true) || v._sitePic || v.pic || null;
         if(!enc) return null;
         if(/^blob:|^data:/i.test(enc)) return enc;
         // XNXX/Jable/123AV/Pornhub/xHamster 海报在海外 CDN：详情 hero 以前直连
-        // 原图（还被黄果解密流程 fetch 一遍），国内出不来；与列表封面一样走代理。
+        // 原图，国内出不来；与列表封面一样走代理。
         if(v._jable||v._av123||v._pornhub||v._xnxx||v._xhamster||v._picReferer){
           const _ref=v._picReferer||(v._jable?'https://jable.tv/':v._av123?'https://123av.com/':v._pornhub?'https://www.pornhub.com/':v._xhamster?'https://xhamster.com/':'https://www.xnxx.com/');
           try{ return (typeof adult4GateUrl==='function'?adult4GateUrl(enc,_ref):enc)||enc; }catch(eG){ return enc; }
@@ -14939,7 +13476,7 @@ async function _loadDetailContent(v){
       return u || null;
     })();
     const imagesPromise=(async()=>{
-      // 黄豆/黄果/吃瓜/麻豆等：禁止 TMDB 海报与轮播背景
+      // 吃瓜/麻豆等：禁止 TMDB 海报与轮播背景
       if(_tmdbOff){
         return [];
       }
@@ -15360,7 +13897,7 @@ ${_netdiskHtml}
 
     // 播放按钮：始终准备一条可看的；自带资源强制 fm.pan.check，全失效则用盘搜优选
     let _playTarget=null; // {name,url,type,password,siteName,...}
-        // 根据最近观看进度：大播放按钮续播（黄豆共用，按 vid 匹配）
+        // 根据最近观看进度：大播放按钮续播（按 vid 匹配）
     try{
       const prog=getHistoryProgress(v);
       if(prog&&d.pans&&d.pans.length){
@@ -15449,7 +13986,7 @@ function _normPanType(p){
         return;
       }
       // 0) 在线直链（麻豆/瓜子等）：详情已预解析；若已有续播目标则保留
-      const onlineHit=(d.pans||[]).find(p=>p&&p.url&&(p._online||p._hongguo||p._huangdou||p._huangguoai||p._manju||p._jinpai||p._jg||p._jinguo||p.type==='最高画质'||p.type==='在线'||/\.m3u8(\?|$)/i.test(String(p.url||''))||/^huangguoai-play:\/\//i.test(String(p.url||''))));
+      const onlineHit=(d.pans||[]).find(p=>p&&p.url&&(p._online||p._hongguo||p._manju||p._jinpai||p.type==='最高画质'||p.type==='在线'||/\.m3u8(\?|$)/i.test(String(p.url||''))));
       if(onlineHit){
         // 已根据最近观看选好续播集，不要强行改回第 1 集
         if(!_playTarget||!_playTarget.url) _playTarget=onlineHit;
