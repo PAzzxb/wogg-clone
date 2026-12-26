@@ -6278,7 +6278,7 @@ function porn91DecodeTitle(s){
       }catch(e){ return _; }
     });
   }catch(e){}
-  return s.replace(/\s+/g,' ').trim();
+  return s.replace(/[\uE000-\uF8FF]/g,'').replace(/\s+/g,' ').trim();
 }
 function porn91ParseList(html, base){
   const out=[], seen=new Set();
@@ -6295,7 +6295,10 @@ function porn91ParseList(html, base){
     const im=body.match(/src=["'](https?:\/\/[^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i)
       || body.match(/src=["'](\/\/[^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);
     if(im){ pic=im[1]; if(pic.indexOf('//')===0) pic='https:'+pic; }
-    const tm=body.match(/class=["'][^"']*video-title[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
+    // 2026-12-27 实测：标题类名已混淆随机化（t6261d6 等），结构为 <div class="tXXXX"><bdi>标题</bdi></div>，
+    // 源站列表只给截断标题；旧 video-title 类已不存在，取不到就显示成「91 viewkey」。
+    const tm=body.match(/<bdi[^>]*>([\s\S]*?)<\/bdi>/i)
+      || body.match(/class=["'][^"']*video-title[^"']*["'][^>]*>([\s\S]*?)<\/(?:span|div)>/i);
     if(tm) title=porn91DecodeTitle(stripHtmlTags(tm[1]));
     // 不要用通用 title= 回退：容易吃到英文无关属性
     if(!title) title='91 '+key.slice(0,8);
@@ -9919,7 +9922,7 @@ async function gzPreparePlayUrl(rawUrl, hdr){
 }
 
 let _adult4PlayGuard={key:'',at:0};
-function _isAdult4Pan(p){ return !!(p&&(p._jable||p._av123||p._pornhub||p._xnxx||p._xhamster||p._xv||p._eporner||p._youporn||p._spankbang||p._trial||['jable','av123','pornhub','xnxx','xhamster','xv','eporner','youporn','spankbang','sese'].indexOf(p.siteId)>=0)); }
+function _isAdult4Pan(p){ return !!(p&&(p._jable||p._av123||p._pornhub||p._xnxx||p._xhamster||p._xv||p._eporner||p._youporn||p._trial||['jable','av123','pornhub','xnxx','xhamster','xv','eporner','youporn','sese'].indexOf(p.siteId)>=0)); }
 async function playPan(p){
   // ADULT4 防重复起播：新站取链/海报/TMDB 等异步步骤较慢，用户连点或
   // 播放按钮与资源条重复触发会开出两个原生/浏览器播放会话，退出一个
@@ -10603,7 +10606,7 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
     // 经采集代理抓清单并把分片改写成带 h_Referer 的代理地址（blob 清单）。
     // 失败则保留直连地址兜底（播放器还有 mp4 降级）。
     try{
-      if(p&&(p._pornhub||p._av123||p._youporn||p._spankbang||p._hlsRewrite||p.siteId==='pornhub'||p.siteId==='av123'||p.siteId==='youporn'||p.siteId==='spankbang')
+      if(p&&(p._pornhub||p._av123||p._youporn||p._hlsRewrite||p.siteId==='pornhub'||p.siteId==='av123'||p.siteId==='youporn')
         &&typeof adult4BrowserPlaylist==='function'&&epList&&epList.length){
         const _ref=(hdr&&hdr.Referer)||p._playReferer||'';
         const rewritten=[];
@@ -11964,7 +11967,7 @@ function adult4GateUrl(url,referer){
 const ADULT4_REFERERS={jable:'https://jable.tv/',av123:'https://sadie-shop.site/',
   pornhub:'https://www.pornhub.com/',xnxx:'https://www.xnxx.com/',xhamster:'https://xhamster.com/',
   xv:'https://www.xvideos.com/',eporner:'https://www.eporner.com/',youporn:'https://www.youporn.com/',
-  spankbang:'https://spankbang.com/',redtube:'https://www.redtube.com/',tube8:'https://www.tube8.com/'};
+  redtube:'https://www.redtube.com/',tube8:'https://www.tube8.com/'};
 // 浏览器模式 Referer 锁定的 HLS：浏览器 XHR 无法伪造 Referer（禁止头），
 // 直连 phncdn/123 CDN 必 412/403；经代理抓 master+子清单，把分片/密钥
 // 全部改写成带 h_Referer 的代理绝对地址后生成 blob 清单给 hls.js。
@@ -12082,7 +12085,7 @@ function adult4Pans(v,siteId,siteName,flag,href,vids){
   return pans;
 }
 function adult4DetailInfo(v,html,siteName,base){
-  let title=adult4Og(html,'title').replace(/\s*[|-]\s*(Jable|123AV|Pornhub|XNXX|xHamster|XVideos|Eporner|YouPorn|SpankBang|RedTube|Tube8).*$/i,'').trim();
+  let title=adult4Og(html,'title').replace(/\s*[|-]\s*(Jable|123AV|Pornhub|XNXX|xHamster|XVideos|Eporner|YouPorn|RedTube|Tube8).*$/i,'').trim();
   if(!title){ const h1=String(html||'').match(/<h1[^>]*>([\s\S]*?)<\/h1>/i); if(h1) title=adult4Text(h1[1]); }
   let pic=adult4Og(html,'image')||(v&&v.pic)||'';
   if(pic) pic=adult4Abs(base,pic);
@@ -12550,8 +12553,9 @@ async function xhamsterDetail(v){
  * 扩展坞只留「色色」一个入口：cats=二级站点，catGroups=每站二级分类。
  * 现有涩涩站全挪入（XNXX/Jable/123AV/Pornhub/xHamster/Av 下麻豆·MissAV·
  * 321AV·LissAV·18AV·134X/XXX 下 591AV·坏新闻·吃瓜·51吃瓜/里番/91Porn/
- * 肉视频/黄豆/黄果/禁果），旧入口在 applySiteEnables 强制隐藏，定义保留复用。
- * 新增：XV（直连优先）/Eporner/YouPorn/SpankBang（试做）+ 一批试做站
+ * 肉视频），旧入口在 applySiteEnables 强制隐藏，定义保留复用。
+ * 2026-12-27 Mason 实测后删：SpankBang/黄豆/黄果/禁果（黄豆等仍在短剧入口）。
+ * 新增：XV（直连优先）/Eporner/YouPorn + 一批试做站
  * （SESE_TRIAL，Mason 逐个测、不能用就删对应配置行）。
  * 未接入：糖心/汤头条/海角/黑料（无可核实官网域名，不编造）、杏吧（已在
  * 麻豆分类里）、OnlyFans/Fansly（付费订阅）、xx9（此前撤回未重新点名）。
@@ -12570,7 +12574,6 @@ function _buildSeseCats(){
   add('xv','XV',[['xv:best','热门'],['xv:new','最新'],['xv:c:Amateur-65','素人'],['xv:c:Mature-38','成熟'],['xv:c:Milf-19','辣妈'],['xv:c:Asian_Woman-32','亚洲'],['xv:c:Lesbian-26','女同'],['xv:c:Anal-12','肛交'],['xv:c:Big_Tits-23','巨乳'],['xv:c:Creampie-40','中出']]);
   add('eporner','Eporner',[['eporner:order:latest','最新'],['eporner:order:most-popular','热门'],['eporner:order:top-weekly','本周热门'],['eporner:order:top-monthly','本月热门'],['eporner:order:top-rated','高分'],['eporner:order:longest','最长'],['eporner:q:amateur','素人'],['eporner:q:mature','熟女'],['eporner:q:asian','亚洲'],['eporner:q:big tits','巨乳']]);
   add('youporn','YouPorn',[['youporn:browse/time','最新'],['youporn:most_viewed','最多观看'],['youporn:category/amateur','素人'],['youporn:category/mature','熟女'],['youporn:category/asian','亚洲'],['youporn:category/milf','辣妈'],['youporn:category/lesbian','女同'],['youporn:category/anal','肛交'],['youporn:category/bigtits','巨乳'],['youporn:category/creampie','中出']]);
-  add('spankbang','SpankBang',[['spankbang:home','热门'],['spankbang:new','最新'],['spankbang:s:amateur','素人'],['spankbang:s:mature','熟女'],['spankbang:s:asian','亚洲'],['spankbang:s:milf','辣妈']]);
   fromSite('pornhub','Pornhub');
   fromSite('xhamster','xHamster');
   fromSite('jable','Jable');
@@ -12595,10 +12598,6 @@ function _buildSeseCats(){
   });
   fromSite('okxxx','91Porn');
   fromSite('hsex','肉视频');
-  fromSite('huangdou','黄豆');
-  const hg=_seseSite('huangguoai');
-  add('huangguo','黄果',(hg.cats||[]).map(function(c){return ['huangguo:'+c[0],c[1]];}));
-  add('jinguo','禁果',[['jinguo:heat','热门'],['jinguo:latest','最新'],['jinguo:landing','精选'],['jinguo:nav_all','全部'],['jinguo:nav_original','原创精品'],['jinguo:nav_anime','动漫改编']]);
   // 试做站（SESE_TRIAL 配置驱动，删站=删配置行）
   Object.keys(SESE_TRIAL).forEach(function(k){
     const t=SESE_TRIAL[k];
@@ -12865,75 +12864,6 @@ async function youpornDetail(v){
   }
 }
 
-/* ---- SpankBang（试做）：预置满18 cookie、直连优先 ----
- * 2026-12-27 助理出口实测 Cloudflare 验证 403，可能只能靠他手机出口；
- * 测不过直接删本节 + _buildSeseCats 里的 spankbang 行。 */
-const SPANKBANG_OPTS={headers:{'Cookie':'age_verified=1; ageVerified=1; is18=1; adult=1','Accept-Language':'zh-CN,zh;q=0.9,en;q=0.8','Referer':'https://spankbang.com/'}};
-async function spankbangFetch(path,quiet){
-  const url=/^https?:\/\//i.test(path)?path:('https://spankbang.com'+path);
-  const ok=function(t){ return t&&t.length>2000&&!_isCfChallenge(t); };
-  try{
-    const fm=await fmReady();
-    if(fm&&fm.req){
-      const r=_normBridgeResp(await Promise.race([fm.req(url,{method:'GET',headers:Object.assign({'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'},SPANKBANG_OPTS.headers),responseType:'text',timeout:16}),
-        new Promise(function(_,rej){setTimeout(function(){rej(new Error('桥接超时'));},18000);})]));
-      if(r&&r.ok&&ok(r.body)) return {html:r.body,base:'https://spankbang.com'};
-    }
-  }catch(e){}
-  const s={id:'spankbang',name:'SpankBang',domains:['https://spankbang.com']};
-  const r=await adult4Fetch(s,url,quiet,SPANKBANG_OPTS);
-  if(!ok(r.html)) throw new Error('SpankBang 被 Cloudflare 验证拦截当前出口（试做站，手机出口测不过就删）');
-  return r;
-}
-function spankbangParseCards(html){
-  const out=[]; const seen=new Set();
-  const re=/href="(\/([a-z0-9]+)\/video\/[^"]*)"/gi; let m;
-  while((m=re.exec(String(html||'')))&&out.length<60){
-    if(seen.has(m[2])) continue;
-    const win=String(html).slice(Math.max(0,m.index-500),m.index+1200);
-    let title='';
-    const tm=win.match(/title="([^"]{2,200})"/i)||win.match(/alt="([^"]{2,200})"/i);
-    if(tm) title=adult4Text(tm[1]);
-    if(!title) title=adult4Text(m[1].split('/').pop().replace(/[-_]+/g,' '));
-    if(!title) continue;
-    seen.add(m[2]);
-    const c=adult4Card('spankbang','SpankBang','_spankbang',title,adult4Abs('https://spankbang.com',m[1]),adult4Pic(win),adult4Dur(win));
-    c._picReferer='https://spankbang.com/';
-    out.push(c);
-  }
-  return out;
-}
-async function spankbangList(cat,pg){
-  const page=Math.max(1,pg|0); const c=String(cat||'home');
-  let path='/';
-  if(c==='new') path='/new_videos/'+(page>1?page+'/':'');
-  else if(c.indexOf('s:')===0) path='/s/'+encodeURIComponent(c.slice(2))+'/'+(page>1?page+'/':'');
-  else if(page>1) path='/'+page+'/';
-  const r=await spankbangFetch(path,false);
-  const list=spankbangParseCards(r.html);
-  if(!list.length&&page<=1) throw new Error('SpankBang 无内容：可能被年龄墙/Cloudflare 拦截（试做站）');
-  return list;
-}
-async function spankbangSearch(q){
-  const kw=encodeURIComponent(String(q||'').trim().replace(/\s+/g,'+')); if(!kw) return [];
-  const r=await spankbangFetch('/s/'+kw+'/',true);
-  return spankbangParseCards(r.html).slice(0,40);
-}
-async function spankbangDetail(v){
-  const href=String((v&&v.href)||'');
-  try{
-    const r=await spankbangFetch(href,true);
-    const info=adult4DetailInfo(v,r.html,'SpankBang','https://spankbang.com');
-    const vids=trialExtractVideos(r.html,'spankbang.com');
-    const pans=adult4Pans(v,'spankbang','SpankBang','_spankbang',href,vids);
-    pans.forEach(function(p){ p._hlsRewrite=true; });
-    return {info:info,pans:pans};
-  }catch(e){
-    return {info:{title:(v&&v.title)||'',pic:(v&&v.pic)||'',desc:String(e&&e.message||e||''),siteName:'SpankBang'},
-      pans:adult4Pans(v,'spankbang','SpankBang','_spankbang',href,[])};
-  }
-}
-
 /* ---- 试做站框架（Mason 逐个测，不能用删配置行）----
  * 每站：base 域名（实测可达才写）、hrefRe 卡片链接、cats 二级分类路径、
  * search 搜索路径模板。详情通用提取 mediaDefinitions/setVideo/m3u8/mp4，
@@ -13102,7 +13032,6 @@ async function seseList(s,cat,pg){
   if(head==='xv') return xvList(rest||'best',pg);
   if(head==='eporner') return epornerList(rest||'order:latest',pg);
   if(head==='youporn') return youpornList(rest||'browse/time',pg);
-  if(head==='spankbang') return spankbangList(rest||'home',pg);
   if(head==='pornhub') return pornhubList(_seseSite('pornhub'),rest||'o:ht',pg);
   if(head==='xhamster') return xhamsterList(_seseSite('xhamster'),rest||'best',pg);
   if(head==='jable') return jableList(_seseSite('jable'),rest||'latest-updates',pg);
@@ -13112,21 +13041,6 @@ async function seseList(s,cat,pg){
   if(head==='lifan') return lifanList(_seseSite('lifan'),rest||'hanime:最新上市',pg);
   if(['av591','bn','cg','cg51','hsex','okxxx'].indexOf(head)>=0)
     return xsiteList(_seseSite('xsite'),c,pg);
-  if(head==='huangdou'){
-    const list=await huangdouList(_seseSite('huangdou'),rest||'all',pg);
-    return (list||[]).map(function(x){x._noTmdb=true;return x;});
-  }
-  if(head==='huangguo'){
-    let list=await huangguoaiList(_seseSite('huangguoai'),rest||'hot',pg);
-    if(typeof huangguoaiDedupeCards==='function') list=huangguoaiDedupeCards(list);
-    return (list||[]).map(function(x){x._noTmdb=true;return x;});
-  }
-  if(head==='jinguo'){
-    const sub=_seseSite('jinguo').id==='jinguo'&&_seseSite('jinguo').domains&&_seseSite('jinguo').domains.length
-      ?_seseSite('jinguo'):{id:'jinguo',type:'jinguo',apiBase:'https://jinguoduanju.app',name:'禁果'};
-    const list=await jinguoList(sub,rest||'heat',pg);
-    return (list||[]).map(function(x){x._noTmdb=true;return x;});
-  }
   if(head==='trial'){
     const j=rest.indexOf(':');
     const key=j>=0?rest.slice(0,j):rest;
@@ -14557,7 +14471,6 @@ async function parseDetail(v){
   if(v&&(v._xv||v.siteId==='xv'||(v.href&&/xvideos\.com\/video\./i.test(String(v.href))))) return xvDetail(v);
   if(v&&(v._eporner||v.siteId==='eporner'||(v.href&&/eporner\.com\/video-/i.test(String(v.href))))) return epornerDetail(v);
   if(v&&(v._youporn||v.siteId==='youporn'||(v.href&&/youporn\.com\/watch\//i.test(String(v.href))))) return youpornDetail(v);
-  if(v&&(v._spankbang||v.siteId==='spankbang'||(v.href&&/spankbang\.com\//i.test(String(v.href))))) return spankbangDetail(v);
   if(v&&v._trial&&v._trialKey) return trialDetail(v);
   if(v&&v.siteId==='nostr'&&v._nostr){
     const n=v._nostr;const date=n.date||v.year||'';
