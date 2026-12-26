@@ -1243,10 +1243,10 @@ function _panelVisSites(){
     return (ga-gb)||(a.i-b.i);
   }).map(x=>x.s);
 }
-async function switchSiteFromPanel(targetId){
-  // 点选站点后整个左侧导航立即缩回去，回到内容区（同站也收起）
+async function switchSiteFromPanel(targetId,opts){
+  // 无二级的站：点选后左侧导航立即缩回去；有二级的站 keepOpen，面板留着显示二级站点/分类
   _cpRecordSiteUse(targetId);
-  closeCatPanel();
+  if(!(opts&&opts.keepOpen)) closeCatPanel();
   if(!targetId||targetId===activeSite){ renderCatPanel(); return; }
   _catActive=true;
   const switchGen=++_siteSwitchGen;
@@ -1267,7 +1267,7 @@ async function switchSiteFromPanel(targetId){
   // 面板已在点选时收起；这里只刷新面板内容，下次打开即是新站分类
   renderCatPanel();
 }
-let _cpDrill=false; // 点开二级分类后隐藏所有站点，只留分类；返回恢复
+let _cpLevel=0; // 左侧钻取层级：0 一级站点 / 1 二级站点+二级分类（一级隐藏）/ 2 只留二级分类（站点全隐藏）
 function renderCatPanel(){
   try{
     const s=site(); if(!s) return;
@@ -1279,12 +1279,19 @@ function renderCatPanel(){
     const subs=(s.catGroups&&grp)?(s.catGroups[grp]||[]):[];
     const subCatsHtml=subs.length?('<div class="cp-sec">二级分类<span class="cp-sec-count">'+subs.length+'</span></div>'
       +'<div class="cp-subs">'+subs.map(c=>'<button type="button" class="cp-sub'+(activeCat===c[0]?' on':'')+'" data-subcat="'+esc(c[0])+'">'+esc(c[1])+'</button>').join('')+'</div>'):'';
-    if(_cpDrill && subs.length){
-      // 钻取态：隐藏所有站点，只留返回+二级分类
+    const hasSub=!!(s.catGroups && Object.keys(s.catGroups).length);
+    const subSitesHtml=hasSub?('<div class="cp-sec">'+esc(s.name||s.id)+' · 二级站点<span class="cp-sec-count">'+cats.length+'</span></div>'
+      +'<div class="cp-subs">'+(cats.length?cats.map(c=>'<button type="button" class="cp-sub'+((grp===c[0]||activeCat===c[0])?' on':'')+'" data-subsite="'+esc(c[0])+'">'+esc(c[1])+'</button>').join(''):'<div class="cp-empty">加载中…</div>')+'</div>'):'';
+    if(_cpLevel===2 && subs.length){
+      // 点开二级分类：隐藏所有站点，只留返回+二级分类
       if(t) t.textContent=(s.name||s.id)+' · 分类';
-      list.innerHTML='<button type="button" class="cp-back" id="cpBack">‹ 返回站点</button>'+subCatsHtml;
+      list.innerHTML='<button type="button" class="cp-back" id="cpBack">‹ 返回二级站点</button>'+subCatsHtml;
+    }else if(_cpLevel===1 && hasSub){
+      // 点完一级站点：一级列表隐藏，只显示二级站点+二级分类
+      if(t) t.textContent=s.name||s.id;
+      list.innerHTML='<button type="button" class="cp-back" id="cpBack">‹ 返回一级站点</button>'+subSitesHtml+subCatsHtml;
     }else{
-      _cpDrill=false;
+      _cpLevel=0;
       if(t) t.textContent='站点';
       const usage=_cpSiteUsage();
       const visSites=_panelVisSites();
@@ -1292,32 +1299,31 @@ function renderCatPanel(){
         const used=Number(usage[x.id]&&usage[x.id].n)||0;
         return '<button type="button" class="cp-item cp-site'+(x.id===activeSite?' on':'')+(used?' used':'')+'" data-site="'+esc(x.id)+'" aria-pressed="'+(x.id===activeSite?'true':'false')+'"><span class="cp-site-name">'+esc(x.name||x.id)+'</span>'+(used?'<span class="cp-site-use" aria-label="常用">★</span>':'')+'</button>';
       }).join('');
-      let html='<div class="cp-sec">常用在前<span class="cp-sec-count">'+visSites.length+'</span></div>'
+      list.innerHTML='<div class="cp-sec">常用在前<span class="cp-sec-count">'+visSites.length+'</span></div>'
         +'<div class="cp-sites">'+(sitesHtml||'<div class="cp-empty">没有站点</div>')+'</div>';
-      // 有二级的站：左侧也显示二级站点+二级分类（色色等）
-      if(s.catGroups && Object.keys(s.catGroups).length && cats.length){
-        html+='<div class="cp-sec">'+esc(s.name||s.id)+' · 二级站点<span class="cp-sec-count">'+cats.length+'</span></div>'
-          +'<div class="cp-subs">'+cats.map(c=>'<button type="button" class="cp-sub'+((grp===c[0]||activeCat===c[0])?' on':'')+'" data-subsite="'+esc(c[0])+'">'+esc(c[1])+'</button>').join('')+'</div>'
-          +subCatsHtml;
-      }
-      list.innerHTML=html;
     }
     list.querySelectorAll('.cp-site').forEach(b=>{
-      b.onclick=(e)=>{ e.stopPropagation(); _cpDrill=false; switchSiteFromPanel(b.dataset.site); };
+      b.onclick=(e)=>{ e.stopPropagation();
+        const target=SITES.find(x=>x.id===b.dataset.site);
+        if(target&&target.catGroups&&Object.keys(target.catGroups).length){
+          // 有二级：一级列表隐藏，面板不收，显示该站二级站点+二级分类
+          _cpLevel=1; switchSiteFromPanel(b.dataset.site,{keepOpen:true}); renderCatPanel();
+        }else{ _cpLevel=0; switchSiteFromPanel(b.dataset.site); }
+      };
     });
     list.querySelectorAll('[data-subsite]').forEach(b=>{
       b.onclick=(e)=>{ e.stopPropagation(); activateCategory(b.dataset.subsite); renderCatPanel(); };
     });
     list.querySelectorAll('[data-subcat]').forEach(b=>{
-      b.onclick=(e)=>{ e.stopPropagation(); _cpDrill=true; activateCategory(b.dataset.subcat); renderCatPanel(); };
+      b.onclick=(e)=>{ e.stopPropagation(); _cpLevel=2; activateCategory(b.dataset.subcat); renderCatPanel(); };
     });
     const back=list.querySelector('#cpBack');
-    if(back) back.onclick=(e)=>{ e.stopPropagation(); _cpDrill=false; renderCatPanel(); };
+    if(back) back.onclick=(e)=>{ e.stopPropagation(); _cpLevel=Math.max(0,_cpLevel-1); renderCatPanel(); };
   }catch(e){}
 }
 let _cpCloseTimer=null;
 function openCatPanel(){
-  _cpDrill=false; // 重新打开面板时站点自动显示回来
+  _cpLevel=0; // 重新打开面板时一级站点自动显示回来
   try{
     if(_cpCloseTimer){ clearTimeout(_cpCloseTimer); _cpCloseTimer=null; }
     renderCatPanel();
