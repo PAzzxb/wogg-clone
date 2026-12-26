@@ -1821,7 +1821,10 @@ let CF_PROXY=DEFAULT_CF_PROXY;
 try{ const _c=localStorage.getItem('wo_cf_proxy'); if(_c!==null) CF_PROXY=_c.trim(); }catch(e){}
 // CF 挑战页识别：命中即说明拿到了 Cloudflare 五秒盾/WAF 拦截页而非真内容
 // 覆盖：五秒盾(Just a moment)、浏览器校验(cf-browser)、按 IP 拉黑(Attention Required! | Cloudflare)、Access denied
-function _isCfChallenge(t){ const _t=String(t||''); return /just a moment|cf-browser|access denied|attention required!?\s*\|?\s*cloudflare|<title>\s*Just a moment/i.test(_t) || (_t.length<600 && /please visit/i.test(_t)); }
+function _isCfChallenge(t){ const _t=String(t||''); return /just a moment|cf-browser|access denied|attention required!?\s*\|?\s*cloudflare|<title>\s*Just a moment/i.test(_t) || (_t.length<600 && /please visit/i.test(_t))
+  // Eporner 对代理出口的 JS 跳转挑战页（736字节、title 为「.」、xor 解码后 location.replace 回首页）：
+  // 此前不识别，cfReq 把挑战页当成功返回，详情无 hash 静默回退「打开网页」无播放线路。
+  || (_t.length<1500 && /<title>\s*\.\s*<\/title>/i.test(_t) && /location/i.test(_t) && /fromCharCode/i.test(_t)); }
 // 上行另含 XNXX 软封锁「Please visit」短页（HTTP 200、<600 字符、无真内容）：
 // 此前 cfReq 把它当成功返回，公共代理兜底从未触发、列表静默为空；识别为拦截后 cfReq 抛错，
 // _reqViaBrowser 才回落 CORS_PROXIES 公共代理换出口重试。正常长页面含 please visit 文案不误杀。
@@ -9179,17 +9182,9 @@ const isJinpai=!!(p._jinpai || p.siteName==='金牌' || pageUrl.indexOf('jinpai:
         epList=rewritten;
       }
     }catch(eGate2){}
-    // Eporner 浏览器播放：CDN 查 Referer，github.io Referer 会 302 到诱饵 na.mp4；
-    // 经采集代理带 h_Referer=https://www.eporner.com/ 输出（App 原生靠 headers）。
-    try{
-      if(p&&p._eporner&&typeof adult4ProxyUrl==='function'&&epList&&epList.length){
-        epList=epList.map(function(e){
-          if(!e||!e.url||/\.m3u8(\?|$)/i.test(e.url)) return e;
-          const g=adult4ProxyUrl(e.url,'https://www.eporner.com/');
-          return (g&&g!==e.url)?{name:e.name,url:g,mp4:e.mp4||e.url}:e;
-        });
-      }
-    }catch(eGate3){}
+    // Eporner 浏览器播放：实测 CDN 无 Referer 直连 206 正常、github.io Referer 给诱饵小文件、
+    // 经采集代理反而 500。播放器 video 已 referrerpolicy=no-referrer，直连即可，不要套代理。
+    // （App 原生靠 headers 带 eporner Referer，同样正常。）
     // ADULT4：异步取链/重写清单期间用户已退出详情，不要在后台打开播放器
     if(_isAdult4Pan(p) && _playDetailItem && _currentDetailItem!==_playDetailItem) return;
     try{
@@ -10594,6 +10589,7 @@ function adult4Blocked(html){
   if(/just a moment|cf-browser-verification|attention required/i.test(h)) return 'Cloudflare 挑战拦截（换采集代理或在 App 内打开）';
   // XNXX 软封锁「Please visit」短页（与 _isCfChallenge 同口径）：无真内容，别当空列表
   if(h.length<600 && /please visit/i.test(h)) return '源站软封锁当前出口 IP（Please visit，换采集代理出口或在 App 内打开）';
+  if(h.length<1500 && /<title>\s*\.\s*<\/title>/i.test(h) && /fromCharCode/i.test(h)) return '源站 JS 挑战拦截当前出口 IP（换采集代理出口或在 App 内打开）';
   if(adult4HasContent(h)) return '';
   if(/leastFactor|document\.cookie\s*=\s*["'][^"']*RNKEY/i.test(h)) return '源站 JS Cookie 挑战拦截（换采集代理出口）';
   // 只认真正的年龄墙/地区封锁页特征，不认普通页面里的年龄声明文案
@@ -11305,8 +11301,9 @@ function epornerExtractSources(json){
   const mp4=(j&&j.sources&&j.sources.mp4)||{};
   const out=Object.keys(mp4).map(function(k){
     const it=mp4[k]||{};
-    return {name:it.labelShort||k,url:it.src||'',hls:'',mp4:it.src||'',
-      q:parseInt(String(it.labelShort||k).match(/(\d+)/)?.[1]||'0',10)};
+    const q=parseInt(String(it.labelShort||k).match(/(\d+)/)?.[1]||'0',10);
+    const nm=q===480?'流畅 480p':q===720?'高清 720p':q===360?'标清 360p':q===240?'省流 240p':(it.labelShort||k);
+    return {name:nm,url:it.src||'',hls:'',mp4:it.src||'',q:q};
   }).filter(function(x){return x.url;});
   const rank=function(x){ return x.q===480?0:x.q===720?1:x.q===360?2:x.q===240?3:4; };
   out.sort(function(a,b){return rank(a)-rank(b);});
@@ -11317,15 +11314,31 @@ async function epornerDetail(v){
   const id=(v&&v._epornerId)||((href.match(/video-([a-z0-9]+)/i)||[])[1]||'');
   const s={id:'eporner',name:'Eporner',domains:['https://www.eporner.com']};
   try{
-    const r=await adult4Fetch(s,href,true);
-    const info=adult4DetailInfo(v,r.html,'Eporner','https://www.eporner.com');
-    const hm=String(r.html).match(/hash\s*=\s*'([a-f0-9]{32})'/i);
+    // 详情页与 embed 页都含 hash；采集代理出口会被 Eporner JS 挑战拦截（736字节挑战页），
+    // 两处都试，任一拿到 hash 才算成功；都失败抛明确错误，不静默回退成只有「打开网页」。
+    const embed='https://www.eporner.com/embed/'+encodeURIComponent(id)+'/';
+    let info=null, hm=null, lastErr='';
+    for(const u of [href,embed]){
+      if(!u) continue;
+      try{
+        const r=await adult4Fetch(s,u,true);
+        if(!info) info=adult4DetailInfo(v,r.html,'Eporner','https://www.eporner.com');
+        hm=String(r.html).match(/hash\s*=\s*'([a-f0-9]{32})'/i);
+        if(hm) break;
+        lastErr='详情页未取到播放 hash（源站可能拦截当前出口）';
+      }catch(e){ lastErr=String(e&&e.message||e||''); }
+    }
+    if(!info) info={title:(v&&v.title)||'',pic:(v&&v.pic)||'',desc:'',siteName:'Eporner'};
     let vids=[];
     if(hm&&id){
       const xhr='https://www.eporner.com/xhr/video/'+encodeURIComponent(id)
         +'?hash='+epornerCalcHash(hm[1])+'&device=generic&domain=www.eporner.com';
       const xr=await adult4Fetch(s,xhr,true,{headers:{'Referer':href}});
       vids=epornerExtractSources(xr.html);
+      if(!vids.length) lastErr='Eporner 播放接口未返回可用档位';
+    }
+    if(!vids.length){
+      info.desc='播放线路获取失败：'+(lastErr||'未知原因')+'。请在 App 内打开或换代理出口后重试';
     }
     return {info:info,pans:adult4Pans(v,'eporner','Eporner','_eporner',href,vids)};
   }catch(e){
