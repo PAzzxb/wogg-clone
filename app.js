@@ -371,7 +371,7 @@ MACCMS_SOURCES.forEach(function(o){
 
 /* 站源域名自定义：持久化覆盖，保存后立即生效，无需改代码 */
 const SITE_DOMAINS_DEFAULT={};
-try{ _buildSeseCats(); }catch(e){}
+/* 色色二级分类在 SESE_TRIAL 定义后构建（见文件后部），此处不能提前调用：SESE_TRIAL 是 const，提前访问会抛 TDZ 错误被 catch 吞掉，导致 cats 为空 */
 SITES.forEach(s=>{ SITE_DOMAINS_DEFAULT[s.id]=(s.domains||[]).slice(); });
 const SITE_DOMAIN_OVERRIDES=(()=>{try{return JSON.parse(localStorage.getItem('wo_site_domains')||'{}')}catch(e){return {}}})();
 /* 可选站源开关：麻豆默认关闭，通用设置里打开后显示在站源列表 */
@@ -2466,6 +2466,7 @@ function ensureActiveCatLocked(s){
   }catch(e){ return activeCat||''; }
 }
 function effCats(s){
+  if(s&&s.id==='sese'&&!s._built){ try{ _buildSeseCats(); }catch(e){} }
   let cats=(CATS_CACHE[s.id]||s.cats||[]).slice();
   const mode=(typeof getNavMode==='function'&&getNavMode())||'dock';
   // 仅 id===history 视为本地观看记录；文案叫「最近」的真实页面分类（如旧 latest）不误伤
@@ -2915,6 +2916,8 @@ function renderChips(){
   }
   if(act) requestAnimationFrame(function(){ centerChipInScroller(act); });
   renderSubChips(s, catGroupOf(s,activeCat));
+  // 色色入口：二级站点行下面直接常显当前站的二级分类行（不自动收起），点站切换分类
+  if(s&&s.id==='sese'){ const row=$('#chipsSub'); if(row&&row.innerHTML){ row.hidden=false; row.classList.add('show'); stopSubRowTimer(); } }
   bindNavHScrolls();
   // 左侧站点面板刷新（分类保留在顶部 chips 横滑）
   applyCatPanelMode();
@@ -12552,7 +12555,6 @@ function _seseSite(id){ return SITES.find(function(x){return x.id===id;})||{id:i
 function _buildSeseCats(){
   const se=SITES.find(function(x){return x.id==='sese';});
   if(!se||se._built) return;
-  se._built=true;
   const cats=[],groups={};
   const add=function(top,label,items){ cats.push([top,label]); groups[top]=items; };
   const fromSite=function(id,label){
@@ -12597,7 +12599,8 @@ function _buildSeseCats(){
     const t=SESE_TRIAL[k];
     add('trial-'+k,t.name,(t.cats||[['','热门']]).map(function(c){return ['trial:'+k+':'+c[0],c[1]];}));
   });
-  se.cats=cats; se.catGroups=groups;
+  se.cats=cats; se.catGroups=groups; se._built=true;
+  if(typeof CATS_CACHE!=='undefined') delete CATS_CACHE.sese;
 }
 
 /* ---- XV（XVideos）：采集代理出口被软封锁，直连优先 ---- */
@@ -12990,6 +12993,7 @@ const SESE_TRIAL={
     cats:[['','直播热门'],['female','女主播'],['couples','双人']],
     search:'/?q={kw}'}
 };
+try{ _buildSeseCats(); }catch(e){}
 function trialParseCards(key,html){
   const t=SESE_TRIAL[key]; if(!t) return [];
   const out=[]; const seen=new Set();
